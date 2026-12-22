@@ -1,0 +1,11 @@
+<!doctype html><meta charset=utf8><style>body{margin:0}canvas{width:100vw;height:100vh;display:block}</style><canvas id=c></canvas>
+<script type=importmap>{"imports":{"three":"/vendor/three/three.module.js"}}</script>
+<script>globalThis.BORZ_FAST=1</script><script type=module>
+import * as THREE from 'three'; import {Gfx,G,palette,pal} from '/src/gfx.js'; import {buildModels,makePalettes,M} from '/src/models.js';
+const g=new Gfx(document.getElementById('c')); g.auto=false; makePalettes(); let t=performance.now();
+palette('hero',[0x7a3b2e,[0xc98f45,.4],0x3a3034,0xd8c4a0]); palette('heroH',[0xe9dfcc,[0xffb040,.9],0x1c1619,0x5a2a26]); palette('iron',[0x26232a,[0xc98f45,.45],0x4a2c22,0x111111]); palette('wolf',[0x4a4450,0xe9dfcc,0x2c2832,[0xffb040,.95]]); palette('stone',[0xc9a987,0x9a7052,0x5a4038,0x5a4038]); palette('leaf',[0x56703a,0x9aa84a,0,0]);
+await buildModels(g); window.ms=performance.now()-t; window.tris=Object.fromEntries(Object.entries(M).map(([k,m])=>[k,[m.geo.index.count/3|0,m.lo.index.count/3|0]]));
+g.mood({sun:[.6,.7,.5],sunC:0xffe0b0,sunP:2.4,skyC:0x8fb0d8,gndC:0x9a6a5a,fogC:0xe8c9a0,fog:[.0006,.02,0,.5],zen:0x3c7fa8,hor:0xf5dcb0,cA:0xfffaf0,cB:0xe8b890,moon:0xf0e0d0,moonD:[-.3,.3,-1],cover:.5,ink:0x2a1a22});
+window.show=(list,palf,scale=1,yaw=.5,sp=1)=>{ g.beginFrame(); for(const k in M)M[k].begin(); const m=new THREE.Matrix4(); const n=list.length,c=Math.ceil(Math.sqrt(n*1.8)),r=Math.ceil(n/c); list.forEach((k,i)=>{const mo=M[k];const s=.42/mo.r; m.makeRotationY(yaw).scale(new THREE.Vector3(s,s,s)); const cc=mo.c.clone().applyMatrix4(m); m.setPosition((i%c-(c-1)/2)*1-cc.x,((r-1)/2-Math.floor(i/c))*1-cc.y,-cc.z); mo.draw(m.elements,0,pal(typeof palf==='string'?palf:palf[k]||palf._),0,0,0);}); for(const k in M)M[k].end(); g.cam.fov=20; g.cam.updateProjectionMatrix(); const D=Math.max(r,c/g.cam.aspect)*.5/Math.tan(10*Math.PI/180)*1.05; g.cam.position.set(0,0,D); g.cam.lookAt(0,0,0); g.cam.updateMatrixWorld(); G.uFocus.value.set(0,0,0); G.uShadow.value=0; G.uTime.value=1; g.render(0); };
+window.ready=1;
+</script>

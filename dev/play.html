@@ -1,0 +1,15 @@
+<!doctype html><meta charset=utf8><style>body{margin:0;background:#222}canvas{width:100vw;height:100vh;display:block}</style><canvas id=c></canvas>
+<script type=importmap>{"imports":{"three":"/vendor/three/three.module.js"}}</script>
+<script>globalThis.BORZ_FAST=1</script><script type=module>
+import * as THREE from 'three'; import {Gfx,G} from '/src/gfx.js'; import {buildModels,makePalettes,M} from '/src/models.js'; import {Phys} from '/src/physics.js'; import {Fx} from '/src/fx.js'; import {Audio} from '/src/audio.js'; import {Battle} from '/src/battle.js'; import {Player} from '/src/player.js'; import {Wolf,Giant} from '/src/beasts.js';
+const gfx=new Gfx(document.getElementById('c')); gfx.auto=false; makePalettes(); await Phys.load(); await buildModels(gfx);
+const hud=new Proxy({log:[]},{get:(t,k)=>k==='log'?t.log:(...a)=>{t.log.push(k+':'+(typeof a[0]==='string'?a[0]:''))}});
+const I=window.I={mx:0,my:0,dx:0,dy:0,sens:.0022,H:new Set,P:new Set,held:a=>I.H.has(a),pressed:a=>I.P.has(a)};
+const fx=new Fx(gfx),au=new Audio(); const app=window.app={gfx,fx,au,hud,input:I,set:{},now:0};
+const look={cloth:'#34324a',trim:'#e0a83c',under:'#6a2a30',wrap:'#c9b08a',bone:'#efe4cf',eyes:'#ffb040',cape:'#b8322c',iron:'#2a2830',blade:'#ffb347',hood:true,form:'fang'};
+window.go=(k,seed)=>{ window.g?.dispose(); const g=window.g=new Battle(app,k,seed); const p=window.p=new Player(g,{...look},{}); g.players.push(p); return g };
+window.wolf=()=>{const w=window.wf=new Wolf(g,p);g.wolves.push(w)}; window.giant=(x,z)=>{const f=window.gi=g.spawn('giant',x,z,{cls:Giant});return f};
+window.sim=(n,dt=1/60,f)=>{ for(let i=0;i<n;i++){ app.now+=dt; f?.(i); gfx.beginFrame(); fx.clearFrame?.(); g.update(dt); I.P.clear(); I.dx=I.dy=0; if(i<n-1){ fx.update(dt,(x,z)=>g.w.surf(x,z)); au.update?.(dt,0.5,1);} } };
+window.shot=()=>{ gfx.beginFrame(); for(const k in M)M[k].begin(); g.draw(1/60); fx.update(1/60,(x,z)=>g.w.surf(x,z)); for(const k in M)M[k].end(); gfx.render(1/60); return gfx.r.info.render.triangles+' '+gfx.r.info.render.calls };
+window.V=THREE.Vector3; window.ready=1;
+</script>

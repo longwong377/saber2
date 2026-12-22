@@ -1,0 +1,9 @@
+<!doctype html><meta charset=utf8><style>body{margin:0}canvas{width:100vw;height:100vh;display:block}</style><canvas id=c></canvas>
+<script type=importmap>{"imports":{"three":"/vendor/three/three.module.js"}}</script>
+<script>globalThis.BORZ_FAST=1</script><script type=module>
+import * as THREE from 'three'; import {Gfx,G} from '/src/gfx.js'; import {buildModels,makePalettes,M} from '/src/models.js'; import {World} from '/src/world.js'; import {Phys} from '/src/physics.js';
+const g=new Gfx(document.getElementById('c')); g.auto=false; makePalettes(); await Phys.load(); await buildModels(g); let w;
+window.go=(k,seed,cam,look)=>{ if(w)w.dispose(); const t=performance.now(); w=new World(g,k,seed); window.w=w; const el=performance.now()-t; const y=w.surf(cam[0],cam[2])+cam[1]; g.cam.position.set(cam[0],y,cam[2]); g.cam.lookAt(look[0],y+look[1],look[2]); g.cam.updateMatrixWorld(); G.uFocus.value.set(cam[0],y,cam[2]); G.uTime.value=20; step(0); step(.05); return Math.round(el); };
+window.step=(dt)=>{ g.beginFrame(); for(const k in M)M[k].begin(); w.update(dt,g.cam.position); w.draw(g.cam.position); for(const k in M)M[k].end(); g.render(dt); return g.r.info.render.triangles+' '+g.r.info.render.calls; };
+window.ready=1;
+</script>
