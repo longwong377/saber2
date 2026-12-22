@@ -29,7 +29,7 @@ class TabPipe {
 export class Net {
   constructor(app, local) { this.app = app; this.pipe = new (local ? TabPipe : PeerPipe)({ join: (id) => this.joined(id), leave: (id) => this.left(id), data: (d, id) => this.data(d, id) }); this.mates = new Map(); this.me = 0; this.nextId = 1; this.g = null; this.client = false; this.tS = 0; this.tE = 0; this.evs = []; this.cb = {}; this.batch = 0; }
   static code() { const a = 'BCDFGHKLMNPRSTVWZ', e = 'AEIOU'; const p = (s) => s[Math.random() * s.length | 0]; return p(a) + p(e) + p(a) + p(e) + p(a); }
-  hello() { return { n: this.app.save.name || 'Borz', look: this.app.save.look }; }
+  hello() { return { n: this.app.save.name || 'Wolf', look: this.app.save.look }; }
   async host() { for (let i = 0; i < 4; i++) { this.code = Net.code(); try { await this.pipe.host(this.code); break; } catch (e) { if (e.message !== 'taken' || i === 3) throw e; } } this.host_ = true; this.mates.set(0, { id: 0, ...this.hello() }); return this.code; }
   async join(code) { this.code = code; this.client = true; await this.pipe.join(code); this.pipe.send({ k: 'hi', ...this.hello() }); }
   joined() {} // they introduce themselves with 'hi'
