@@ -93,8 +93,8 @@ class App {
   toyVerse(k) { this.run.verses.push(k); learn(this.g.P, k); }
 
   // ------------------------------------------------ together
-  async netHost() { this.net = new Net(this, Q.get('net') === 'local'); await this.net.host(); }
-  async netJoin(c) { this.net = new Net(this, Q.get('net') === 'local'); await this.net.join(c); }
+  async netHost() { this.net = new Net(this, Q.get('net') === 'local'); try { await this.net.host(); } catch (e) { this.netClose(); throw e; } }
+  async netJoin(c) { this.net = new Net(this, Q.get('net') === 'local'); try { await this.net.join(c); } catch (e) { this.netClose(); throw e; } }
   netClose() { this.net?.close(); this.net = null; if (this.g) this.g.net = null; }
   netLost(t) { this.netClose(); this.toMenu(); setTimeout(() => this.ui.root.querySelector('.menu')?.before(el('p', 'note', t || 'The pack scattered')), 700); }
   netGo(d) { if (!this.run || this.run.stage !== d.stage || this.run.single !== d.single || d.stage === 0) this.bindRun(this.newRun({ single: d.single, mode: d.node.o })); this.run.diff = d.diff; this.run.stage = d.stage; this.enter(d.node); }

@@ -1,17 +1,12 @@
 {
-  "name": "saber",
-  "version": "1.0.0",
+  "name": "battlefield-borz",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
-  "description": "A physics-driven lightsaber game that runs in the browser.",
+  "description": "Battlefield Borz. A physics blade fighter with a wolf at your side.",
   "scripts": {
     "start": "node tools/serve.mjs",
-    "verify": "node --import ./tools/register.mjs tools/verify.mjs",
-    "verify:fast": "SABER_CHECK_TIER=fast node --import ./tools/register.mjs tools/verify.mjs",
-    "smoke": "node tools/smoke.mjs --shots"
-  },
-  "devDependencies": {
-    "esbuild": "^0.28.2",
-    "playwright-core": "^1.62.1"
+    "test": "node --import ./tools/three-hook.mjs tools/test.mjs",
+    "pack": "node tools/pack.mjs /tmp/borz.html"
   }
 }

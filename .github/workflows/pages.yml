@@ -4,7 +4,7 @@
 # GitHub's default workflow token is not allowed to create a Pages site that
 # does not exist yet, so the first run fails until that switch is flipped.
 # After that, every push publishes automatically.
-name: Deploy SABER to Pages
+name: Deploy to Pages
 
 on:
   push:
@@ -66,7 +66,12 @@ jobs:
           PLAY_PATH: shark
         run: |
           rm -rf _site && mkdir -p "_site/$PLAY_PATH"
-          tar --exclude=./_site --exclude=./.git --exclude=./node_modules -cf - . | tar -xf - -C "_site/$PLAY_PATH"
+          # Only what the game loads is published. Reference pictures, old art
+          # and tools stay in the repository.
+          mkdir -p "_site/$PLAY_PATH/assets/menu"
+          cp -r src vendor "_site/$PLAY_PATH/"
+          cp -r assets/fonts "_site/$PLAY_PATH/assets/"
+          cp assets/menu/logo-play.webp "_site/$PLAY_PATH/assets/menu/"
           cp index.play.html "_site/$PLAY_PATH/index.html"
           test -f "_site/$PLAY_PATH/index.html"
       - name: Upload site
