@@ -18,15 +18,18 @@ Say what happened, what it means for me, and what is left.
 Say when you are done. If something is still running or still broken, say
 that in one line instead of burying it.
 
-## The play link
+## The play links
 
-The play link is **https://longwong377.github.io/saber2/shark/**. The
-station is switched off (`STATION_ENABLED = false`); do not switch it on
-unless the player says so. That
-is the only one. No artifacts, no clones, no second copy anywhere. The old
-root link (`/saber2/`) is deliberately dark: `pages.yml` stages the site under
-`PLAY_PATH` (with `index.play.html` as its index — the repo's `index.html` is
-the stood-down notice) and puts nothing at the root.
+Two games, two links. No artifacts, no clones, no other copy anywhere.
+
+- **Wolfnote**, the new game: **https://longwong377.github.io/saber2/wolfnote/**
+- **Battlefield Borz**, the old game: **https://longwong377.github.io/saber2/shark/**
+
+"The game", "the link" and "the build" mean Wolfnote unless the player says
+otherwise. The old game is frozen at commit `ed71b58`; `pages.yml` checks that
+commit out and publishes it untouched. Its station is switched off
+(`STATION_ENABLED = false`); do not switch it on unless the player says so.
+The root (`/saber2/`) is deliberately dark.
 
 It serves the repository's **default branch**, which is
 `claude/lightsaber-combat-game-lxw391`. GitHub Pages refuses to deploy from any
@@ -40,7 +43,7 @@ it is.
 
 "link ready?", "link", "build" = build it and send it. Nothing else.
 
-    node tools/pack.mjs /tmp/borz.html
+    node tools/pack.mjs /tmp/wolfnote.html
 
 Then send the file. No preamble, no summary, no explanation of what a
 single-file build is. Just the file and one line saying what changed since the

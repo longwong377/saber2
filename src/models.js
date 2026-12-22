@@ -115,7 +115,7 @@ class Model { constructor(gfx, name, hi, lo, mat, cap) { this.name = name; this.
   draw(e, lod, row, heat, flash, dis, c0, c1) { (lod && this.b[1] ? this.b[1] : this.b[0]).push(e, row, heat, flash, dis, c0, c1); }
   begin() { this.b[0].begin(); this.b[1]?.begin(); } end() { this.b[0].end(); this.b[1]?.end(); } }
 export async function buildModels(gfx, progress = () => {}) {
-  const F = globalThis.BORZ_FAST ? 0.6 : 1;
+  const F = globalThis.WOLF_FAST ? 0.6 : 1;
   const mats = { 1: solidMat({ kiln: 1 }), 0: solidMat({ kiln: 0 }), '-1': solidMat({ kiln: -1 }) }; const names = Object.keys(SPEC); let t = performance.now();
   for (let i = 0; i < names.length; i++) { const n = names[i], [h, l, k] = SPEC[n]; const s = S[n](); const hi = s.mesh(Math.max(8, Math.round(h * F))), lo = s.mesh(l); if (!hi.index.count) throw new Error('empty sculpt ' + n); if (!lo.index.count) console.warn('empty lod', n); M[n] = new Model(gfx, n, hi, lo.index.count ? lo : hi, mats[k], 16); M[n].kiln = k; if (performance.now() - t > 40) { progress((i + 1) / names.length); await new Promise(r => setTimeout(r)); t = performance.now(); } }
   const leaf = solidMat({ leaf: true, kiln: 0 }); const lf = (n, g) => { M[n] = new Model(gfx, n, g, g, leaf, 16); M[n].kiln = 0; };

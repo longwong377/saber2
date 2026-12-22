@@ -1,12 +1,12 @@
 {
-  "name": "battlefield-borz",
+  "name": "wolfnote",
   "version": "2.0.0",
   "private": true,
   "type": "module",
-  "description": "Battlefield Borz. A physics blade fighter with a wolf at your side.",
+  "description": "Wolfnote. A physics blade fighter with a wolf at your side.",
   "scripts": {
     "start": "node tools/serve.mjs",
     "test": "node --import ./tools/three-hook.mjs tools/test.mjs",
-    "pack": "node tools/pack.mjs /tmp/borz.html"
+    "pack": "node tools/pack.mjs /tmp/wolfnote.html"
   }
 }

@@ -1,8 +1,8 @@
-# Battlefield Borz
+# Wolfnote
 
-Play: https://longwong377.github.io/saber2/shark/
+Play: https://longwong377.github.io/saber2/wolfnote/
 
-The Quiet ate every sound in the world. You are a Borz, wolf-sworn, and your
+The Quiet ate every sound in the world. You are wolf-sworn, and your
 blade is the last note anyone can hear. The Mute are porcelain and gold, and
 they want it back.
 
@@ -33,3 +33,6 @@ npm run pack   # the whole game in one file
 | `src/net.js` | playing together |
 
 `dev/` holds viewers for models, places and combat.
+
+The game that came before it, Battlefield Borz, is still played at
+https://longwong377.github.io/saber2/shark/. Its source is commit `ed71b58`.

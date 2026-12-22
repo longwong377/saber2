@@ -1,6 +1,6 @@
 <!doctype html><meta charset=utf8><style>body{margin:0}canvas{width:100vw;height:100vh;display:block}</style><canvas id=c></canvas>
 <script type=importmap>{"imports":{"three":"/vendor/three/three.module.js"}}</script>
-<script>globalThis.BORZ_FAST=1</script><script type=module>
+<script>globalThis.WOLF_FAST=1</script><script type=module>
 import * as THREE from 'three'; import {Gfx,G,palette,pal} from '/src/gfx.js'; import {buildModels,makePalettes,M} from '/src/models.js';
 const g=new Gfx(document.getElementById('c')); g.auto=false; makePalettes(); let t=performance.now();
 palette('hero',[0x7a3b2e,[0xc98f45,.4],0x3a3034,0xd8c4a0]); palette('heroH',[0xe9dfcc,[0xffb040,.9],0x1c1619,0x5a2a26]); palette('iron',[0x26232a,[0xc98f45,.45],0x4a2c22,0x111111]); palette('wolf',[0x4a4450,0xe9dfcc,0x2c2832,[0xffb040,.95]]); palette('stone',[0xc9a987,0x9a7052,0x5a4038,0x5a4038]); palette('leaf',[0x56703a,0x9aa84a,0,0]);

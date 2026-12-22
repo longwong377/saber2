@@ -1,4 +1,4 @@
-// The whole game in one file. node tools/pack.mjs /tmp/borz.html
+// The whole game in one file. node tools/pack.mjs /tmp/wolfnote.html
 import { readFile, writeFile } from 'node:fs/promises'; import { dirname, relative, resolve } from 'node:path'; import { fileURLToPath } from 'node:url';
 const ROOT = fileURLToPath(new URL('../', import.meta.url)), OUT = process.argv[2] || 'borz-play.html', MAX = 12e6;
 const rd = (f) => readFile(resolve(ROOT, f)); const b64 = async (f, t) => `data:${t};base64,${(await rd(f)).toString('base64')}`;
@@ -12,6 +12,6 @@ let css = await readFile(resolve(ROOT, 'src/style.css'), 'utf8'); for (const m o
 let html = (await rd('index.play.html')).toString(); const put = (a, b) => { if (!html.includes(a)) throw new Error('pack: the page no longer contains ' + a); html = html.replace(a, () => b); };
 put('<link rel="stylesheet" href="./src/style.css">', `<style>${css}</style>`);
 put('<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js"}}</script>', `<script>${(await rd('vendor/peerjs/peerjs.min.js')).toString().replace(/<\/script/gi, '<\\/script').replace(/\/\/# sourceMappingURL.*/g, '')}</script>\n<script type="importmap">${JSON.stringify({ imports: map })}</script>`);
-put('./assets/menu/logo-play.webp', await b64('assets/menu/logo-play.webp', 'image/webp')); put('<script type="module" src="./src/main.js"></script>', `<script type="module">import '${entry}'</script>`);
+put('./assets/menu/wolfnote.webp', await b64('assets/menu/wolfnote.webp', 'image/webp')); put('<script type="module" src="./src/main.js"></script>', `<script type="module">import '${entry}'</script>`);
 if (/(?:src|href)="\.\//.test(html)) throw new Error('pack: something would still be fetched'); if (html.length > MAX) throw new Error(`pack: ${html.length} bytes is over ${MAX}`);
 await writeFile(OUT, html); console.log(`${OUT}  ${(html.length / 1e6).toFixed(1)} MB, ${mods.size} modules`);

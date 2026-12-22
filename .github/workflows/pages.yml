@@ -54,26 +54,27 @@ jobs:
         with:
           # create the Pages site on first run so no manual switch is needed
           enablement: true
-      - name: Stage the site under its play path
-        # THE LINK HAS A NAME, AND THE OLD ONE STAYS DARK. The game is served
-        # from `/saber2/<PLAY_PATH>/` and nothing at all from `/saber2/`: the
-        # site root has no index, so the previous link answers GitHub's 404
-        # while the new one plays. Change PLAY_PATH to move the link again.
-        # THE GAME IS `index.play.html`. The repository's own `index.html` is
-        # the stood-down notice from the day the link was taken down, and it
-        # stays that way; the play path gets the game as its index.
-        env:
-          PLAY_PATH: shark
+      - name: Fetch the old game
+        # Battlefield Borz as it stood on its last day. Pinned: nothing done to
+        # Wolfnote can change it.
+        uses: actions/checkout@v4
+        with:
+          ref: ed71b58fef10a88fca97ef68611d5faf10904426
+          path: _borz
+      - name: Stage both games
+        # TWO LINKS, AND THE ROOT STAYS DARK.
+        #   /saber2/shark/     Battlefield Borz, the old game, exactly as it was
+        #   /saber2/wolfnote/  Wolfnote, the new one
+        # `/saber2/` itself has no index and answers GitHub's 404.
         run: |
-          rm -rf _site && mkdir -p "_site/$PLAY_PATH"
-          # Only what the game loads is published. Reference pictures, old art
-          # and tools stay in the repository.
-          mkdir -p "_site/$PLAY_PATH/assets/menu"
-          cp -r src vendor "_site/$PLAY_PATH/"
-          cp -r assets/fonts "_site/$PLAY_PATH/assets/"
-          cp assets/menu/logo-play.webp "_site/$PLAY_PATH/assets/menu/"
-          cp index.play.html "_site/$PLAY_PATH/index.html"
-          test -f "_site/$PLAY_PATH/index.html"
+          rm -rf _site && mkdir -p _site/shark _site/wolfnote/assets/menu
+          tar -C _borz --exclude=./.git --exclude=./node_modules --exclude=./assets/reference -cf - . | tar -xf - -C _site/shark
+          cp _borz/index.play.html _site/shark/index.html
+          cp -r src vendor _site/wolfnote/
+          cp -r assets/fonts _site/wolfnote/assets/
+          cp assets/menu/wolfnote.webp _site/wolfnote/assets/menu/
+          cp index.play.html _site/wolfnote/index.html
+          test -f _site/shark/src/main.js && test -f _site/wolfnote/src/main.js
       - name: Upload site
         uses: actions/upload-pages-artifact@v3
         with:

@@ -1,6 +1,6 @@
 <!doctype html><meta charset=utf8><style>body{margin:0;background:#222}canvas{width:100vw;height:100vh;display:block}</style><canvas id=c></canvas>
 <script type=importmap>{"imports":{"three":"/vendor/three/three.module.js"}}</script>
-<script>globalThis.BORZ_FAST=1</script><script type=module>
+<script>globalThis.WOLF_FAST=1</script><script type=module>
 import * as THREE from 'three'; import {Gfx,G} from '/src/gfx.js'; import {buildModels,makePalettes,M} from '/src/models.js'; import {Phys} from '/src/physics.js'; import {Fx} from '/src/fx.js'; import {Audio} from '/src/audio.js'; import {Battle} from '/src/battle.js'; import {Player} from '/src/player.js'; import {Wolf,Giant} from '/src/beasts.js';
 const gfx=new Gfx(document.getElementById('c')); gfx.auto=false; makePalettes(); await Phys.load(); await buildModels(gfx);
 const hud=new Proxy({log:[]},{get:(t,k)=>k==='log'?t.log:(...a)=>{t.log.push(k+':'+(typeof a[0]==='string'?a[0]:''))}});

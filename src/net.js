@@ -8,14 +8,14 @@ import { FORM_KEYS } from './player.js';
 const r2 = (n) => Math.round(n * 100) / 100, A3 = (v) => [r2(v.x), r2(v.y), r2(v.z)], V = (a) => v3(a[0], a[1], a[2]);
 const TK = Object.keys(TYPES);
 const CLS = { giant: Giant, spire: Spire };
-const PRE = 'battlefield-borz-2-';
+const PRE = 'wolfnote-';
 
 // ---- pipes: a real one over WebRTC, and one between tabs for testing
 class PeerPipe {
   constructor(on) { this.on = on; this.cons = new Map(); }
-  async lib() { if (!window.Peer) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = window.BORZ_PEER || './vendor/peerjs/peerjs.min.js'; s.onload = ok; s.onerror = () => no(new Error('no peer library')); document.head.appendChild(s); }); return window.Peer; }
-  async host(code) { const P = await this.lib(); return new Promise((ok, no) => { const p = this.peer = new P(PRE + code, window.BORZ_PEER_OPTS || {}); const t = setTimeout(() => no(new Error('No answer from the meeting place')), 15000); p.on('open', () => { clearTimeout(t); ok(); }); p.on('error', e => { clearTimeout(t); if (e.type === 'unavailable-id') no(new Error('taken')); else if (e.type !== 'peer-unavailable') { no(e); } }); p.on('disconnected', () => { try { p.reconnect(); } catch { /* gone */ } }); p.on('connection', c => { c.on('open', () => { this.cons.set(c.peer, c); this.on.join(c.peer); }); c.on('data', d => this.on.data(d, c.peer)); const bye = () => { if (this.cons.delete(c.peer)) this.on.leave(c.peer); }; c.on('close', bye); c.on('error', bye); }); }); }
-  async join(code) { const P = await this.lib(); return new Promise((ok, no) => { const p = this.peer = new P(window.BORZ_PEER_OPTS || {}); const t = setTimeout(() => no(new Error('Nobody answered')), 15000); p.on('error', e => { clearTimeout(t); no(new Error(e.type === 'peer-unavailable' ? 'No pack with that call' : 'Could not connect')); }); p.on('open', () => { const c = p.connect(PRE + code, { reliable: true, serialization: 'json' }); c.on('open', () => { clearTimeout(t); this.cons.set('host', c); ok(); }); c.on('data', d => this.on.data(d, 'host')); const bye = () => { if (this.cons.delete('host')) this.on.leave('host'); }; c.on('close', bye); c.on('error', bye); }); }); }
+  async lib() { if (!window.Peer) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = window.WOLF_PEER || './vendor/peerjs/peerjs.min.js'; s.onload = ok; s.onerror = () => no(new Error('no peer library')); document.head.appendChild(s); }); return window.Peer; }
+  async host(code) { const P = await this.lib(); return new Promise((ok, no) => { const p = this.peer = new P(PRE + code, window.WOLF_PEER_OPTS || {}); const t = setTimeout(() => no(new Error('No answer from the meeting place')), 15000); p.on('open', () => { clearTimeout(t); ok(); }); p.on('error', e => { clearTimeout(t); if (e.type === 'unavailable-id') no(new Error('taken')); else if (e.type !== 'peer-unavailable') { no(e); } }); p.on('disconnected', () => { try { p.reconnect(); } catch { /* gone */ } }); p.on('connection', c => { c.on('open', () => { this.cons.set(c.peer, c); this.on.join(c.peer); }); c.on('data', d => this.on.data(d, c.peer)); const bye = () => { if (this.cons.delete(c.peer)) this.on.leave(c.peer); }; c.on('close', bye); c.on('error', bye); }); }); }
+  async join(code) { const P = await this.lib(); return new Promise((ok, no) => { const p = this.peer = new P(window.WOLF_PEER_OPTS || {}); const t = setTimeout(() => no(new Error('Nobody answered')), 15000); p.on('error', e => { clearTimeout(t); no(new Error(e.type === 'peer-unavailable' ? 'No pack with that call' : 'Could not connect')); }); p.on('open', () => { const c = p.connect(PRE + code, { reliable: true, serialization: 'json' }); c.on('open', () => { clearTimeout(t); this.cons.set('host', c); ok(); }); c.on('data', d => this.on.data(d, 'host')); const bye = () => { if (this.cons.delete('host')) this.on.leave('host'); }; c.on('close', bye); c.on('error', bye); }); }); }
   send(d, to) { if (to) { const c = this.cons.get(to); if (c?.open) c.send(d); } else for (const c of this.cons.values()) if (c.open) c.send(d); }
   close() { for (const c of this.cons.values()) c.close(); this.cons.clear(); this.peer?.destroy(); }
 }
@@ -42,7 +42,7 @@ export class Net {
   send(d, to) { this.pipe.send(d, to); }
   toPlayer(id, d) { const m = this.mates.get(id); if (this.client) this.pipe.send({ k: 'to', id, d }); else if (m?.pipe) this.pipe.send(d, m.pipe); }
   r_to(d) { if (d.id === 0) this.data(d.d, null); else this.toPlayer(d.id, d.d); }
-  r_hi(d, from) { if (this.mates.size >= 4) { this.pipe.send({ k: 'full' }, from); return; } const id = this.nextId++; const n = String(d.n || 'Borz').slice(0, 14); this.mates.set(id, { id, n, look: d.look, pipe: from }); this.pipe.send({ k: 'you', id, busy: !!this.g }, from); this.roster(); this.app.au.play('uiGo'); }
+  r_hi(d, from) { if (this.mates.size >= 4) { this.pipe.send({ k: 'full' }, from); return; } const id = this.nextId++; const n = String(d.n || 'Wolf').slice(0, 14); this.mates.set(id, { id, n, look: d.look, pipe: from }); this.pipe.send({ k: 'you', id, busy: !!this.g }, from); this.roster(); this.app.au.play('uiGo'); }
   r_you(d) { this.me = d.id; this.busy = d.busy; this.cb.roster?.(); } r_full() { this.app.netLost?.('That pack is full'); }
   r_who(d) { this.mates.clear(); for (const m of d.l) this.mates.set(m.id, m); this.cb.roster?.(); }
   r_bye(d) { this.mates.delete(d.id); this.drop(d.id); }
