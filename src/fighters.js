@@ -19,8 +19,8 @@ export const TYPES = {
   kite: { body: null, pal: 'kiteEye', hp: 26, spd: 8, thr: 2, tough: 1, poise: 1, name: 'Kite', fly: true, gun: 'needler', range: 24, dmg: 6, rate: 2.8, burst: 5, h: 0, r: 0.42 },
   bell: { body: null, pal: 'bell', hp: 120, spd: 1.5, thr: 7, tough: 1, poise: 40, name: 'Silence Bell', fly: true, aura: 9, h: 0, r: 0.75 },
   conductor: { body: 'can', pal: 'cantorB', hp: 1500, spd: 6, thr: 60, tough: 1e9, poise: 260, melee: 'blade', reach: 4.6, dmg: 24, duel: true, boss: true, name: 'The Conductor', k: 2.1 },
-  pack: { body: 'hero', pal: 'ally', hp: 90, spd: 5.4, thr: 1, tough: 1e9, poise: 26, melee: 'pike', reach: 2.6, dmg: 20, name: 'Borz' },
-  packGun: { body: 'hero', pal: 'ally', hp: 70, spd: 4.6, thr: 1, tough: 1e9, poise: 20, gun: 'needler', range: 32, dmg: 12, rate: 1.7, burst: 3, name: 'Borz' },
+  pack: { body: 'hero', pal: 'ally', hp: 90, spd: 5.4, thr: 1, tough: 1e9, poise: 26, melee: 'pike', reach: 2.6, dmg: 20, name: 'Wolf-sworn' },
+  packGun: { body: 'hero', pal: 'ally', hp: 70, spd: 4.6, thr: 1, tough: 1e9, poise: 20, gun: 'needler', range: 32, dmg: 12, rate: 1.7, burst: 3, name: 'Wolf-sworn' },
 };
 const _a = v3(), _b = v3(), _c = v3(), _d = v3(), _m = new M4(), _m2 = new M4(), _q = new Q4(), _s = v3(), ZERO = v3();
 let FID = 1;

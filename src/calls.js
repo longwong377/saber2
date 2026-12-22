@@ -6,7 +6,7 @@ import { pal } from './gfx.js';
 import { C } from './battle.js';
 const _a = v3(), _b = v3(), _m = new M4(), _q = new Q4(), _s = v3();
 export const CALLS = [
-  { id: 'pack', n: 'The Pack', s: 'Four Borz', c: 30 }, { id: 'bell', n: 'Falling Bell', s: 'One great blow', c: 40 }, { id: 'storm', n: 'Walking Storm', s: 'A line of lightning', c: 45 },
+  { id: 'pack', n: 'The Pack', s: 'Four wolf-sworn', c: 30 }, { id: 'bell', n: 'Falling Bell', s: 'One great blow', c: 40 }, { id: 'storm', n: 'Walking Storm', s: 'A line of lightning', c: 45 },
   { id: 'lance', n: 'Sun Lance', s: 'Burns where you look', c: 60 }, { id: 'hand', n: 'Old Hand', s: 'The ground strikes back', c: 75 }, { id: 'hearth', n: 'Hearth', s: 'Rest inside', c: 30 },
 ];
 const put = (n, x, y, z, yaw, s, row, tilt = 0, heat = 0, roll = 0) => { _q.setFromEuler(new THREE.Euler(tilt, yaw, roll, 'YXZ')); _m.compose(_a.set(x, y, z), _q, _s.set(s, s, s)); M[n].draw(_m.elements, 0, row, heat, 0, 0); };
