@@ -1,8 +1,8 @@
 // A picture of anything that walks, taken of the thing itself: it is stood up out of sight, posed by its own hand, drawn into the studio and taken away again.
 import * as THREE from 'three';
 import { v3 } from './util.js';
-import { TAP } from './models.js';
-import { palTex } from './gfx.js';
+import { TAP, M } from './models.js';
+import { palTex, pal } from './gfx.js';
 import { studio } from './studio.js';
 import { TYPES } from './fighters.js';
 import { Kin, newKin } from './kin.js';
@@ -26,4 +26,7 @@ export function portrait(app, kind, { size = 132, a = 0.55, up = 0.12, face = 0,
   else { const k = kind.rv ? 'rival' : kind; l = still(app, () => g.spawn(k, X, Z, { quiet: true, yaw: 0, team: 1, elite, rv: kind.rv }), 0, TYPES[k].giant || TYPES[k].boss ? 40 : 26); }
   if (!l.length) return null; palTex.needsUpdate = true; const F = v3(-Math.sin(a), -up, -Math.cos(a)).normalize(), Rt = v3().crossVectors(F, v3(0, 1, 0)).normalize(), U = v3().crossVectors(Rt, F), b = frame(l, F, Rt, U); let R = b.r; if (face) { R = Math.min(R, 0.42); b.y = b.top - R * 0.92; } const c = v3().addScaledVector(Rt, b.x).addScaledVector(U, b.y).addScaledVector(F, b.z), D = R * 1.08 / Math.tan(24 * 0.00873) + b.d; const cv = studio(app.gfx).shot(l, c.clone().addScaledVector(F, -D), c, { fov: 24, size }); for (const it of l) if (it.own) it.g.dispose(); kept.set(id, cv); return cv; }
 // put a picture in an element when there is time for it, one a frame, so a page of forty opens at once
-export function hang(app, box, kind, o) { const w = () => { if (!box.isConnected) return; let c = null; try { c = portrait(app, kind, o); } catch (e) { console.warn('no portrait of', kind, e); } if (!c) return; const i = new Image(); i.alt = ''; i.src = c.toDataURL(); box.prepend(i); }; q.push(w); if (!busy) { busy = 1; const go = () => { const f = q.shift(); if (!f) { busy = 0; return; } f(); requestAnimationFrame(go); }; requestAnimationFrame(go); } }
+export function hang(app, box, kind, o) { const w = () => { if (!box.isConnected) return; let c = null; try { c = typeof kind === 'function' ? kind() : portrait(app, kind, o); } catch (e) { console.warn('no portrait of', kind, e); } if (!c) return; const i = new Image(); i.alt = ''; i.src = c.toDataURL(); box.prepend(i); }; q.push(w); if (!busy) { busy = 1; const go = () => { const f = q.shift(); if (!f) { busy = 0; return; } f(); requestAnimationFrame(go); }; requestAnimationFrame(go); } }
+
+// a small thing on its own: a relic, turned a little so that it has a side
+export function trinket(app, id, size = 200) { const k = 'rel_' + id; if (kept.has(k)) return kept.get(k); const m = M['r' + id[0].toUpperCase() + id.slice(1)], g = m.g || m.geo; if (!g.boundingBox) g.computeBoundingBox(); const b = g.boundingBox, c = b.getCenter(v3()), R = b.getSize(v3()).length() / 2; const e = v3(Math.sin(0.55), 0.42, Math.cos(0.55)).normalize().multiplyScalar(R * 0.87 / Math.sin(24 * 0.00873)).add(c); const cv = studio(app.gfx).shot([{ g, row: pal('rl_' + id) }], e, c, { fov: 24, size }); kept.set(k, cv); return cv; }

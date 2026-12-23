@@ -186,7 +186,7 @@ const MADE = [[/^(t_leaf|th_leaf|tilel_|cFlow|kbloom)/, 'leaf leaf leaf leaf'], 
 export const madeOf = (n) => { for (const [re, l] of MADE) if (re.test(n)) return l.split(' '); return null; };
 export function palette(name, cols, made) { // cols: [hex | [hex, code]]
   let r = palIdx[name]; if (r === undefined) { r = palIdx[name] = palNext++; if (palNext > ROWS) throw new Error('palette full'); }
-  const mk = made ? made.split(' ') : madeOf(name); cols.forEach((c, i) => { const [h, a] = Array.isArray(c) ? c : [c, 0]; const k = hex(h), o = (r * 8 + i) * 4; palData[o] = k.r; palData[o + 1] = k.g; palData[o + 2] = k.b; palData[o + 3] = a; const K = KIND[a > 0.02 && a <= 0.6 ? 'metal' : mk?.[i]] || KIND.plain; palData.set(K, o + 16); }); palTex.needsUpdate = true; return r;
+  const mk = made ? made.split(' ') : madeOf(name); cols.forEach((c, i) => { const [h, a] = Array.isArray(c) ? c : [c, 0]; const k = hex(h), o = (r * 8 + i) * 4; if (a <= 0.02) { const m = Math.max(k.r, k.g, k.b); if (m > 0.58) k.multiplyScalar((0.58 + (m - 0.58) * 0.42) / m); } palData[o] = k.r; palData[o + 1] = k.g; palData[o + 2] = k.b; palData[o + 3] = a; const K = KIND[a > 0.02 && a <= 0.6 ? 'metal' : mk?.[i]] || KIND.plain; palData.set(K, o + 16); }); palTex.needsUpdate = true; return r;
 }
 export const pal = (n) => { const r = palIdx[n]; if (r === undefined) throw new Error('no palette ' + n); return r; };
 
