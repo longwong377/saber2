@@ -45,6 +45,7 @@ const CSS = `#ui.photo{display:block}#ui.photo .page{position:absolute;inset:0;p
 .ph-fl{position:absolute;inset:0;background:#fff6e2;opacity:0;pointer-events:none}.ph-fl.go{animation:phfl .5s ease-out}@keyframes phfl{0%{opacity:.95}100%{opacity:0}}
 .ph-pic{position:absolute;right:30px;top:80px;width:190px;border:7px solid #f3e6c8;border-bottom-width:22px;transform:rotate(2.4deg);box-shadow:0 0 0 2px #1b1114;animation:phin .5s cubic-bezier(.2,1.4,.4,1)}@keyframes phin{0%{transform:translateY(-240px) rotate(-9deg)}100%{transform:rotate(2.4deg)}}
 .ph-off .ph-bar,.ph-off .ph-frame,.ph-off .ph-x,.ph-off .ph-pic{display:none}.photo .page.ph-off{cursor:none}
+@media(max-width:1240px){.ph-bar{gap:12px;padding:10px 14px 11px}.ph-look{width:42px;height:31px}.ph-bar button.b{padding:5px 4px}.ph-s{grid-template-columns:auto 66px}.ph-s input{width:66px}}
 @media(max-width:900px),(max-height:560px){.ph-bar{gap:9px;padding:6px 10px 7px;bottom:8px;flex-wrap:wrap;justify-content:center}.ph-look{width:38px;height:28px}.ph-s{grid-template-columns:auto 62px;font-size:12px}.ph-s input{width:62px}.ph-x{top:8px;right:14px}.ph-pic{width:110px;top:52px;right:14px;border-width:4px;border-bottom-width:12px}}
 @media(max-width:620px){.ph-pose{display:none!important}}`;
 
