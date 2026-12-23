@@ -20,6 +20,7 @@ h1{font-size:clamp(38px,7vh,66px)}h2{font-size:clamp(28px,5vh,46px)}h3{font-size
 .it{display:flex;align-items:baseline;gap:16px;padding:3px 10px 3px 0;transition:transform .16s,color .16s;outline:0;color:var(--bone)}.it .t{font-size:clamp(23px,3.9vh,35px)}.it.big .t{font-size:clamp(32px,6vh,54px);color:var(--ember)}.it.mid .t{font-size:clamp(23px,3.6vh,31px)}.it.sm .t{font-size:clamp(19px,2.7vh,24px)}
 .it .s{color:var(--gold);font-size:18px}.it:hover,.it:focus-visible,.it:focus{transform:translateX(12px);color:#ffd28a}.mid .it:hover,.mid .it:focus{transform:translateY(-3px)}.it:disabled{opacity:.4;pointer-events:none}
 .row{display:flex;gap:26px;flex-wrap:wrap;align-items:baseline;margin-top:clamp(2px,1.4vh,14px)}.row.c{justify-content:center}
+.page.main .row{column-gap:clamp(10px,1.7vw,26px)}.page.main .it.sm{gap:8px;padding-right:4px}
 .lead{font-size:21px;max-width:30em}.note{color:var(--gold);min-height:1.4em}
 .back{align-self:flex-start;margin-top:auto;font:700 22px 'Reem Kufi',sans-serif;padding:6px 14px 6px 0;color:var(--gold);outline:0}.back:hover,.back:focus-visible{color:#fff}
 .seg{display:flex;flex-wrap:wrap;gap:4px 20px}.seg button{font-weight:700;font-size:20px;padding:4px 0;border-bottom:3px solid transparent;color:#d9c7ae;outline:0}.seg button:hover,.seg button:focus-visible{color:#fff}.seg .sel{color:var(--ember);border-color:var(--ember)}
