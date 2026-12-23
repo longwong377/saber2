@@ -114,7 +114,7 @@ export class Field {
   pay(id, side = 0) { const c = CALL[id]; if (!c || (g_war(this) && !this.mayCall(id, side))) return false; if (side) { if (this.ot[side] < c.c) return false; this.ot[side] -= c.c; return true; } if (this.oath < c.c) return false; this.oath -= c.c; return true; }
   cast(p, id) { const g = this.g; if (g_war(this) && !this.mayCall(id)) { g.hud?.low(); return false; } if (g.net?.client) { const c = CALL[id]; if (c && this.oath >= c.c) { g.net.askCast(p, id, p.aimP); return true; } } const c = CALL[id]; if (!c || this.oath < c.c || !this.started || this.done && 0) { this.g.hud?.low(); return false; } this.oath -= c.c; call(p, id); return true; }
 }
-export function scale(diff, s, om) { const d = DIFFS[diff] || DIFFS.borz; return { hp: d.hp * (1 + s * 0.055) * (om.hp ?? 1), dmg: d.dmg * (0.82 + s * 0.034) * (om.dmg ?? 1), aggr: d.aggr * (0.95 + s * 0.022) * (om.aggr ?? 1), gold: 0, tokens: Math.round(2 + s / 4 + (om.tokens ?? 0)), guns: Math.round(3 + s / 3.2), big: om.big, spread: Math.max(0.6, 1.35 - s * 0.05), allyHp: 1 + s * 0.12 }; }
+export function scale(diff, s, om) { const d = DIFFS[diff] || DIFFS.borz; return { hp: d.hp * (1 + s * 0.055) * (om.hp ?? 1), dmg: d.dmg * (0.82 + s * 0.034) * (om.dmg ?? 1), aggr: d.aggr * (0.95 + s * 0.022) * (om.aggr ?? 1), gold: 0, tokens: Math.round(2.4 + s / 3.2 + (om.tokens ?? 0)), guns: Math.round(2 + s / 3.8), big: om.big, spread: Math.max(0.6, 1.35 - s * 0.05), allyHp: 1 + s * 0.12 }; }
 
 // The Long Hunt: a chain of fields you choose your way through.
 // the big one waits in the fourth, fifth or sixth field of every ten
