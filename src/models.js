@@ -120,7 +120,7 @@ for (const q of [KIT, FOEKIT, CALLKIT, CRITKIT, GROUNDKIT, CAMPKIT]) for (const 
 export const TAP = { on: null }; // while a portrait is being taken, shapes go to it instead of the screen
 export const M = {}; // name -> { hi, lo, r, box, batch(lod) }
 class Model { constructor(gfx, name, hi, lo, mat, cap) { this.name = name; this.geo = hi; this.lo = lo; this.r = hi.boundingSphere.radius; this.c = hi.boundingSphere.center; this.box = hi.boundingBox; this.b = [new Batch(gfx, hi, cap, mat), lo === hi ? null : new Batch(gfx, lo, cap, mat)]; this.fixed = [new Batch(gfx, hi, 8, mat), lo === hi ? null : new Batch(gfx, lo, 8, mat)]; }
-  draw(e, lod, row, heat, flash, dis, c0, c1) { if (TAP.on) { TAP.on(this, e, row); return; } (lod && this.b[1] ? this.b[1] : this.b[0]).push(e, row, heat, flash, dis, c0, c1); }
+  draw(e, lod, row, heat, flash, dis, c0, c1) { if (TAP.row !== undefined) row = TAP.row; if (TAP.on) { TAP.on(this, e, row); return; } (lod && this.b[1] ? this.b[1] : this.b[0]).push(e, row, heat, flash, dis, c0, c1); }
   begin() { this.b[0].begin(); this.b[1]?.begin(); } end() { this.b[0].end(); this.b[1]?.end(); } }
 // Sculpting is slow the first time, so finished shapes are kept in the browser. SHAPES goes up when a helper used by many sculpts changes.
 const SHAPES = 2;
