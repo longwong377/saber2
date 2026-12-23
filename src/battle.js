@@ -13,7 +13,7 @@ const _a = v3(), _b = v3(), _c = v3(), _d = v3(), _n = v3(), _v = v3();
 export class Battle {
   constructor(app, key, seed, mod = {}) {
     this.app = app; this.band = null; this.gfx = app.gfx; this.fx = app.fx; this.au = app.au; this.hud = app.hud; this.input = app.input; this.mod = { hp: 1, dmg: 1, aggr: 1, spread: 1, slam: 1, ...mod }; this.w = new World(app.gfx, key, seed); this.fighters = []; this.players = []; this.wolves = []; this.bolts = []; this.hazards = []; this.waves = []; this.timers = []; this.time = 0; this.frame = 0; this.grid = new Map(); this.tok = new Set(); this.shots = new Set(); this.stop = 0; this.slow = 1; this.slowT = 0; this.shk = 0; this.kills = 0; this.dust = hex(this.w.t.ground[0]).lerp(new THREE.Color(1, 1, 1), 0.2); this.fx.clear(); this.fx.setMotes(this.w.t.motes); this.tele = []; this.net = null; this.arrows = []; this.lights = []; this.actors = [];
-    app.au.setRoot({ saffron: 38, glass: 41, ashen: 36, firs: 39, nave: 43 }[key]);
+    app.au.setRoot({ saffron: 38, glass: 41, ashen: 36, firs: 39, nave: 43 }[key] ?? this.w.t.root ?? 40);
     this.w.phys.onHit = null;
   }
   get P() { return this.players[0]; }

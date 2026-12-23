@@ -10,13 +10,14 @@ export const G = { // shared uniforms
   uCam: { value: v3() }, uSM0: { value: new THREE.Matrix4() }, uSM1: { value: new THREE.Matrix4() }, uS0: T(), uS1: T(), uShadow: { value: 1 },
   uL: { value: Array.from({ length: NL }, () => new THREE.Vector4(0, -999, 0, 1)) }, uLC: { value: Array.from({ length: NL }, () => new THREE.Color(0, 0, 0)) },
   uPal: T(), uNoise: T(), uMark: T(), uMarkB: { value: new THREE.Vector4(0, 0, 1 / 256, 0) }, uWind: { value: new THREE.Vector4(1, 0, 0.5, 0) }, uHatch: { value: 1 },
-  uFocus: { value: v3() }, uWater: { value: -999 }, uHF: T(), uHFB: { value: new THREE.Vector4() },
+  uFocus: { value: v3() }, uWater: { value: -999 }, uHF: T(), uHFB: { value: new THREE.Vector4() }, uDent: T(),
+  uWet: { value: 0 }, uFrost: { value: 0 }, uMirror: { value: 0 }, uHush: { value: 0 }, uAur: { value: 0 }, uFlash: { value: 0 },
 };
 
 export const COMMON = /*glsl*/`
 precision highp float; precision highp sampler2DShadow;
 uniform float uTime,uShadow,uHatch,uWater; uniform vec3 uSun,uSunC,uSkyC,uGndC,uCam,uFogC,uFogS,uFocus; uniform vec4 uFog,uWind,uMarkB;
-uniform sampler2D uNoise,uPal,uMark;
+uniform sampler2D uNoise,uPal,uMark,uDent; uniform float uWet,uFrost;
 vec4 nz(vec2 p){return texture(uNoise,p);}
 float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 `;
@@ -70,6 +71,7 @@ in vec2 vUv;
 #ifdef INST
 uniform float uKiln;
 #endif
+uniform float uHush;
 layout(location=0) out vec4 oC; layout(location=1) out vec4 oN;
 void main(){
  if(vC0<0.||vC1<0.) discard;
@@ -96,7 +98,12 @@ void main(){
  if(inside)n=-n;
  { float e=min(vC0,vC1); if(e<.05&&uKiln>-.5&&vP.y>.02){ alb=mix(alb,vec3(.05,.03,.03),smoothstep(.05,.0,e)*.8); emi+=0.; } }
 #endif
+ if(uHush>.5&&emi>0.){ vec4 hk=texture(uMark,vW.xz*uMarkB.z+.5); emi*=1.-.94*clamp(hk.a*1.4,0.,1.); emi=max(emi,.02); }
  float grain=nz(vL.xy*.55+vL.zz*.35).x; alb*=.9+.2*grain; alb=mix(alb,alb*1.35+.03,vA.y*.55*(1.-emi*.2));
+
+#ifdef INST
+ if(uKiln<.5){ float fs=uFrost*smoothstep(.55,.72,n.y+(grain-.5)*.35); alb=mix(alb,vec3(.8,.88,1.),fs*.92); alb*=1.-uWet*.26; metal=max(metal,uWet*.12); }
+#endif
  vec3 c=shade(vW,n,alb,vA.x,metal,V,vD);
  if(emi>0.) c=alb*emi*(1.05+.15*sin(uTime*3.+vL.y*4.));
 #ifdef INST
@@ -156,12 +163,14 @@ class Pass { constructor(fs, uniforms, opt = {}) { this.u = uniforms; this.m = n
 export { Pass };
 
 const SKY = /*glsl*/`
-uniform vec3 uZen,uHor,uCloudA,uCloudB,uMoonC,uMoonD; uniform vec4 uCl; // cover, stars, moonsize, bands
+uniform vec3 uZen,uHor,uCloudA,uCloudB,uMoonC,uMoonD; uniform vec4 uCl; uniform float uAur,uFlash; // cover, stars, moonsize, bands
 float fb(vec2 p){float a=0.,w=.5;for(int i=0;i<5;i++){a+=w*nz(p).x;p=p*2.07+.31;w*=.5;}return a;}
 vec3 sky(vec3 rd){
  float y=max(rd.y,0.); vec3 mid=uZen*1.25+vec3(.05,.13,.16)*(uHor.g+.2); vec3 c=mix(uHor,mid,smoothstep(0.,.2,y)); c=mix(c,uZen,smoothstep(.12,.7,y)); float s=max(dot(rd,uSun),0.);
  c+=uFogS*(pow(s,5.)*.35+pow(s,40.)*.5); c=mix(c,uHor*1.04,smoothstep(.12,-.02,rd.y));
  if(uCl.y>0.){vec2 g=rd.xz/(abs(rd.y)+.35)*42.;vec2 id=floor(g);float h=h21(id);vec2 o=fract(g)-.5-(vec2(h21(id+3.),h21(id+7.))-.5)*.6;float st=smoothstep(.09,.0,length(o))*step(.86,h);c+=st*uCl.y*vec3(1.1,1.15,1.3)*(.6+.6*sin(uTime*2.+h*90.))*smoothstep(.02,.3,rd.y);}
+ if(uCl.y>1.){ float T=uTime*.21,k=floor(T),f=fract(T); vec2 h=vec2(h21(vec2(k,1.)),h21(vec2(k,2.))); if(h.x>.25&&f<.16&&rd.y>.05){ float a0=h.y*6.283; vec3 A=normalize(vec3(cos(a0),.75+.5*h.x,sin(a0))),B=normalize(vec3(cos(a0+.7),.28,sin(a0+.7))); float q=f/.16; vec3 P=normalize(mix(A,B,q)),D=normalize(B-A); vec3 r=rd-P; float al=dot(r,D); float ac=length(r-D*al); c+=vec3(1.5,1.7,2.)*smoothstep(.0035,.0,ac)*smoothstep(-.22,0.,al)*step(al,.004)*sin(q*3.14)*2.; } } // a star falls
+ if(uAur>0.&&rd.y>.02){ vec3 av=vec3(0.); float an=h21(gl_FragCoord.xy); for(int i=0;i<14;i++){ float f=(float(i)+an)/14.; float t=(1.+f*.9)/(rd.y+.12); vec2 p=rd.xz*t; float w=nz(p*.035+vec2(uTime*.0022,0.)).x-.5; float r=abs(nz(p*.06+w*.5+vec2(0.,uTime*.0016)).y-.5); float cur=smoothstep(.045,.0,r)*smoothstep(.3,.62,nz(p*.021-.2).z); av+=cur*mix(vec3(.1,1.25,.62),vec3(.62,.2,1.2),smoothstep(.15,.95,f))*(1.-f*.75); } c+=av*.115*uAur*smoothstep(.02,.22,rd.y); }
  // the broken moon: plates drifting off a dead face
  { vec3 md=uMoonD; vec3 mx=normalize(cross(vec3(0,1,0),md)),my=cross(md,mx); float dz=dot(rd,md); if(dz>.2){ vec2 q=vec2(dot(rd,mx),dot(rd,my))/dz/uCl.z; q=mat2(.88,-.47,.47,.88)*q; float r=length(q);
   if(r<3.4){ float best=0.; vec3 mc=vec3(0); float edge=1.;
@@ -174,7 +183,7 @@ vec3 sky(vec3 rd){
  if(rd.y>-.02){ vec2 p=rd.xz/(rd.y+.16); vec2 w=uWind.xy*uTime*.0011; float a=fb(p*.055+w),b=fb(p*.11-w*.6+a*.35); float k=a*.62+b*.38; float e=.64-uCl.x*.34; float d1=smoothstep(e,e+.018,k),d2=smoothstep(e+.055,e+.075,k-.03*dot(normalize(rd.xz+.001),uSun.xz)); float f=smoothstep(.0,.13,rd.y); vec3 cc=mix(uCloudB,uCloudA,d2)+uFogS*pow(s,8.)*.4; c=mix(c,cc,d1*f*.92); }
  // far banded haze layers sitting on the horizon
  for(int i=0;i<3;i++){ float f=float(i); float a=atan(rd.z,rd.x); float hh=(.10-.028*f)*uCl.w*(.35+nz(vec2(a*.35+f*.37,.13*f+.2)).x*.9+.22*nz(vec2(a*1.7,f*.3)).y); float m=smoothstep(hh+.0025,hh,rd.y); c=mix(c,mix(uHor,uFogC,.32+.22*f)*(1.-.05*f),m*.85); }
- float sd=smoothstep(.99925,.9994,s); c=mix(c,uSunC*3.2+.6,sd*step(0.,rd.y+.02)); return c; }`;
+ float sd=smoothstep(.99925,.9994,s)*step(uCl.y,1.2); c=mix(c,uSunC*3.2+.6,sd*step(0.,rd.y+.02)); c+=uFlash*vec3(.8,.9,1.2)*(.35+smoothstep(.45,.7,nz(rd.xz/(rd.y+.3)*.2+uFlash).x)); return c; }`;
 const FOGF = /*glsl*/`
 vec3 fogIt(vec3 c,vec3 p,vec3 rd,float d){ float h=max(p.y-uFog.z,-8.); float hf=exp(-h*uFog.y); float ch=max(uCam.y-uFog.z,-8.); float dh=h-ch; float integ=abs(dh)>.5?(exp(-ch*uFog.y)-exp(-h*uFog.y))/(dh*uFog.y):hf; float f=1.-exp(-d*uFog.x*clamp(integ,0.,3.)); float q=floor(f*7.+.5+(nz(p.xz*.004).x-.5)*1.1)/7.; f=mix(f,q,uFog.w*smoothstep(.12,.4,f)); float s=max(dot(rd,uSun),0.); return mix(c,uFogC+uFogS*(pow(s,4.)*.5),clamp(f,0.,1.)); }`;
 export const FOG_GLSL = FOGF;
@@ -189,6 +198,9 @@ void main(){ vec2 uv=uv0; vec4 n0=texture(tN,uv); vec3 rv=vec3((uv*2.-1.)*uTan,-
  vec4 col=texture(tC,uv); vec3 p=uCam+rd*z0*rl; vec3 cc;
  if(n0.w<=0.){ cc=sky(rd); } else { cc=col.rgb;
   if(uAO>0.){ float occ=0.; float rad=clamp(.55/z0,.004,.09); float an=h21(gl_FragCoord.xy)*6.28; vec3 vn=n0.xyz*mat3(uIV); vec3 vp=rv*z0; for(int i=0;i<8;i++){ float f=float(i)+.5; vec2 of=vec2(cos(an+f*2.4),sin(an+f*2.4))*sqrt(f/8.)*rad*vec2(uPx.x/uPx.y,1.); vec2 u2=uv+of; float zs=texture(tN,u2).w; if(zs<=0.)continue; vec3 sp=vec3((u2*2.-1.)*uTan,-1.)*zs-vp; float l=length(sp); occ+=max(0.,dot(vn,sp/max(l,.001))-.12)*smoothstep(1.1,.1,l); } cc*=mix(vec3(1.),uGndC*.9+.1,clamp(occ*.24*uAO,0.,.62)); } }
+ if(n0.w>0.&&abs(col.a-.12)<.03){ // still water: walk the reflected ray across what was drawn, else the sky
+  vec3 R=reflect(rd,n0.xyz); R.y=abs(R.y); vec3 vp=rv*z0,vr=R*mat3(uIV); float t=.12+z0*.012,st=.16+z0*.02,pt=0.; vec4 hit=vec4(0.); float jt=h21(gl_FragCoord.xy); t*=.8+.4*jt; for(int i=0;i<26;i++){ vec3 q=vp+vr*t; if(q.z>-.05)break; vec2 u=q.xy/(-q.z)/uTan*.5+.5; if(u.x<0.||u.x>1.||u.y<0.||u.y>1.)break; float zs=texture(tN,u).w; if(zs>0.&&-q.z>zs){ if(-q.z-zs<(t-pt)*1.6+.35){ float a0=pt,a1=t; for(int j=0;j<4;j++){ float am=(a0+a1)*.5; vec3 qm=vp+vr*am; vec2 um=qm.xy/(-qm.z)/uTan*.5+.5; float zm2=texture(tN,um).w; if(zm2>0.&&-qm.z>zm2)a1=am; else a0=am; u=um; } hit=vec4(texture(tC,u).rgb,smoothstep(0.,.08,min(min(u.x,1.-u.x),min(u.y,1.-u.y)*1.5))); hit.rgb=fogIt(hit.rgb,p+R*a1,R,a1); } break; } pt=t; t+=st; st*=1.27; }
+  vec3 rf=hit.a>.99?hit.rgb:mix(sky(R),hit.rgb,hit.a); float f=pow(1.-clamp(dot(-rd,n0.xyz),0.,1.),2.2); cc=mix(cc,rf*.96,mix(.24,.9,f)); }
  float ink=max(smoothstep(.045,.13,ed),smoothstep(.22,.55,en)*smoothstep(70.,18.,zn)); ink*=col.a*smoothstep(900.,60.,zn); ink*=.78+.4*nz(uv*vec2(5.,3.)+.2).z;
  cc=mix(cc,cc*uInk+uInk*.02,clamp(ink,0.,1.)*.92);
  if(n0.w>0.) cc=fogIt(cc,p,rd,z0*rl);
@@ -257,6 +269,6 @@ export class Gfx {
   }
   mood(b) { // apply a theatre's light
     const u = this.pComp.u, c = (t, h, k = 1) => t.copy(hex(h)).multiplyScalar(k); G.uSun.value.set(...b.sun).normalize(); c(G.uSunC.value, b.sunC, b.sunP ?? 2.2); c(G.uSkyC.value, b.skyC, b.ambP ?? 0.75); c(G.uGndC.value, b.gndC, b.ambP ?? 0.75); c(G.uFogC.value, b.fogC, b.fogP ?? 1); c(G.uFogS.value, b.fogS ?? b.sunC, b.fogSP ?? 0.6); G.uFog.value.set(...b.fog);
-    c(u.uZen.value, b.zen); c(u.uHor.value, b.hor); c(u.uCloudA.value, b.cA); c(u.uCloudB.value, b.cB); c(u.uMoonC.value, b.moon); u.uMoonD.value.set(...b.moonD).normalize(); u.uCl.value.set(b.cover, b.stars ?? 0, b.moonS ?? 0.2, b.haze ?? 1); c(u.uInk.value, b.ink); this.pFin.u.uExp.value = b.exp ?? 1; this.pFin.u.uSat.value = b.sat ?? 1.12; this.rayK = b.rays ?? 0.35; this.pFin.u.uLift.value.set(...(b.lift ?? [0, 0, 0])); this.pFin.u.uGain.value.set(...(b.gain ?? [1, 1, 1])); G.uWind.value.set(...(b.wind ?? [1, 0.3, 0.6, 0]));
+    c(u.uZen.value, b.zen); c(u.uHor.value, b.hor); c(u.uCloudA.value, b.cA); c(u.uCloudB.value, b.cB); c(u.uMoonC.value, b.moon); u.uMoonD.value.set(...b.moonD).normalize(); u.uCl.value.set(b.cover, b.stars ?? 0, b.moonS ?? 0.2, b.haze ?? 1); c(u.uInk.value, b.ink); this.pFin.u.uExp.value = b.exp ?? 1; this.pFin.u.uSat.value = b.sat ?? 1.12; this.rayK = b.rays ?? 0.35; this.pFin.u.uLift.value.set(...(b.lift ?? [0, 0, 0])); this.pFin.u.uGain.value.set(...(b.gain ?? [1, 1, 1])); G.uWind.value.set(...(b.wind ?? [1, 0.3, 0.6, 0])); G.uWet.value = b.wet ?? 0; G.uFrost.value = b.frost ?? 0; G.uMirror.value = b.mirror ?? 0; G.uHush.value = b.hush ?? 0; G.uAur.value = b.aur ?? 0; G.uFlash.value = 0;
   }
 }
