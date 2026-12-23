@@ -6,13 +6,14 @@ import { palTex } from './gfx.js';
 import { studio } from './studio.js';
 import { TYPES } from './fighters.js';
 import { Kin, newKin } from './kin.js';
+import { showRig } from './machines.js';
 const kept = new Map(), q = []; let busy = 0;
 const quiet = new Proxy(function () {}, { get: (t, k) => k === Symbol.toPrimitive ? () => 0 : quiet, apply: () => quiet, set: () => true });
 // everything this thing is made of, in the pose it stands in
 function still(app, make, turn, steps = 26) {
   const g = app.g, out = [], keep = { fx: g.fx, au: g.au, foesOf: g.foesOf, net: g.net, shake: g.shake }, n = { f: g.fighters.length, a: g.actors.length, k: g.kin.length }, li = app.gfx.lights.length, cam = app.gfx.cull; let f = null;
   g.fx = quiet; g.au = quiet; g.net = null; g.foesOf = () => []; app.gfx.cull = () => true; const rnd = Math.random; let s = 7; Math.random = () => (s = (s * 16807) % 2147483647) / 2147483647;
-  try { f = make(g); f.yaw = turn; f.cd = 0; if (f.dir) f.dir.set(Math.sin(turn), 0, Math.cos(turn)); for (let i = 0; i < steps && f.update; i++) { f.yaw = turn; f.cd = 0; f.update(1 / 40); } f.flash = 0; f.fl = 0; f.fz = 0; f.dz = 0; TAP.on = (m, e, row) => { if (m.geo?.attributes.slotW) out.push({ g: m.geo, m: new THREE.Matrix4().fromArray(e), row }); }; f.draw(); if (f.cloak?.mesh) { const c = f.cloak.mesh.geometry; out.push({ g: c.clone(), row: f.row, cloth: 1, own: 1 }); } } finally {
+  try { f = make(g); f.yaw = turn; f.cd = 0; if (f.dir) f.dir.set(Math.sin(turn), 0, Math.cos(turn)); for (let i = 0; i < steps && f.update; i++) { f.yaw = turn; f.cd = 0; f.update(1 / 40); } f.flash = 0; f.fl = 0; f.fz = 0; f.dz = 0; TAP.on = (m, e, row) => { if (m.geo?.attributes.slotW) out.push({ g: m.geo, m: new THREE.Matrix4().fromArray(e), row }); }; f.draw(); if (f.cloak?.mesh) { const c = f.cloak.mesh.geometry; out.push({ g: c.clone(), row: f.row, cloth: 1, own: 1 }); } if (f.sail?.mesh) out.push({ g: f.sail.mesh.geometry.clone(), row: f.sail.mat.uniforms.uP.value.x, cloth: 1, own: 1 }); } finally {
     TAP.on = null; Math.random = rnd; Object.assign(g, keep); delete app.gfx.cull; if (app.gfx.cull !== cam) app.gfx.cull = cam; app.gfx.lights.length = li; g.fighters.length = n.f; g.actors.length = n.a; g.kin.length = n.k; try { if (f) { f.dead = true; f.dispose?.(); f.clear?.(); } } catch { /* it was never whole */ } g.actors.length = n.a; }
   return out; }
 // how wide and tall it looks from this side, measured on its own points
@@ -21,6 +22,7 @@ function frame(items, F, R, U) { const p = v3(); let x0 = 1e9, x1 = -1e9, y0 = 1
 export function portrait(app, kind, { size = 132, a = 0.55, up = 0.12, face = 0, elite = 0 } = {}) {
   const id = (typeof kind === 'string' ? kind : 'rv' + (kind.rv.id ?? kind.rv.n)) + size + face + '.' + elite; const had = kept.get(id); if (had) return had; const g = app.g; const X = 0, Z = 0; let l;
   if (typeof kind === 'string' && kind.startsWith('kin:')) l = still(app, (g) => new Kin(g, g.P, newKin(kind.slice(4)), { x: X, z: Z, yaw: 0 }), 0, 12);
+  else if (typeof kind === 'string' && kind.startsWith('rig:')) l = still(app, (g) => showRig(g, kind.slice(4)), 0, 30);
   else { const k = kind.rv ? 'rival' : kind; l = still(app, () => g.spawn(k, X, Z, { quiet: true, yaw: 0, team: 1, elite, rv: kind.rv }), 0, TYPES[k].giant || TYPES[k].boss ? 40 : 26); }
   if (!l.length) return null; palTex.needsUpdate = true; const F = v3(-Math.sin(a), -up, -Math.cos(a)).normalize(), Rt = v3().crossVectors(F, v3(0, 1, 0)).normalize(), U = v3().crossVectors(Rt, F), b = frame(l, F, Rt, U); let R = b.r; if (face) { R = Math.min(R, 0.42); b.y = b.top - R * 0.92; } const c = v3().addScaledVector(Rt, b.x).addScaledVector(U, b.y).addScaledVector(F, b.z), D = R * 1.08 / Math.tan(24 * 0.00873) + b.d; const cv = studio(app.gfx).shot(l, c.clone().addScaledVector(F, -D), c, { fov: 24, size }); for (const it of l) if (it.own) it.g.dispose(); kept.set(id, cv); return cv; }
 // put a picture in an element when there is time for it, one a frame, so a page of forty opens at once
