@@ -4,6 +4,7 @@ import { KIT } from './kit.js';
 import { FOEKIT, FOE_PALS } from './foekit.js';
 import { CALLKIT } from './callkit.js';
 import { CRITKIT } from './critkit.js';
+import { RIGKIT, RIG_PALS } from './rigkit.js';
 import { GROUNDKIT } from './groundkit.js';
 import { CAMPKIT, CAMP_PALS } from './campkit.js';
 import * as THREE from 'three';
@@ -116,7 +117,7 @@ export const SPEC = {
   wolfHead: [58, 22, -1], wolfChest: [52, 20, -1], wolfHip: [44, 16, -1], wolfLegA: [36, 14, -1], wolfLegB: [40, 16, -1], wolfTail: [32, 14, -1],
   rockA: [36, 13, 0], rockB: [40, 14, 0], rockC: [40, 14, 0], mesa: [58, 24, 0], pillar: [64, 22, 0], arch: [66, 28, 0], greatBell: [46, 22, 0], hand2: [62, 24, 0], face: [54, 22, 0], obelisk: [56, 20, 0], jar: [30, 11, 0], crate: [36, 12, 0], basalt: [50, 22, 0], pipe: [70, 30, 0], crystal: [66, 26, 0], trunk: [70, 28, 0], coral: [62, 24, 0], banner: [70, 26, 0], pod: [50, 26, 0], shard: [12, 6, 1],
 };
-for (const q of [KIT, FOEKIT, CALLKIT, CRITKIT, GROUNDKIT, CAMPKIT]) for (const k in q) { S[k] = q[k][0]; SPEC[k] = q[k].slice(1); }
+for (const q of [KIT, FOEKIT, CALLKIT, CRITKIT, GROUNDKIT, CAMPKIT, RIGKIT]) for (const k in q) { S[k] = q[k][0]; SPEC[k] = q[k].slice(1); }
 export const M = {}; // name -> { hi, lo, r, box, batch(lod) }
 class Model { constructor(gfx, name, hi, lo, mat, cap) { this.name = name; this.geo = hi; this.lo = lo; this.r = hi.boundingSphere.radius; this.c = hi.boundingSphere.center; this.box = hi.boundingBox; this.b = [new Batch(gfx, hi, cap, mat), lo === hi ? null : new Batch(gfx, lo, cap, mat)]; this.fixed = [new Batch(gfx, hi, 8, mat), lo === hi ? null : new Batch(gfx, lo, 8, mat)]; }
   draw(e, lod, row, heat, flash, dis, c0, c1) { (lod && this.b[1] ? this.b[1] : this.b[0]).push(e, row, heat, flash, dis, c0, c1); }
@@ -137,7 +138,7 @@ export async function buildModels(gfx, progress = () => {}) {
   lf('crown', canopy(8, [[0, 11, 0, 2.6, 90], [1.7, 9.8, 0.8, 1.9, 60], [-1.8, 10, -0.7, 2, 60], [0.3, 10.2, -1.9, 1.7, 46], [-0.4, 9.7, 1.9, 1.7, 46]], 0.62));
   lf('bush', canopy(6, [[0, 0.35, 0, 0.7, 40], [0.5, 0.25, 0.3, 0.45, 18]], 0.26)); progress(1); return M;
 }
-export function makePalettes() { FOE_PALS(palette); CAMP_PALS(palette);
+export function makePalettes() { FOE_PALS(palette); RIG_PALS(palette); CAMP_PALS(palette);
   palette('husk', [0xf3ece0, [0xd9a441, 0.45], 0x2b2430, 0x8e3b46]); palette('huskElite', [0x2a2733, [0xe0b050, 0.45], 0x14101a, 0xc9a13a]); palette('gunner', [0xe8e4e6, [0xd9a441, 0.45], 0x2b2430, 0x3f6f78]); palette('lancer', [0xdfe6ea, [0xc8ccd6, 0.45], 0x22263a, [0x66e0ff, 0.72]]);
   palette('bul', [0xe9dcc8, [0xb87a34, 0.45], 0x2a2024, [0xff8a2a, 0.9]]); palette('cantor', [0xf6f1ea, [0xe6b64c, 0.48], 0x120d18, 0x5a1f33]); palette('cantorB', [0x17141d, [0xe6b64c, 0.48], 0x050408, 0x7a1626]); palette('kite', [0xf0e6da, [0xd9a441, 0.45], 0x20161e, 0xc4503c]); palette('kiteEye', [0xf0e6da, [0xd9a441, 0.45], 0x20161e, [0xff5a30, 0.95]]);
   palette('podP', [0x3a3440, [0xe0a83c, 0.45], 0x1a1620, [0xff8a30, 0.9]]); palette('urn', [0xd8c8b4, [0xb87a34, 0.4], 0x2a2024, [0xff6a20, 0.92]]); palette('bell', [0xbfb4a8, [0xe6b64c, 0.48], 0x1a1620, [0xb060ff, 0.8]]); palette('car', [0xece2d2, [0xd9a441, 0.45], 0x2c2530, [0xff9a3a, 0.95]]); palette('white', [0xf3ece0, 0xf3ece0, 0xe8dccb, 0xf3ece0]); palette('pod', [0x4a4048, [0xc98f45, 0.45], 0x1c181e, 0x90443a]); palette('ally', [0xc8a878, [0x8a6a48, 0.3], 0x2f2a30, 0x3c5f66]);
