@@ -41,7 +41,7 @@ const START = ['wall', 'wall', 'thorn', 'fang', 'fang', 'thorn', 'wall', 'fang',
 
 // ---------------------------------------------------------------- the one who leads them, when no one else will
 export class General extends Rival {
-  constructor(...a) { super(...a); this.T = { ...this.T, boss: 0 }; this.noFlee = 1; this.isGeneral = 1; this.post = v3(); this.aimP = v3(); this.Rt = v3(); this.m = { slam: 1, dmg: 1, shout: 1 }; this.bcHot = this.hot; this.F = this.dir; }
+  constructor(...a) { super(...a); this.T = { ...this.T, boss: 0 }; this.noFlee = 1; this.isGeneral = 1; this.post = v3(); this.aimP = v3(); this.Rt = v3(); this.m = { slam: 1, dmg: 1, shout: 1, men: 1, menA: 1, beast: 1, beastA: 1, break: 1 }; this.bcHot = this.hot; this.F = this.dir; }
   get ay() { return this.yaw; } get FF() { return this.dir; }
   // stays with the army. Comes for you when you come close
   findTarget() { super.findTarget(); if (this.tgt && this.tgt.pos.distanceTo(this.pos) > (this.tgt.isPlayer ? 13 : 7)) this.tgt = null; }

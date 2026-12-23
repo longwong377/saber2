@@ -52,6 +52,10 @@ are told to refresh.
   (entrances and deaths), `rivals.js` (the Hollow).
 - Music: `orchestra.js` (instruments), `pieces.js` (the tunes), `score.js` (plays them).
 - Story: `tale.js`. Three wins at the last field, then a choice. Saved in `save.tale`.
+- Looks: `gfx.js` is the whole renderer (sky light, contact shadows, reflections, temporal
+  anti-aliasing, motion blur, eye adaptation). `BUILDS` in `fighters.js` gives body shapes,
+  `jolt` in `rig.js` makes a body give from the side it is hit.
+- Landmarks: `landkit.js` (the shapes), `landmarks.js` (climb, strike, bring down).
 - Reasons to come back: `mastery.js` (three moves per blade), `vows.js` (eight builds that
   change the rules), `winters.js` (ladder after the first win, and field grades),
   `things.js` + `landgoals.js` (two goals per land), `roads.js` (meetings on the road),
