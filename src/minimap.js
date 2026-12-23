@@ -8,6 +8,8 @@ const pn = (c, col, f, lw = 2.2) => { c.beginPath(); f(); if (col) { c.fillStyle
 const PALE = '#f0dfba', ROOF = '#b8492c', LEAF = '#96904e', RUST = '#c9763e', DIM = '#cdb07c';
 const hat = (c, ...l) => { c.globalAlpha = 0.65; pn(c, null, () => { for (const q of l) pl(c, ...q); }, 1.4); c.globalAlpha = 1; };
 const FIGS = [
+  [/^lm(Wave|Arch|Spine)/, 1.7, (c) => { pn(c, PALE, () => { c.moveTo(-15, 0); c.quadraticCurveTo(-9, -17, 2, -18); c.quadraticCurveTo(12, -18, 12, -8); c.quadraticCurveTo(6, -13, 3, -8); c.lineTo(5, 0); c.closePath(); }); hat(c, [-6, -8, -4, -1], [-2, -11, -1, -2]); }],
+  [/^lm/, 1.45, (c) => { pn(c, PALE, () => { pl(c, -7, 0, -5, -22, 5, -22, 7, 0); c.closePath(); }); pn(c, ROOF, () => { pl(c, -8, -22, 0, -36, 8, -22); c.closePath(); }); hat(c, [-6, -5, 6, -9], [-5, -12, 5, -16]); }],
   [/trunk|Pine/, 0.72, (c) => { pn(c, null, () => pl(c, 0, 0, 0, -8), 3); pn(c, LEAF, () => { pl(c, -8, -6, 0, -26, 8, -6); c.closePath(); }); hat(c, [2, -9, 5, -8], [1, -14, 3.5, -13]); }],
   [/Shroom|Root/, 0.72, (c) => { pn(c, PALE, () => pl(c, -2, 0, -2, -9, 2, -9, 2, 0)); pn(c, RUST, () => { c.moveTo(-10, -8); c.quadraticCurveTo(0, -24, 10, -8); c.closePath(); }); }],
   [/House|Adobe|Barn|Hut/, 0.86, (c) => { pn(c, PALE, () => { pl(c, -9, 0, -9, -10, 9, -10, 9, 0); c.closePath(); }); pn(c, ROOF, () => { pl(c, -11, -9, -5, -18, 11, -18, 12, -9); c.closePath(); }); pn(c, INK, () => pl(c, -2, 0, -2, -5, 2, -5, 2, 0), 1); }],
