@@ -30,9 +30,12 @@ the steerable spin and stab, launching off the ground, throwing the blade,
 fighting beside their own troops, outdoor maps, the inked look.
 
 Hates: teleporting in or out, puny effects, helmet-like hoods, blue menus,
-walls of text and checkbox lists, indoor maps, black circles under characters,
+walls of text and checkbox lists, black circles under characters,
 flat preview pictures, invisible walls, frozen or invisible allies.
 Menus are a picture and a name; one sentence at most, on hover.
+
+Unconfirmed: an earlier version of this list said the player hates indoor maps.
+They do not remember saying it. Ask before ruling indoor places in or out.
 
 ## How to ship
 
