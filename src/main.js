@@ -27,6 +27,7 @@ import { warm } from './fit.js';
 import { rvName, newRival } from './rivals.js';
 import { Kin, KORDERS, KIN_MAX, bondOf, newKin } from './kin.js';
 import { Camp } from './camp.js';
+import { rigKeys, sendRig } from './machines.js';
 import { boons, packUp, tell, LINES, count, campOf } from './camplife.js';
 import { Band, Mate, startPack, newMan, rankOf, RANKS, PACK_MAX, ORDERS, ROLES, fullName } from './pack.js';
 
@@ -64,6 +65,7 @@ class App {
     if (P.aimC) { if (!up) P.aimC = null; else { preview(g, P, P.aimC); if (I.pressed('guard')) { P.aimC = null; I.hit.delete('guard'); } else if (I.pressed('attack')) { const id = P.aimC; P.aimC = null; P.buf = 0; I.hit.delete('attack'); m.cast(P, id); } } }
     if (W) { W.x = clamp(W.x + I.dx, -90, 90); W.y = clamp(W.y + I.dy, -90, 90); I.dx = I.dy = 0; g.slowT = Math.max(g.slowT, 0.05); if (Math.hypot(W.x, W.y) > 22) { const n = W.items.length; const s = ((Math.round((Math.atan2(W.y, W.x) + Math.PI / 2) / (Math.PI * 2) * n) % n) + n) % n; if (s !== W.sel) { W.sel = s; this.au.play('ui'); } } if (!I.held(W.key) || I.pressed('attack')) { H.wheel = null; const it = W.items[W.sel]; if (it) { if (W.kin) { for (const b of g.kin) if (b.owner === P && b.alive) { if (it.id === 'ride') { if (b.S.ride && !P.mount) b.tryMount(); } else if (it.id !== 'verb' || b.vcd <= 0) b.order(it.id, P.aimP.clone(), P.tgt); } } else if (W.voice) { P.V.slots.voice = it.id; P.V.map(); this.save.slots = { ...P.V.slots }; this.saveNow(); H.note(it.n.toUpperCase()); } else if (sb) { m.oath = 100; if (CALL[it.id].a[0] === 'me') m.cast(P, it.id); else P.aimC = it.id; } else if (m.oath < it.c) H.low(); else if (CALL[it.id].a[0] === 'me') m.cast(P, it.id); else P.aimC = it.id; } I.hit.delete('attack'); } else { I.hit.clear(); } }
     if (!this.hud.wheel) { this.packKey(dt, g, I, P); this.kinKey(dt, g, I, P); }
+    if (rigKeys(this, dt, g, I, P)) return;
     const wf = g.wolves.find(w => w.owner === P); if (wf && !P.mount && !P.away) { if (I.pressed('wolf')) this.wolfT = 0; if (this.wolfT !== undefined) { if (I.held('wolf')) { this.wolfT += dt; if (this.wolfT > 0.24) { if (wf.tryMount()) this.wolfT = undefined; else wf.come = 1; } } else { if (this.wolfT < 0.24) wf.order(); this.wolfT = undefined; } } } }
   openCalls(H) { const m = this.g.mode; H.wheel = { key: 'calls', items: (m.obj === 'sandbox' ? CALLS : m.obj === 'war' ? [...LEVY, ...okCalls(this.save.calls).filter(k => k !== 'pack').slice(0, 3).map(k => CALL[k])] : okCalls(this.save.calls).map(k => CALL[k])), sel: -1, x: 0, y: 0 }; this.au.play('ui'); }
   // tap: do your trick, there. Hold: what else it can be told.
@@ -134,6 +136,7 @@ class App {
   // the ones who walk away come back harder, and the dead are replaced
   rivalDone(v, how) { const m = this.g?.mode?.obj; if (this.net || m === 'sandbox' || !this.save.rivals) return; const l = this.save.rivals, i = l.findIndex(q => q.id === v.id); if (i < 0) return; if (how === 'dead') { (this.save.hollowed || (this.save.hollowed = [])).push(rvName(v)); if (this.save.hollowed.length > 40) this.save.hollowed.shift(); l[i] = newRival(new Rng(Math.random() * 1e9 | 0), Math.min(3, Math.max(0, v.rk - (Math.random() < 0.6 ? 1 : 0))), l.map(q => q.n)); if (this.run) this.run.echoF = (this.run.echoF || 0) + 15 + v.rk * 10; } else { v.met++; v.lost++; if (Math.random() < 0.5) v.rk = Math.min(3, v.rk + 1); } this.saveNow(); }
   rivalWon() { const g = this.g; if (this.net || !g) return; for (const f of g.fighters) if (f.isRival && !f.dead && !f.wonT && f.pos.distanceTo(g.P.pos) < 40) { f.wonT = 1; f.rv.met++; f.rv.beat++; f.rv.rk = Math.min(3, f.rv.rk + 1); g.hud?.note(f.rv.n.toUpperCase() + ' REMEMBERS THIS'); } this.saveNow(); }
+  toyRig(k, mute) { const g = this.g, P = g.P; sendRig(g, k, v3(P.pos.x + P.FF.x * (mute ? 26 : 9), 0, P.pos.z + P.FF.z * (mute ? 26 : 9)), { h: 34, mute, yaw: P.ay }); }
   toyKin(k) { const g = this.g, P = g.P; if (g.kin.length > 5) g.kin.shift().clear(); const m = newKin(k); m.xp = 200; const b = new Kin(g, P, m, { x: P.pos.x + P.FF.x * 5 + rnd(-2, 2), z: P.pos.z + P.FF.z * 5 + rnd(-2, 2), yaw: P.ay + Math.PI }); b.vcd = 0; g.kin.push(b); g.fx.puff(b.pos, 12, g.dust, 0.8, 3); b.say(1); }
   toyPack() { const g = this.g, b = g.bandOf(); for (const m of this.save.pack.men) if (!b.men.some(f => f.man === m && !f.dead)) { b.add(m, g.P.pos.x + g.P.FF.x * 4 + rnd(-3, 3), g.P.pos.z + g.P.FF.z * 4 + rnd(-3, 3)); } }
   toyVerse(k) { this.run.verses.push(k); learn(this.g.P, k); }
