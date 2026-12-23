@@ -61,6 +61,12 @@ jobs:
         with:
           ref: ed71b58fef10a88fca97ef68611d5faf10904426
           path: _borz
+      - name: Fetch the build before this one
+        uses: actions/checkout@v4
+        continue-on-error: true
+        with:
+          ref: ${{ github.event.before || github.sha }}
+          path: _prev
       - name: Stage both games
         # TWO LINKS, AND THE ROOT STAYS DARK.
         #   /saber2/shark/     Battlefield Borz, the old game, exactly as it was
@@ -70,10 +76,10 @@ jobs:
           rm -rf _site && mkdir -p _site/shark _site/wolfnote/assets/menu
           tar -C _borz --exclude=./.git --exclude=./node_modules --exclude=./assets/reference -cf - . | tar -xf - -C _site/shark
           cp _borz/index.play.html _site/shark/index.html
-          cp -r src vendor _site/wolfnote/
-          cp -r assets/fonts _site/wolfnote/assets/
-          cp assets/menu/wolfnote.webp _site/wolfnote/assets/menu/
-          cp index.play.html _site/wolfnote/index.html
+          tools/stage.sh . "${GITHUB_SHA::8}" _site front
+          # the build before this one stays up, for a page that is still loading it
+          prev="${{ github.event.before }}"; prev="${prev::8}"
+          if [ -n "$prev" ] && [ -f _prev/src/main.js ] && [ "$prev" != "${GITHUB_SHA::8}" ]; then tools/stage.sh _prev "$prev" _site; fi
           test -f _site/shark/src/main.js && test -f _site/wolfnote/src/main.js
       - name: Upload site
         uses: actions/upload-pages-artifact@v3
