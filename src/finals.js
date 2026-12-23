@@ -31,8 +31,8 @@ export function runFinal(m, dt) {
   if (F === 'choir' && b.T.fly) m.flow(dt, 0.4);
   if (F === 'pair' && m.step === 0) { const l = m.two.filter(f => !f.dead); if (l.length) { if (b.dead) m.bossF = l[0]; } else { m.wait += dt; if (m.wait > 1.4) { m.step = 1; m.shown = 0; m.card = FINALS.baton; g.mod.tokens = m.tk0; m.bossF = boss(m, ahead(g, 20), 0.72); } } }
   if (F === 'ride' && m.step === 0 && b.dead) { m.wait += dt; if (m.wait > 0.8 && !m.fare) { m.step = 1; m.shown = 0; m.card = FINALS.baton; const at = b.pos.clone(); m.bossF = boss(m, at, 0.72); } }
-  if (F === 'mirror' && !b.dead) { if (!m.half && b.hp < b.maxhp * 0.5) { m.half = 1; g.mute = 1; g.ground.snuff(1); g.hud?.banner('THE SILENCE', 'Your own cuts come back'); g.au.play('toll', b.pos, 2); g.au.movement?.(3); g.slowT = 0.5; } if (m.half) m.echo(b, dt); }
-  if (F === 'mirror' && b.dead && m.half === 1) { m.half = 2; g.mute = 0; g.ground.snuff(0); }
+  if (F === 'mirror' && !b.dead) { if (!m.half && b.hp < b.maxhp * 0.5) { m.half = 1; g.mute = 1; g.net?.event('mute', 1); g.ground.snuff(1); g.hud?.banner('THE SILENCE', 'Your own cuts come back'); g.au.play('toll', b.pos, 2); g.slowT = 0.5; } if (m.half) m.echo(b, dt); }
+  if (F === 'mirror' && b.dead && m.half === 1) { m.half = 2; g.mute = 0; g.net?.event('mute', 0); g.ground.snuff(0); }
   m.prog = m.bossF.dead && last(m) ? 1 : 0; m.line = F === 'pair' && m.step === 0 ? m.two.filter(f => !f.dead).length + ' BEFORE IT' : m.half === 1 ? 'YOUR CUTS COME BACK' : m.bossF.line?.() ?? '';
   m.marks = m.bossF.dead ? [] : [{ p: m.bossF.pos, n: (m.bossF.bossName || m.bossF.T.name).toUpperCase(), k: 'foe', f: m.bossF }];
 }

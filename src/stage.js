@@ -22,7 +22,7 @@ export function reveal(g, f, type, name, sub) {
   else if (type === 'rival') { f.armedR = false; f.lostT = 1.05; }
   else if (type === 'conductor') g.after(0.9, () => { g.fx.ring(f.center(v3()), UP, 1, 16, 3, 0.9, C.red, 1.2); g.au.play('ignite', f.pos); });
   else { dust(type === 'king' ? 6 : 4, 12); g.shake(0.9); g.after(0.8, () => { dust(5, 12); g.shake(0.7); }); }
-  g.au.play('toll', f.pos, 2); g.after(S[4] * 0.45, () => { if (!f.dead) { g.hud?.banner(name.toUpperCase(), sub); g.au.play('horn', f.pos); } });
+  g.au.play('toll', f.pos, 2); g.after(S[4] * 0.45, () => { if (!f.dead) { g.hud?.banner(name.toUpperCase(), sub); g.au.sting('enter'); } });
   const to = v3().subVectors(P.pos, f.pos).setY(0).normalize(), a0 = Math.atan2(to.x, to.z), side = Math.random() < 0.5 ? 1 : -1; const look = v3();
   return take(g, S[4], (cam, k) => { const e = smooth(0, 1, k), a = a0 + side * lerp(0.75, 0.22, e), D = S[0] * lerp(1, 0.86, e); const c = _a.set(f.pos.x + Math.sin(a) * D, 0, f.pos.z + Math.cos(a) * D); w.push(c.x, c.z, 0.8); c.x = w._px; c.z = w._pz; c.y = w.surf(c.x, c.z) + S[1]; cam.position.copy(c); const gy = w.surf(f.pos.x, f.pos.z); look.set(f.pos.x, gy + lerp(S[2], S[3], e), f.pos.z); cam.up.set(0, 1, 0); cam.lookAt(look); cam.updateMatrixWorld(); });
 }
