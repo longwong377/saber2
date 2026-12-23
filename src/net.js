@@ -71,7 +71,7 @@ export class Net {
   rep(f) { const g = this.g, o = g._rep; g._rep = true; try { f(); } finally { g._rep = o; } }
   relay(d, from) { if (this.client || !from) return; for (const m of this.mates.values()) if (m.pipe && m.pipe !== from) this.pipe.send(d, m.pipe); }
   onCut(i, at, n, v) { if (!this.g._rep) this.ev('cs', { i, p: A3(at), n: [n.x, n.y, n.z], v: A3(v) }); }
-  r_xcs(d, from) { this.relay(d, from); const g = this.g, st = g?.w.statics[d.i]; if (st) { g.w.cutStatic(st, V(d.p), V(d.n), V(d.v)); g.fx.sparks(V(d.p), UP, 14, g.players[0].bcHot, 8); } }
+  r_xcs(d, from) { this.relay(d, from); const g = this.g, st = g?.w.statics[d.i]; if (st) { this.rep(() => g.w.cutStatic(st, V(d.p), V(d.n), V(d.v))); g.fx.sparks(V(d.p), UP, 14, g.players[0].bcHot, 8); } }
   // from a client's hand to the host's Mute
   hit(f, d, o) { this.evs.push({ k: 'hit', id: f.id, d: r2(d), s: [f.status.burn, f.status.chill, f.status.shock, f.status.mark].map(r2), dir: o.dir ? A3(o.dir) : 0, kd: o.kind, h: o.heavy ? 1 : 0, ps: o.poise ?? -1, c: o.cut ? [o.cut[0], A3(o.cut[1]), A3(o.cut[2])] : 0, at: o.at ? A3(o.at) : 0, im: o.imp ? A3(o.imp) : 0 }); }
   who(from) { for (const m of this.mates.values()) if (m.pipe === from) return this.g?.players.find(p => p.id === m.id); return null; }
