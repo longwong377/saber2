@@ -6,10 +6,10 @@ import { M } from './models.js';
 import { MARKS, TOP } from './landkit.js';
 const _a = v3(), _b = v3(), _m = new M4(), _n = new M4(), _q = new Q4(), _s = v3(1, 1, 1);
 const GOLD = hex(0xffc050).multiplyScalar(2.6), FIRE = hex(0xff7a28).multiplyScalar(3.2), LAMP = hex(0xffd890), PALE = hex(0xdff4ff).multiplyScalar(2), WARM = hex(0xffb860), BEAM = hex(0xffe6b0).multiplyScalar(1.6);
-const REST = 24, LEAN = { lmWave: 1, lmArch: 1, lmSpine: 1 }; // seconds between blows at the top; what breaks up instead of falling over
+const REST = 24, LEAN = { lmBell: 1, lmSpire: 1, lmRoot: 1, lmWave: 1, lmArch: 1, lmSpine: 1 }; // seconds between blows at the top; what breaks up instead of falling over
 export function raise(G) { // G: the ground
   const g = G.g, w = G.w, st = w.great; if (!st) return; const [n, name, act] = MARKS[w.key], y = st.y, x = st.x, z = st.z, long = !!LEAN[n], c = Math.cos(st.yaw), s = Math.sin(st.yaw);
-  const at = (u, h, v = 0) => v3(x + u * c + v * s, y + h, z - u * s + v * c); const crown = n === 'lmWave' ? at(2, 10) : n === 'lmArch' ? at(0, 10.4) : n === 'lmOrgan' ? at(0, 10.35) : n === 'lmSpine' ? at(11, 10) : at(0, TOP); const hearth = long || n === 'lmOrgan' ? null : at(0, 0.2);
+  const at = (u, h, v = 0) => v3(x + u * c + v * s, y + h, z - u * s + v * c); const crown = n === 'lmWave' ? at(2, 10) : n === 'lmArch' ? at(0, 10.4) : n === 'lmOrgan' ? at(0, 10.35) : n === 'lmSpine' ? at(11, 10) : n === 'lmBell' ? at(3.6, 10) : n === 'lmSpire' ? at(7, 10) : n === 'lmRoot' ? at(4.6, 10) : at(0, TOP); const hearth = long || n === 'lmOrgan' ? null : at(0, 0.2);
   const J = G.mark = { st, name, n, crown, hearth, hp: 7, rest: 0, down: 0, seen: 0, up: 0, chop: 0, warm: 1, a: 0, va: 0, dx: 0, dz: 1, y, fx: [] };
   const mine = (r, p = crown) => g.fighters.filter(f => f.team === 1 && !f.dead && Math.hypot(f.pos.x - p.x, f.pos.z - p.z) < r), hurts = (f, d, o) => { if (!g.net?.client) f.hurt(d, { dir: _a.subVectors(f.pos, crown).setY(0).normalize().clone(), src: G.last, heavy: true, ...o }); };
   const stop = (f, t) => { if (f.T?.boss) { f.poise -= 40; return; } f.atk = null; f.stagT = Math.max(f.stagT, t); f.stagDir?.subVectors(f.pos, crown).setY(0).normalize().multiplyScalar(0.4); g.dropToken(f); };
