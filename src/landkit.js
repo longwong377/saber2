@@ -2,6 +2,7 @@
 // Slots: 0 body, 1 trim, 2 dark or hollow, 3 accent.
 import { sculpt } from './sdf.js';
 import { noise2, noise3 } from './util.js';
+import { DRESSKIT, DRESSFEET } from './dresskit.js';
 const TAU = Math.PI * 2, { cos, sin, abs, min, max, hypot, PI } = Math, S = (a, b, x) => { const t = min(1, max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 export const TOP = 13, RIN = 3; // where the walk ends, and how wide the round towers are up there
 // a way up: `w` wide, winding `N` times round a core of radius `R`, with a raised lip on the outside and a thick root against the wall
@@ -57,3 +58,4 @@ export const MARKS = {
   nave: ['lmSpire', 'The Last Spire', 'toll', [0xe6dcc6, 0x7fae78, 0x4a5a60, 0xf08a78], 1], tide: ['lmClock', 'The Stopped Clock', 'clock', [0xece0c8, 0xf8f2e0, 0x34505a, 0xc8694a]], canyon: ['lmArch', "The Wind's Back", 'gale', [0xc8623c, 0xe8a468, 0x5a2420, 0x3a1a1c], 1], marsh: ['lmRoot', 'The Lamp Tree', 'lamp', [0x5a4c48, 0x2a6a58, 0x1c2228, [0xffc860, 0.96]], 1, 'wood leaf wood plain'],
   ribs: ['lmSpine', 'The Raised Head', 'song', [0xeee4d0, 0xd8c0a0, 0x6a4048, 0xffffff], 1], bells: ['lmPagoda', 'The Last Step', 'toll', [0xf0e6d4, 0x3f7a78, 0x8a7a68, 0xd84a34], 0, 'stone wood stone plain'], wheat: ['lmMill', 'The Great Mill', 'sails', [0xd0b898, 0x9a7450, 0x3a2824, 0xa8483c]], coast: ['lmLight', 'The Breaker Light', 'beam', [0xf2ece0, 0xd0403a, 0x36424c, [0xffe8a0, 0.98]]],
 };
+Object.assign(LANDKIT, DRESSKIT); Object.assign(LANDFEET, DRESSFEET); // the small things on the floor
