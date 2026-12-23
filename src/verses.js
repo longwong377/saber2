@@ -2,8 +2,9 @@
 import { v3, clamp, rnd, UP } from './util.js';
 import { C } from './battle.js';
 import { MORE, FUSE2, RELICS2 } from './verses2.js';
+import { VOWS } from './vows.js';
 const _a = v3();
-export const SCHOOLS = { edge: ['Edge', '#ff9a3c'], voice: ['Voice', '#ffd98a'], wind: ['Wind', '#e9efe2'], stone: ['Stone', '#c98f6a'], wolf: ['Wolf', '#e4574a'], storm: ['Storm', '#c79bff'], dark: ['Oath', '#a02a3a'] };
+export const SCHOOLS = { edge: ['Edge', '#ff9a3c'], voice: ['Voice', '#ffd98a'], wind: ['Wind', '#e9efe2'], stone: ['Stone', '#c98f6a'], wolf: ['Wolf', '#e4574a'], storm: ['Storm', '#c79bff'], dark: ['Oath', '#a02a3a'], vow: ['Vow', '#fff0cf'] };
 // a cut that leaves the blade
 export function crescent(p, dir, dmg, k = 1) { const g = p.g, o = p.center(v3()).addScaledVector(dir, 0.9); const b = g.fire(o, dir, { sp: 36, dmg, team: 0, src: p, pierce: 5 + (p.vc?.longbell ? 9 : 0), col: p.bcHot }); b.cres = k * (p.vc?.longbell ? 2 : 1); b.side = v3().copy(p.bl[0].side).addScaledVector(dir, -p.bl[0].side.dot(dir)); if (b.side.lengthSq() < 0.05) b.side.set(-dir.z, 0, dir.x); b.side.normalize(); b.life = 0.75; b.ret = 1; b.wide = 0.7 * b.cres; return b; }
 export function bolt(g, f, dmg, src) { const c = f.center(v3()), top = v3(c.x + rnd(-6, 6), c.y + 34, c.z + rnd(-6, 6)); for (let i = 0; i < 3; i++) g.fx.zap(top, c, i ? C.white : C.pack, 0.12 - i * 0.03, 1.6, 4); g.after(0.05, () => g.fx.zap(top, c, C.pack, 0.09, 1.6, 4)); g.explode(c, 2.6, dmg, 0, { src, col: C.pack }); g.au.play('zap', c); if (!f.dead) f.status.shock = 2; }
@@ -74,7 +75,7 @@ export const FUSED = [...[
   ['moon', 'Moon Pack', 'A second wolf answers.', ['alpha', 'kin'], null, { start: (p) => p.secondWolf?.() }],
   ['hall', 'Hall of Mirrors', 'Perfect returns seek out new targets.', ['mirror', 'splinter'], null, { deflect: (p, b, perfect) => { if (perfect) { const l = near(p, 40); if (l.length) b.home = l[Math.random() * l.length | 0]; } } }],
 ].map(([id, n, s, needs, ap, on]) => ({ id, n, s, k: 'dark', max: 1, r: 3, needs, ap, on })), ...FUSE2];
-export const V = Object.fromEntries([...VERSES, ...FUSED].map(v => [v.id, v]));
+export const V = Object.fromEntries([...VERSES, ...FUSED, ...VOWS].map(v => [v.id, v]));
 
 export function learn(p, id) { const v = V[id]; if (!v) return; const c = p.vc || (p.vc = {}); if ((c[id] || 0) >= v.max) return; const first = !c[id]; c[id] = (c[id] || 0) + 1; p.verses.push(id); const lb = p._lb; if (lb) { p.m.dmg /= lb; p._lb = 0; } v.ap?.(p); if (first && v.on) for (const k in v.on) p.on(k, v.on[k]); refit(p); }
 export function refit(p) { const mh = 100 + p.m.hp + (p.baseHp || 0), mb = 100 + p.m.breath + (p.baseBr || 0); p.hp += Math.max(0, mh - p.maxhp); p.maxhp = mh; p.br += Math.max(0, mb - p.maxbr); p.maxbr = mb; p.hp = Math.min(p.hp, mh); }

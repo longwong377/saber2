@@ -98,3 +98,7 @@ body.campPick #view{cursor:pointer}
 .fname{position:fixed;left:0;top:0;pointer-events:none;font:700 17px 'Reem Kufi',sans-serif;color:var(--gold);text-shadow:0 0 3px var(--ink),0 0 3px var(--ink),0 1px 6px var(--ink);z-index:2}
 
 .stats.lft{justify-content:flex-start;max-width:34em}.learnt{display:flex;flex-wrap:wrap;gap:6px 10px;max-width:min(560px,90vw)}.learnt.c{justify-content:center}.learnt span{position:relative;display:block}.learnt i{position:absolute;right:-3px;bottom:-4px;font:700 15px 'Reem Kufi',sans-serif;color:var(--bone)}.page.end .col{display:flex;flex-direction:column;align-items:flex-start}
+
+.gr{display:flex;align-items:baseline;gap:16px;justify-content:center;flex-wrap:wrap;margin-bottom:2px}.gr b{font:700 clamp(34px,6vh,54px)/1 'Reem Kufi',sans-serif;color:var(--bone)}.gr span{font:700 clamp(22px,3.4vh,30px)/1 'Reem Kufi',sans-serif;color:var(--gold)}.gr i{font-style:normal;font-size:20px;color:#e2d3ba}.gr.g0 b,.gr.g1 b{color:#b9a892}.gr.g3 b{color:#ffd28a}.gr.g4 b{color:var(--ember);text-shadow:0 0 22px rgba(255,143,62,.6)}
+.road u{display:block;text-decoration:none;font:700 17px 'Reem Kufi',sans-serif;color:var(--gold);margin-top:3px}.seg.wn button{font-size:19px;min-width:1.6em}.verse.r4{border-top-width:1px}
+body:has(#ui.on.mid) #hud{opacity:0}
