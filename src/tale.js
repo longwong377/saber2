@@ -12,7 +12,7 @@ const el = (t, c, h) => { const e = document.createElement(t); if (c) e.classNam
 const _a = v3(), _b = v3();
 // the old one's own file hands these over when it loads
 const dress = (l) => troupe.dress(l);
-export const taleOf = (s) => (s.tale ||= { act: 0, heard: {}, day: {}, end: null });
+export const taleOf = (s) => { const T = s.tale ||= { act: 0, end: null }; if (!T.heard || Array.isArray(T.heard)) T.heard = {}; T.day ||= {}; return T; };
 // 0 to 2 while it is being told, 3 when it is over
 export const actOf = (s) => taleOf(s).act;
 
