@@ -204,7 +204,7 @@ void main(){ vec2 uv=uv0; vec4 n0=texture(tN,uv); vec3 rv=vec3((uv*2.-1.)*uTan,-
  float ink=max(smoothstep(.045,.13,ed),smoothstep(.22,.55,en)*smoothstep(70.,18.,zn)); ink*=col.a*smoothstep(900.,60.,zn); ink*=.78+.4*nz(uv*vec2(5.,3.)+.2).z;
  cc=mix(cc,cc*uInk+uInk*.02,clamp(ink,0.,1.)*.92);
  if(n0.w>0.) cc=fogIt(cc,p,rd,z0*rl);
- o=vec4(cc,1.); }`;
+ if(!(cc.r+cc.g+cc.b<1e5))cc=uFogC*.4; o=vec4(cc,1.); }`;
 const DOWN = `precision highp float; in vec2 uv0; out vec4 o; uniform sampler2D t; uniform vec2 px; uniform float th; void main(){ vec3 c=texture(t,uv0).rgb*4.; c+=texture(t,uv0+px*vec2(1,1)).rgb+texture(t,uv0+px*vec2(-1,1)).rgb+texture(t,uv0+px*vec2(1,-1)).rgb+texture(t,uv0+px*vec2(-1,-1)).rgb; c/=8.; c=min(c,vec3(24.)); if(th>0.){float l=max(c.r,max(c.g,c.b));c*=max(0.,l-th)/max(l,.001);} o=vec4(c,1.);} `;
 const UPS = `precision highp float; in vec2 uv0; out vec4 o; uniform sampler2D t; uniform vec2 px; uniform float g; void main(){ vec3 c=vec3(0.); c+=texture(t,uv0+px*vec2(-1,0)).rgb*2.+texture(t,uv0+px*vec2(1,0)).rgb*2.+texture(t,uv0+px*vec2(0,1)).rgb*2.+texture(t,uv0+px*vec2(0,-1)).rgb*2.; c+=texture(t,uv0+px).rgb+texture(t,uv0-px).rgb+texture(t,uv0+px*vec2(1,-1)).rgb+texture(t,uv0+px*vec2(-1,1)).rgb; o=vec4(c/12.*g,1.);} `;
 const RAYS = `precision highp float; in vec2 uv0; out vec4 o; uniform sampler2D tN,tC; uniform vec2 sun; uniform float k; float h(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5);} void main(){ vec2 d=(sun-uv0)/22.; vec2 p=uv0+d*h(gl_FragCoord.xy); vec3 a=vec3(0.); float w=1.; for(int i=0;i<22;i++){ if(texture(tN,p).w<=0.) a+=min(texture(tC,p).rgb,vec3(3.))*w; w*=.95; p+=d; } float l=max(0.,1.-length((sun-uv0)*vec2(1.6,1.))*.9); o=vec4(a/22.*k*l*l,1.);} `;

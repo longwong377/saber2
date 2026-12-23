@@ -67,12 +67,12 @@ const g_ = (t, c, k) => ({ skyC: mix(t.skyC, c, k), zen: mix(t.zen, c, k), hor: 
 const fog = (t, k, f = 1) => [t.fog[0] * k, t.fog[1] * f, t.fog[2], t.fog[3]];
 const SKIES = {
   clear: (t) => t,
-  fog: (t) => ({ ...t, fog: [t.fog[0] * 2.4 + 0.003, 0.11, t.fog[2], 0.85], sunP: t.sunP * 0.85, murk: 1.5, motes: null }),
+  fog: (t) => ({ ...t, ...g_(t, t.fogC, 0.5), cover: 0.92, fog: [t.fog[0] * 3 + 0.009, 0.075, t.fog[2], 0.93], sunP: t.sunP * 0.85, murk: 1.5, motes: null }),
   rain: (t) => ({ ...t, ...g_(t, t.dark ? 0x24344c : 0x8494a4, 0.5), fog: fog(t, 1.7), sunP: t.sunP * 0.55, cover: 0.86, stars: 0, wet: 1, murk: 1.35, motes: null, rays: 0.15, wind: [t.wind[0], t.wind[1], Math.max(t.wind[2], 1.1), 0] }),
   storm: (t) => ({ ...SKIES.rain(t), storm: 1, wind: [t.wind[0], t.wind[1], 1.7, 0], murk: 1.5 }),
   ash: (t) => ({ ...t, ...g_(t, t.dark ? 0x3a2c34 : 0x7a5a54, 0.4), fog: fog(t, 1.5), sunC: mix(t.sunC, 0xff6a30, 0.45), sunP: t.sunP * 0.85, cover: 0.8, murk: 1.25 }),
   snow: (t) => ({ ...t, ...g_(t, t.dark ? 0x3a4a6c : 0xc8d4e4, 0.4), fog: fog(t, 1.6), sunP: t.sunP * 0.8, frost: t.snow ? 0 : 1, cover: 0.74, murk: 1.25, motes: null }),
-  dust: (t) => ({ ...t, hor: mix(t.hor, t.ground[2], 0.3), fogC: mix(t.fogC, t.ground[0], 0.35), front: 1, wind: [t.wind[0], t.wind[1], 1.6, 0], murk: 1.2 }),
+  dust: (t) => ({ ...t, ...g_(t, t.fogC, 0.3), hor: mix(t.hor, t.ground[2], 0.3), fogC: mix(t.fogC, t.ground[0], 0.35), front: 1, wind: [t.wind[0], t.wind[1], 1.6, 0], murk: 1.2 }),
   aurora: (t) => ({ ...(t.dark ? t : HOURS.night(t)), aur: 1, cover: 0.2, stars: 1.9, wx: 'aurora' }),
 };
 export const HOUR_KEYS = Object.keys(HOURS), SKY_KEYS = Object.keys(SKIES);
