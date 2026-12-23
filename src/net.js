@@ -42,15 +42,18 @@ export class Net {
   static code() { const a = 'BCDFGHKLMNPRSTVWZ', e = 'AEIOU'; const p = (s) => s[Math.random() * s.length | 0]; return p(a) + p(e) + p(a) + p(e) + p(a); }
   hello() { return { v: BUILD, n: this.app.save.name || 'Wolf', look: this.app.save.look, men: this.app.goers(6) }; }
   r_mlost(d) { const a = this.app, P = a.save.pack; P.men = P.men.filter(m => m.id !== d.id); P.graves.push(d.gr); if (a.run) (a.run.lostM || (a.run.lostM = [])).push(d.gr.n); a.hud.banner(d.gr.n.toUpperCase() + ' IS GONE'); a.saveNow(); } r_mhome(d) { const P = this.app.save.pack, i = P.men.findIndex(m => m.id === d.m.id); if (i >= 0) { P.men[i] = { ...P.men[i], ...d.m, own: undefined }; this.app.saveNow(); } }
-  async host() { for (let i = 0; i < 4; i++) { this.code = Net.code(); try { await this.pipe.host(this.code); break; } catch (e) { if (e.message !== 'taken' || i === 3) throw e; } } this.host_ = true; this.mates.set(0, { id: 0, ...this.hello() }); return this.code; }
-  async join(code) { this.code = code; this.client = true; await this.pipe.join(code); this.pipe.send({ k: 'hi', ...this.hello() }); }
+  async host() { for (let i = 0; i < 4; i++) { this.code = Net.code(); try { await this.pipe.host(this.code); break; } catch (e) { if (e.message !== 'taken' || i === 3) throw e; } } this.host_ = true; this.pulse(); this.mates.set(0, { id: 0, ...this.hello() }); return this.code; }
+  async join(code) { this.code = code; this.client = true; await this.pipe.join(code); this.pulse(); this.pipe.send({ k: 'hi', ...this.hello() }); }
   joined() {} // they introduce themselves with 'hi'
   left(id) { if (id === 'host') { this.app.netLost?.(); return; } for (const [k, m] of this.mates) if (m.pipe === id) { this.mates.delete(k); this.drop(k); this.pipe.send({ k: 'bye', id: k }); this.roster(); } }
   drop(k) { const g = this.g; if (!g) return; const p = g.players.find(q => q.id === k); if (p) { p.dispose(); g.players.splice(g.players.indexOf(p), 1); g.wolves = g.wolves.filter(w => w.owner !== p); g.kin = g.kin.filter(w => w.owner !== p); } }
   roster() { const l = [...this.mates.values()].map(m => ({ id: m.id, n: m.n, look: m.look, ready: m.ready })); this.pipe.send({ k: 'who', l }); this.cb.roster?.(); }
-  close() { this.pipe.close(); this.g = null; }
+  // everyone says they are still here. Silence means the line is gone, whatever the browser thinks
+  pulse() { this.seen = new Map(); const now = () => performance.now(); let l = now(); this.hb = setInterval(() => { const n = now(); if (n - l > 6000) for (const k of this.seen.keys()) this.seen.set(k, n); l = n; this.pipe.send({ k: 'hb' }); let worst = 0; for (const [id, t] of [...this.seen]) { const q = (n - t) / 1000; worst = Math.max(worst, q); if (q > 14) { this.seen.delete(id); this.left(id); } } if (worst > 4 && worst < 14) this.g?.hud?.note(this.client ? 'WAITING FOR THE ONE WHO CALLED' : 'WAITING FOR A FRIEND'); }, 1500); }
+  r_hb() {}
+  close() { clearInterval(this.hb); this.pipe.close(); this.g = null; }
 
-  data(d, from) { if (d.batch) { for (const x of d.batch) this.data(x, from); return; } const f = this['r_' + d.k]; if (this.g?.camp && !heard(d.k)) return; if (f) try { f.call(this, d, from); } catch (e) { console.warn('net', d.k, e); } }
+  data(d, from) { if (this.seen) this.seen.set(this.client ? 'host' : from, performance.now()); if (d.batch) { for (const x of d.batch) this.data(x, from); return; } const f = this['r_' + d.k]; if (this.g?.camp && !heard(d.k)) return; if (f) try { f.call(this, d, from); } catch (e) { console.warn('net', d.k, e); } }
   send(d, to) { this.pipe.send(d, to); }
   toPlayer(id, d) { const m = this.mates.get(id); if (this.client) this.pipe.send({ k: 'to', id, d }); else if (m?.pipe) this.pipe.send(d, m.pipe); }
   r_to(d) { if (d.id === 0) this.data(d.d, null); else this.toPlayer(d.id, d.d); }

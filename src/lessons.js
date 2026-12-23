@@ -12,7 +12,7 @@ import { shatter } from './fighters.js';
 import { flat } from './bestiary.js';
 import { startEmote } from './emotes.js';
 import { DEF_SLOTS, SLOTS } from './powers.js';
-import { keyName } from './input.js';
+import { cue } from './input.js';
 import { el as S, wob, text, tint, glyphPath, GOF } from './controls.js';
 
 export const PAY = 20;
@@ -106,10 +106,12 @@ export const flames = (n) => { const d = node('span', 'flm'); d.setAttribute('ro
 // a key, drawn: the cap with its letter and the mark of what it does. A mouse button is the mouse with that side lit
 export function keyPic(app, a, slots = DEF_SLOTS) {
   const I = app.input, gid = SLOTS.includes(a) ? slots[a] || a : GOF[a] || a, G = (id, x, y, r, col = INK, w = 0.24) => S('path', { d: glyphPath(id, x, y, r), fill: 'none', stroke: col, 'stroke-width': r * w, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }), touch = app.touch?.on;
-  const box = (w, h, ...c) => S('svg', { class: 'key', viewBox: `0 0 ${w} ${h}`, width: w, height: h, 'aria-hidden': 'true' }, ...c), cap = (x, y, w, h, code, id, t, sd = 1) => [S('path', { d: wob(x, y, w, h, sd), fill: t, stroke: INK, 'stroke-width': 3.4 }), ...(id ? [text(keyName(code), x + 8, y + 17, w > 70 ? 14 : 15, INK, { a: 'start', w: 700 }), G(id, x + w / 2 + (w < 70 ? 5 : 0), y + h * 0.6, 14)] : [text(keyName(code), x + w / 2, y + h / 2 + 6, 17, INK, { w: 700 })])];
+  const box = (w, h, ...c) => S('svg', { class: 'key', viewBox: `0 0 ${w} ${h}`, width: w, height: h, 'aria-hidden': 'true' }, ...c), cap = (x, y, w, h, code, id, t, sd = 1) => [S('path', { d: wob(x, y, w, h, sd), fill: t, stroke: INK, 'stroke-width': 3.4 }), ...(id ? [text(cue(code), x + 8, y + 17, w > 70 ? 14 : 15, INK, { a: 'start', w: 700 }), G(id, x + w / 2 + (w < 70 ? 5 : 0), y + h * 0.6, 14)] : [text(cue(code), x + w / 2, y + h / 2 + 6, 17, INK, { w: 700 })])];
   const mouse = (lit, id) => box(64, 84, S('path', { d: 'M6 34Q4 3 32 3Q60 3 58 34L58 56Q56 81 32 81Q8 81 6 56Z', fill: '#2b1c1f', stroke: BONE, 'stroke-width': 3 }), ...(lit < 0 ? [G('tMove', 32, 54, 15, '#ffc07a', 0.2)] : [S('path', { d: lit ? 'M35 6Q56 7 55 38L35 38Z' : 'M29 6Q8 7 9 38L29 38Z', fill: tint(a), stroke: INK, 'stroke-width': 2.5 }), G(id, 32, 58, 12, BONE)]), S('path', { d: 'M32 5L32 38M7 38L57 38', stroke: 'rgba(248,239,221,.4)', 'stroke-width': 2 }));
   if (a === 'hold') return box(30, 74, S('path', { d: 'M15 10L15 46M5 38L15 49L25 38M4 62L26 62', fill: 'none', stroke: BONE, 'stroke-width': 4.5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
   if (touch && a !== 'stir') return box(74, 74, S('circle', { cx: 37, cy: 37, r: 33, fill: 'rgba(27,17,20,.72)', stroke: BONE, 'stroke-width': 3 }), G(a === 'move' ? 'tMove' : gid, 37, 37, 17, tint(a)));
+  if (I.padOn && a !== 'stir' && a !== 'move') { const t = cue(I.keys[a]), w = Math.max(68, 24 + t.length * 15); return box(w + 6, 68, S('rect', { x: 3, y: 3, width: w, height: 60, rx: 30, fill: tint(a), stroke: INK, 'stroke-width': 3.4 }), text(t, 3 + w / 2, 41, t.length > 4 ? 19 : 25, INK, { w: 700 })); }
+  if (I.padOn) return box(74, 74, S('circle', { cx: 37, cy: 37, r: 32, fill: '#2b1c1f', stroke: BONE, 'stroke-width': 3 }), text(a === 'move' ? 'L' : 'R', 37, 46, 27, BONE, { w: 700 }));
   if (a === 'stir') return touch ? box(74, 74, G('tMove', 37, 37, 24, BONE, 0.17)) : mouse(-1);
   if (a === 'move') { const t = tint('fwd'); return box(146, 96, ...cap(51, 2, 44, 44, I.keys.fwd, null, t, 1), ...cap(3, 50, 44, 44, I.keys.left, null, t, 2), ...cap(51, 50, 44, 44, I.keys.back, null, t, 3), ...cap(99, 50, 44, 44, I.keys.right, null, t, 4)); }
   const c = I.keys[a]; if (c === 'Mouse0' || c === 'Mouse2') return mouse(c === 'Mouse2' ? 1 : 0, gid); const w = /Space|Shift|Control|Alt|Enter|Tab|Caps/.test(c) ? 104 : 62; return box(w + 6, 68, ...cap(3, 3, w, 60, c, gid, tint(a), 5)); }

@@ -59,6 +59,10 @@ are told to refresh.
 - First hunt: `firsthunt.js` (a new save is taught by playing). After a giant: `rest.js`.
 - What each enemy wears: `guise.js`. Shell walls thinner than one cell come out full of holes.
 - Lock-on is `sight()` and `locking()` in `player.js`. Rapid guard taps are punished on purpose (`parW`).
+- Power cards are painted by `cardart.js`. A pad in menus is `padmenu.js`; show key names with `cue()`, never `keyName()`.
+- What each land sounds like: `airs.js`. Footsteps: `tread()` in `audio.js`.
+- Frame rate is kept by `_pace()` in `gfx.js`. A broken frame is caught by `safe()` in `main.js`.
+- Saves: the last good one is kept beside the live one (`save.js`).
 - Close-up when somebody talks: `closeUp()` in `camp.js`.
 - Reasons to come back: `mastery.js` (three moves per blade), `vows.js` (eight builds that
   change the rules), `winters.js` (ladder after the first win, and field grades),
