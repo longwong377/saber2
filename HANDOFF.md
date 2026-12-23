@@ -1,0 +1,72 @@
+# Handoff
+
+Read `CLAUDE.md` first: it says how to talk to the player and how to ship.
+
+## Where it stands
+
+- Wolfnote is live. Every feature on the old game's list is built, except the
+  space station, which is left out on purpose. `REPORT.md` has the comparison.
+- Nothing is half done, nothing is running, nothing is unmerged.
+- **No person has played it.** Scripts have. Treat all feel, sound, difficulty
+  and price numbers as first guesses, and believe the player over the code.
+
+## What to do next
+
+1. Get the player's notes from playing, and fix those before anything else.
+2. If there are none yet, check what is unproven:
+   - frame rate on a real graphics card
+   - how it sounds. Levels were measured, never heard
+   - co-op over the internet. Only tried with windows on one machine
+   - a real phone, and a real gamepad at the Camp
+   - machines with three or more players
+   - lesson times. A script got full marks every time, so they may be too easy
+
+## What the player likes and hates
+
+Likes: blade weight, cutting anything anywhere, returned shots, the overhead,
+the steerable spin and stab, launching off the ground, throwing the blade,
+fighting beside their own troops, outdoor maps, the inked look.
+
+Hates: teleporting in or out, puny effects, helmet-like hoods, blue menus,
+walls of text and checkbox lists, indoor maps, black circles under characters,
+flat preview pictures, invisible walls, frozen or invisible allies.
+Menus are a picture and a name; one sentence at most, on hover.
+
+## How to ship
+
+1. Work on a branch, `npm test`, commit, push.
+2. Merge into `claude/lightsaber-combat-game-lxw391`. That is the live branch,
+   and only it deploys. It takes about a minute.
+3. Open the live link and look. Then `node tools/pack.mjs /tmp/wolfnote.html`
+   and send the file.
+
+Each build is served from its own folder, `/wolfnote/b/<commit>/`, so a player
+never gets half of one build and half of another. Friends on different builds
+are told to refresh.
+
+## Checking without a person
+
+```bash
+npm test                                # quick, no browser
+node dev/bots/hunt.mjs 7 270 0          # plays a hunt by itself
+node dev/bots/friends.mjs               # three friends, out and home again
+```
+
+`dev/bots/kit.mjs` drives the real game for anything else.
+
+- Drawing is very slow without a graphics card. `adv()` runs the game without
+  drawing until the last frame. Use it, and do not read slowness as a bug.
+- Menus fade in real time. After starting a mode, wait about a second between
+  `adv()` calls or you will photograph a black screen.
+- Do not edit `src/` while a browser test is loading.
+- Passing checks do not mean it looks right. Open the pictures. The wounded
+  were lying under their beds with every check green.
+
+## Traps
+
+- A colour name that does not exist freezes the frame. Tests cover the road
+  table only.
+- `mark()` on trodden ground digs a crater, except at the Camp.
+- In army against army, every player sees themselves as team 0.
+- A field with the same name as a method hides the method. It has bitten once.
+- The old game is frozen at `ed71b58`. Leave it, and its station, alone.
