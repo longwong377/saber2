@@ -91,6 +91,7 @@ const SFX = {
   drum: { g: 0.9, d: 1.1, f: (a, o, t) => { a.osc(o, 'sine', 96, 34, t, 0.002, 1, 0.55); a.noise(o, 'lowpass', 500, 90, 1, t, 0.002, 0.6, 0.35); } },
   incoming: { g: 0.55, d: 1.4, f: (a, o, t) => { a.osc(o, 'sine', 1700, 420, t, 0.1, 0.35, 1); a.noise(o, 'bandpass', 2600, 700, 4, t, 0.2, 0.4, 0.9); } },
   skein: { g: 0.7, d: 2, f: (a, o, t) => { a.noise(o, 'bandpass', 700, 3400, 1.2, t, 0.9, 0.7, 0.7); for (let i = 0; i < 9; i++) a.osc(o, 'sine', rnd(2100, 3100), rnd(1500, 1900), t + rnd(1.3), 0.02, 0.14, 0.16); } },
+  snore: { g: 0.9, d: 2.2, f: (a, o, t) => { a.noise(o, 'bandpass', 170, 300, 4, t, 0.35, 0.7, 0.9); a.osc(o, 'sawtooth', 48, 62, t, 0.3, 0.7, 0.35); a.noise(o, 'lowpass', 500, 180, 1, t + 1.1, 0.25, 0.8, 0.4); } },
   heron: { g: 0.9, d: 2.4, f: (a, o, t) => { for (const [d, k] of [[0, 1], [0.75, 0.8]]) { a.osc(o, 'sawtooth', 210 * k, 92 * k, t + d, 0.05, 0.4, 0.6); a.osc(o, 'square', 318 * k, 137 * k, t + d, 0.05, 0.14, 0.55); a.noise(o, 'bandpass', 900, 380, 3, t + d, 0.05, 0.4, 0.5); } } },
   horn: { g: 0.95, d: 3, f: (a, o, t) => { const f = a.note(0, -1); for (const [m, g] of [[1, 0.4], [1.003, 0.4], [1.5, 0.26], [2, 0.2]]) { a.osc(o, 'sawtooth', f * m * 0.94, f * m, t, 0.25, g * 0.6, 1.9); } a.osc(o, 'sine', f, f, t, 0.2, 0.5, 2); } },
   shard: { g: 0.8, d: 0.4, f: (a, o, t) => { for (let i = 0; i < 5; i++) a.osc(o, 'sine', rnd(2200, 6500), rnd(2000, 6000), t + rnd(0.13), 0.001, 0.18, rnd(0.04, 0.16)); a.noise(o, 'highpass', 4500, 2500, 1, t, 0.001, 0.3, 0.08); } },
