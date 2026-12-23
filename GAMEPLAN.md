@@ -7,7 +7,7 @@ on the live link.
 Nobody has listened to the game or run it on a real graphics card yet. The
 player's own notes come before anything here.
 
-## 1. Fix what is broken
+## 1. Fix what is broken (done)
 
 | Fix | Seen | Done when |
 |---|---|---|
@@ -17,7 +17,7 @@ player's own notes come before anything here.
 | Specks in the northern lights | Hollow Firs, Lantern Fen, The Long Rest | Smooth at every picture setting |
 | Difficulty jumps late in a hunt | The masher cleared field 1 in under 30 s and died in 27 s on field 9, with no verses learned | Difficulty climbs evenly across ten fields |
 
-## 2. Bosses worth the name
+## 2. Bosses worth the name (done)
 
 - The Conductor has three phases already, but they share the same moves. Give each its
   own moves, music and arena change.
@@ -26,7 +26,7 @@ player's own notes come before anything here.
 - Every giant gets an entrance and a death worth watching.
 - Five endings to a hunt instead of one, so the last field is not always the same.
 
-## 3. Music
+## 3. Music (done)
 
 Now: one scale, one pattern generator and one simple instrument set for every
 land. Only the key and the tempo change. The Camp has one tune.
@@ -39,7 +39,7 @@ land. Only the key and the tempo change. The Camp has one tune.
   never goes into Wolfnote.
 - Test: the player listens and says so. No measurement replaces that.
 
-## 4. Story
+## 4. Story (done)
 
 Now: a premise, short lines in the camp book, and a two-line ending.
 

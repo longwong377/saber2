@@ -1,4 +1,5 @@
 // The old one. Every lesson is a thing done in front of you, and then a thing you do.
+import { troupe } from './util.js';
 import { v3, clamp, damp, dampA, angDiff, lerp, smooth, rnd, Rng, TAU, UP } from './util.js';
 import { Player } from './player.js';
 import { Field } from './modes.js';
@@ -29,7 +30,7 @@ class Hands { constructor() { this.mx = this.my = this.dx = this.dy = 0; this.se
 
 // one of your own kind, moved by a script instead of a hand, using every real move there is
 export class Master extends Player {
-  constructor(g, x, z, yaw) { super(g, LOOK, { id: 77, name: 'Old one', x, z, yaw }); this.hum?.stop(); this.hum = null; this.I = new Hands(); this.goal = null; this.pace = 1; this.at = null; this.form = 'fang'; this.V.used = () => {}; this.isMaster = 1; this.nid = 1e6; this.goT = 0; }
+  constructor(g, x, z, yaw, look = LOOK, id = 77, name = 'Haro') { super(g, look, { id, name, x, z, yaw }); this.hum?.stop(); this.hum = null; this.I = new Hands(); this.goal = null; this.pace = 1; this.at = null; this.form = 'fang'; this.V.used = () => {}; this.isMaster = 1; this.nid = 1e6; this.goT = 0; }
   gain() {} onKill() {}
   hurt(d, o = {}) { if (!this.guard) return 0; const u = this.g.app.gfx.fin.uHurt.value; super.hurt(Math.min(d, 6), o); this.hp = this.maxhp; this.stag = 0; this.g.app.gfx.fin.uHurt.value = u; return 0; }
   camera() { this.camP.set(this.pos.x, this.pos.y + 1.62, this.pos.z).addScaledVector(this.F, -3.2).addScaledVector(this.Rt, 0.5); }
@@ -199,7 +200,8 @@ export class Lessons {
 const _p = v3(), _f = v3(), _r = v3(), _u = v3(), _w = v3(), _n = v3();
 // a field with somebody waiting in it
 Field.prototype.i_sandbox = function () { if (this.node.lesson !== undefined) new Lessons(this); };
-let ready = null; const dress = () => ready || (ready = warm(LOOK));
+let ready = null; export const dress = (l) => (ready || (ready = warm(LOOK))).then(() => l && warm(l));
+troupe.Master = Master; troupe.dress = dress;
 export function startLesson(app, i) { return dress().then(() => app.startMode('sandbox', 'saffron', { lesson: i, seed: 12 })); }
 
 // ---------------------------------------------------------------- the page
@@ -207,4 +209,4 @@ const back = (seed) => S('path', { class: 'bk', d: wob(14, 14, 172, 172, seed), 
 export function lessonsPage(ui, bk) { css(); dress(); const a = ui.app, s = a.save, p = ui.page('lessons', 'lesw left'); p.append(node('h1', '', 'Lessons')); const g = node('div', 'lsn'); p.append(g); const nx = nextOf(s); LESSONS.forEach((l, i) => { const b = node('button'); b.type = 'button'; const im = node('span', 'im'); im.append(S('svg', { viewBox: '0 0 200 200', 'aria-hidden': 'true' }, back(i), S('path', { d: glyphPath(l.g, 100, 100, 46), fill: 'none', stroke: i === nx ? '#ffc07a' : BONE, 'stroke-width': 10, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }))); b.append(im, node('span', '', l.n), flames(s.lessons?.[l.id] || 0)); b.addEventListener('click', () => { a.sound('uiGo'); if (a.g?.camp) a.g.camp.leaving_ = 1; startLesson(a, i); }); g.append(b); }); ui.back(p, bk); g.children[nx].focus({ preventScroll: true }); }
 
 // ---------------------------------------------------------------- in the camp: he is at the yard, always working
-export function teacher(camp, SPOT) { if (camp.app.net) return; const [x, z] = SPOT.yard, g = camp.g; dress().then(() => { if (camp.dead) return; const M = new Master(g, x + 1.2, z + 1.6, 0.5); M.mantle.reset(); const at = v3(), home = v3(x + 1.2, 0, z + 1.6); let t = 0, k = 0, called = 0; g.actors.push({ update: (d) => { if (camp.dead) return false; t -= d; const P = camp.P, near = P.pos.distanceTo(M.pos); at.copy(M.pos).y += 2.15; if (near < 4.5 || camp.stage === M) { M.at = () => P.center(v3()); } else if (newHere(camp.save) && near < 34 && !camp.sat && called < 3 && camp.st === 'home') { M.at = () => P.center(v3()); if (t <= 0) { t = 7; called++; startEmote(M, 'beckon', 1); M.say(1.1); } } else { const h = camp.husks[k % camp.husks.length]; if (t <= 0) { t = rnd(2.6, 5); k++; if (Math.hypot(M.pos.x - home.x, M.pos.z - home.z) > 1.2) M.go(home, 0.5); } if (h?.f && !M.goal) { M.at = () => v3(h.x, camp.g.w.H(h.x, h.z) + 1.2, h.z); if (t < 1.8 && t > 1.8 - d) M.cut(1, -0.4); if (t < 1.1 && t > 1.1 - d) M.cut(-1, 0.1); } } M.update(d); return true; }, draw: (d) => M.draw(d) }); const gd = g.dispose.bind(g); g.dispose = () => { M.dispose(); gd(); }; camp.spots.push({ id: 'teach', p: at, r: 3.2, word: 'Learn', use: () => { M.say(); M.em = null; startEmote(M, 'bow', 1); const a = camp.app; a.hold = true; a.input.unlock(); lessonsPage(a.ui, () => a.resume()); } }); }); }
+export function teacher(camp, SPOT) { if (camp.app.net) return; const [x, z] = SPOT.yard, g = camp.g; dress().then(() => { if (camp.dead) return; const M = camp.master = new Master(g, x + 1.2, z + 1.6, 0.5); M.mantle.reset(); const at = v3(), home = v3(x + 1.2, 0, z + 1.6); let t = 0, k = 0, called = 0; g.actors.push({ update: (d) => { if (camp.dead) return false; t -= d; const P = camp.P, near = P.pos.distanceTo(M.pos); at.copy(M.pos).y += 2.15; if (near < 4.5 || camp.stage === M) { M.at = () => P.center(v3()); } else if (newHere(camp.save) && near < 34 && !camp.sat && called < 3 && camp.st === 'home') { M.at = () => P.center(v3()); if (t <= 0) { t = 7; called++; startEmote(M, 'beckon', 1); M.say(1.1); } } else { const h = camp.husks[k % camp.husks.length]; if (t <= 0) { t = rnd(2.6, 5); k++; if (Math.hypot(M.pos.x - home.x, M.pos.z - home.z) > 1.2) M.go(home, 0.5); } if (h?.f && !M.goal) { M.at = () => v3(h.x, camp.g.w.H(h.x, h.z) + 1.2, h.z); if (t < 1.8 && t > 1.8 - d) M.cut(1, -0.4); if (t < 1.1 && t > 1.1 - d) M.cut(-1, 0.1); } } M.update(d); return true; }, draw: (d) => M.draw(d) }); const gd = g.dispose.bind(g); g.dispose = () => { M.dispose(); gd(); }; camp.spots.push({ id: 'teach', p: at, r: 3.2, word: 'Learn', use: () => { M.say(); M.em = null; startEmote(M, 'bow', 1); const a = camp.app; a.hold = true; a.input.unlock(); lessonsPage(a.ui, () => a.resume()); } }); }); }

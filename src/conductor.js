@@ -7,6 +7,7 @@ import { TYPES, Fighter } from './fighters.js';
 import { C } from './battle.js';
 import { Spire } from './modes.js';
 import { Echo } from './echo.js';
+import { heSays } from './tale.js';
 
 const _a = v3(), _b = v3(), _c = v3();
 const VOICE = hex(0xffc46a).multiplyScalar(2.6), COLD = hex(0xdfe8ff).multiplyScalar(2.4);
@@ -30,7 +31,7 @@ export class Conductor extends Fighter {
   ward(d, o) { if (!this.T.fly || o.kind === 'end') return false; const g = this.g; if (d > 8 && !(this.wdT > g.time)) { this.wdT = g.time + 1.2; g.fx.ring(this.center(v3()), UP, 1, 3, 0.5, 0.35, VOICE, 1); g.au.play('toll', this.pos); if (o.src?.isPlayer) g.hud?.note('BREAK THE VOICES'); } return true; }
   hurt(d, o = {}) { const r = super.hurt(d, o); if (!this.dead && !this.g.net?.client) this.turnPage(); return r; }
   turnPage() { const f = this.hp / this.maxhp; if (this.phase === 1 && f < 0.68) this.voices(); else if (this.phase === 2 && !this.T.fly && f < 0.36) this.silence(); }
-  mark(n, a, b) { const g = this.g; this.phase = n; this.atk = null; this.seq = null; this.cool = 1.4; this.rage = 0; g.dropToken(this); g.hud?.banner(a, b); g.net?.event('banner', a, b); g.au.play('toll', this.pos, 2); g.fx.ring(this.center(v3()), UP, 1, 24, 5, 1.1, n === 3 ? COLD : VOICE, 1.4); g.shake(1, this.pos); g.slowT = Math.max(g.slowT, 0.5); }
+  mark(n, a, b) { const g = this.g; this.phase = n; this.atk = null; this.seq = null; this.cool = 1.4; this.rage = 0; g.dropToken(this); g.hud?.banner(a, b); g.net?.event('banner', a, b); g.au.play('toll', this.pos, 2); heSays(g, n); g.fx.ring(this.center(v3()), UP, 1, 24, 5, 1.1, n === 3 ? COLD : VOICE, 1.4); g.shake(1, this.pos); g.slowT = Math.max(g.slowT, 0.5); }
 
   // ------------------------------------------------ II
   voices(n = 3) { const g = this.g; this.mark(2, 'THE VOICES', n > 3 ? 'Five bells hold it up' : 'Three bells hold it up'); this.T.fly = true; this.alt = 7.5; this.grounded = false; this.stagT = 0; this.beatT = 1.8; this.bar = 0; const a0 = rnd(TAU);

@@ -46,6 +46,13 @@ Each build is served from its own folder, `/wolfnote/b/<commit>/`, so a player
 never gets half of one build and half of another. Friends on different builds
 are told to refresh.
 
+## Where the newer things live
+
+- Bosses: `conductor.js`, `echo.js`, `finals.js` (the five last fields), `stage.js`
+  (entrances and deaths), `rivals.js` (the Hollow).
+- Music: `orchestra.js` (instruments), `pieces.js` (the tunes), `score.js` (plays them).
+- Story: `tale.js`. Three wins at the last field, then a choice. Saved in `save.tale`.
+
 ## Checking without a person
 
 ```bash

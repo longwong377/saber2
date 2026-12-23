@@ -62,3 +62,6 @@ export class Spring3 {
     for (let i = 0; i < n; i++) { this.v.x += ((t.x - this.p.x) * this.k - this.v.x * c) * h; this.v.y += ((t.y - this.p.y) * this.k - this.v.y * c) * h; this.v.z += ((t.z - this.p.z) * this.k - this.v.z * c) * h; this.p.addScaledVector(this.v, h); } return this.p; }
 }
 export const hex = (h) => { const c = new THREE.Color(h); return c; }; // sRGB hex -> linear working colour
+
+// actors a scene may ask for, handed over by the file that makes them
+export const troupe = {};
