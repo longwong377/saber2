@@ -5,7 +5,7 @@ import { REL_PALS } from './relickit.js';
 import { RIG_PALS } from './rigkit.js';
 import * as THREE from 'three';
 import { Rng, v3, hashStr } from './util.js';
-import { Batch, solidMat, palette } from './gfx.js';
+import { Batch, solidMat, palette, LOD } from './gfx.js';
 import { S, SPEC, fat, lazy } from './sculpts.js';
 import { bench, benchUp } from './bench.js';
 export { SPEC };
@@ -16,8 +16,8 @@ function canopy(seed, blobs, card, up = 0.35) { // leaf cards around blobs, shad
 
 export const TAP = { on: null }; // while a portrait is being taken, shapes go to it instead of the screen
 export const M = {}; // name -> { hi, lo, r, box, batch(lod) }
-class Model { constructor(gfx, name, hi, lo, mat, cap) { this.name = name; this.geo = hi; this.lo = lo; this.r = hi.boundingSphere.radius; this.c = hi.boundingSphere.center; this.box = hi.boundingBox; this.b = [new Batch(gfx, hi, cap, mat), lo === hi ? null : new Batch(gfx, lo, cap, mat)]; this.fixed = [new Batch(gfx, hi, 8, mat), lo === hi ? null : new Batch(gfx, lo, 8, mat)]; }
-  draw(e, lod, row, heat, flash, dis, c0, c1) { if (TAP.row !== undefined) row = TAP.row; if (TAP.on) { TAP.on(this, e, row); return; } (lod && this.b[1] ? this.b[1] : this.b[0]).push(e, row, heat, flash, dis, c0, c1); }
+class Model { constructor(gfx, name, hi, lo, mat, cap) { this.name = name; this.geo = hi; this.lo = lo; this.r = hi.boundingSphere.radius; this.c = hi.boundingSphere.center; this.box = hi.boundingBox; this.b = [new Batch(gfx, hi, cap, mat, true, lo), lo === hi ? null : new Batch(gfx, lo, cap, mat)]; this.fixed = [new Batch(gfx, hi, 8, mat, true, lo), lo === hi ? null : new Batch(gfx, lo, 8, mat)]; }
+  draw(e, lod, row, heat, flash, dis, c0, c1) { if (TAP.row !== undefined) row = TAP.row; if (TAP.on) { TAP.on(this, e, row); return; } if (!lod && this.b[1]) { const x = e[12] - LOD.x, y = e[13] - LOD.y, z = e[14] - LOD.z, q = (13 + this.r * 9) * LOD.k * (0.4 + 0.6 * Math.hypot(e[0], e[1], e[2])); if (x * x + y * y + z * z > q * q) lod = 1; } (lod && this.b[1] ? this.b[1] : this.b[0]).push(e, row, heat, flash, dis, c0, c1); }
   begin() { this.b[0].begin(); this.b[1]?.begin(); } end() { this.b[0].end(); this.b[1]?.end(); } }
 // Sculpting is slow the first time, so finished shapes are kept in the browser. SHAPES goes up when a helper used by many sculpts changes.
 const SHAPES = 2; let known = () => false; export const has = (n) => { const d = Object.getOwnPropertyDescriptor(M, n); return !!d && (!d.get || known(n)); };

@@ -82,6 +82,7 @@ export function refit(p) { const mh = 100 + p.m.hp + (p.baseHp || 0), mb = 100 +
 // three to choose from, weighted to what you already hold
 // who there is to teach: no use learning to lead a pack you did not bring
 export const WITH = { men: true, kin: true };
+export const known = (l) => (l || []).filter(k => V[k]);
 export function offer(rng, held, { n = 3, luck = 0, rare = false, school = '' } = {}) { const c = {}; for (const h of held) c[h] = (c[h] || 0) + 1; const out = []; const f = FUSED.filter(v => !c[v.id] && v.needs.every(q => c[q])); if (f.length) out.push(rng.pick(f)); const sch = {}; for (const h of held) sch[V[h].k] = (sch[V[h].k] || 0) + 1; const pool = VERSES.filter(v => (c[v.id] || 0) < v.max && (!v.need || WITH[v.need])); while (out.length < n && pool.length) { let tot = 0; const W = pool.map(v => { const w = (rare ? [0.15, 1, 1.4] : [1, 0.55 + luck * 0.15, 0.16 + luck * 0.08])[v.r] * (1 + 0.25 * (sch[v.k] || 0)) * (v.k === 'dark' ? 0.45 : 1) * (v.k === school ? 7 : 1); tot += w; return w; }); let x = rng.f() * tot, i = 0; while (i < W.length - 1 && (x -= W[i]) > 0) i++; out.push(pool[i]); pool.splice(i, 1); } return out; }
 
 // kept between hunts, two worn at a time

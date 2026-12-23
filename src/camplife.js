@@ -5,10 +5,16 @@ export const campDef = () => ({ spent: 0, own: [], hunt: [], meal: null, story: 
 export const campOf = (s) => { const d = campDef(); if (!s.camp || typeof s.camp !== 'object') s.camp = d; for (const k in d) if (s.camp[k] === undefined || s.camp[k] === null) s.camp[k] = d[k]; return s.camp; };
 
 // ---------------------------------------------------------------- how it grows
-export const GROWS = [['table', 4, 'A long table'], ['tents', 8, 'More tents'], ['forge', 12, 'The clay wolf'], ['lamps', 16, 'Lanterns'], ['wagon', 21, "The trader's wagon"], ['awning', 26, 'Shade'], ['drums', 32, 'Drums'], ['banners', 38, 'Banners'], ['yurt', 46, 'A round house for the sick'], ['strings', 55, 'Lights on strings'], ['gate', 66, 'A gate of tusks'], ['more', 80, 'A second row of tents']];
+// [id, how much life it takes, name, what it is good for]. Each time there is enough, you say which of the next two goes up
+export const GROWS = [['table', 4, 'A long table', 'Supper costs a third less'], ['tents', 8, 'More tents', 'Wounds close twice as fast'], ['forge', 12, 'The clay wolf', 'The smith asks a fifth less'], ['lamps', 16, 'Lanterns', 'Something to walk home to'], ['wagon', 21, "The trader's wagon", 'Everything on it is a fifth cheaper'], ['awning', 26, 'Shade', 'Somewhere to sit out the noon'], ['drums', 32, 'Drums', 'Hunts begin with a call half paid'], ['banners', 38, 'Banners', 'You keep a tenth more echoes'], ['yurt', 46, 'A round house for the sick', 'One of them gets well for nothing'], ['strings', 55, 'Lights on strings', 'They will dance under these'], ['gate', 66, 'A gate of tusks', 'So the dead can find the door'], ['more', 80, 'A second row of tents', 'Room for whoever is left']];
+// what stands. Old saves keep what they had
+const stands = (s) => { const c = campOf(s); return c.got ||= GROWS.filter(q => q[1] <= (c.seen || 0)).map(q => q[0]); };
+export const owed = (s) => Math.min(GROWS.length, GROWS.filter(q => q[1] <= growth(s)).length) - stands(s).length;
+export const nextTwo = (s) => { const g = stands(s); return GROWS.filter(q => !g.includes(q[0])).slice(0, 2); };
+export const raise = (s, id) => { const g = stands(s), q = GROWS.find(x => x[0] === id); if (!g.includes(id)) { g.push(id); tell(s, LINES.built(q[2]), 'built'); } };
 export function growth(s) { const c = campOf(s), b = s.best || {}; let rel = 0; for (const id of s.own || []) rel += RELICS.find(r => r.id === id)?.cost || 0; return Math.floor(c.spent / 15 + rel / 15 + (b.hunts || 0) * 2 + (b.hunt || 0) * 1.5 + (b.won || 0) * 10 + (b.kills || 0) / 400); }
-export const has = (s, id) => growth(s) >= (GROWS.find(g => g[0] === id)?.[1] ?? 1e9);
-export const nextGrow = (s) => GROWS.find(g => g[1] > growth(s)) || null;
+export const has = (s, id) => stands(s).includes(id);
+export const nextGrow = (s) => nextTwo(s)[0] || null;
 
 // ---------------------------------------------------------------- the trader
 // kind, id, name, one line, price, model, more
@@ -20,7 +26,7 @@ export const WARES = [
 ];
 export const WARE = Object.fromEntries(WARES.map(w => [w.id, w]));
 // six things a day: two colours, one for the camp, three for the road
-export function stock(s) { const c = campOf(s), day = s.pack?.day ?? 1, r = new Rng(hashStr('stock' + day + (s.pack?.men?.[0]?.id || ''))); const sold = c.sold.day === day ? c.sold.ids : []; const pick = (l, n) => r.shuffle([...l]).slice(0, n); const free = WARES.filter(w => w.k !== 'hunt' && (!c.own.includes(w.id) || sold.includes(w.id))); return [...pick(free.filter(w => w.k === 'dye' || w.k === 'glow'), 2), ...pick(free.filter(w => w.k === 'decor'), 1), ...pick(WARES.filter(w => w.k === 'hunt'), 3)].map(w => ({ ...w, cost: Math.round(w.cost * r.r(0.8, 1.2)), sold: sold.includes(w.id) })); }
+export function stock(s) { const c = campOf(s), day = s.pack?.day ?? 1, r = new Rng(hashStr('stock' + day + (s.pack?.men?.[0]?.id || ''))); const sold = c.sold.day === day ? c.sold.ids : []; const pick = (l, n) => r.shuffle([...l]).slice(0, n); const free = WARES.filter(w => w.k !== 'hunt' && (!c.own.includes(w.id) || sold.includes(w.id))); return [...pick(free.filter(w => w.k === 'dye' || w.k === 'glow'), 2), ...pick(free.filter(w => w.k === 'decor'), 1), ...pick(WARES.filter(w => w.k === 'hunt'), 3)].map(w => ({ ...w, cost: Math.round(w.cost * r.r(0.8, 1.2) * (has(s, 'wagon') ? 0.8 : 1)), sold: sold.includes(w.id) })); }
 export function buy(s, w) { const c = campOf(s), day = s.pack?.day ?? 1; if (w.sold || s.echo < w.cost) return false; s.echo -= w.cost; c.spent += w.cost; if (c.sold.day !== day) c.sold = { day, ids: [] }; c.sold.ids.push(w.id); if (w.k === 'hunt') c.hunt.push(w.id); else c.own.push(w.id); if (w.slot) s.look[w.slot] = w.c; return true; }
 
 // ---------------------------------------------------------------- the pot. Nobody was ever worse for eating.
@@ -29,15 +35,16 @@ export const MEALS = [
   { id: 'fire', n: 'Red pepper pot', s: 'Everyone hits harder.', cost: 14, m: ['cRoot', 'cRoot', 'cMeat'], col: 0xc8321c }, { id: 'honey', n: 'Honey bread', s: 'Learn from one more verse.', cost: 20, m: ['cHoney', 'cLoaf'], col: 0xf0b040 }, { id: 'herb', n: 'Green broth', s: 'Everyone comes home less hurt.', cost: 12, m: ['cHerb', 'cHerb', 'cFish'], col: 0x7a9a3c },
 ];
 export const MEAL = Object.fromEntries(MEALS.map(m => [m.id, m]));
-export function cook(s, m) { const c = campOf(s); if (c.meal || s.echo < m.cost) return false; s.echo -= m.cost; c.spent += m.cost; c.meal = m.id; return true; }
+export const supper = (s, m) => Math.round(m.cost * (has(s, 'table') ? 0.67 : 1));
+export function cook(s, m) { const c = campOf(s), k = supper(s, m); if (c.meal || s.echo < k) return false; s.echo -= k; c.spent += k; c.meal = m.id; return true; }
 
 // ---------------------------------------------------------------- the smith: each blade can be put back in the fire five times
 export const TEMPER_MAX = 5;
-export const temperCost = (n) => [20, 35, 55, 80, 120][n] ?? 0;
-export function temper(s, form) { const c = campOf(s), n = c.temper[form] || 0; if (n >= TEMPER_MAX || s.echo < temperCost(n)) return false; s.echo -= temperCost(n); c.spent += temperCost(n); c.temper[form] = n + 1; return true; }
+export const temperCost = (n, s) => Math.round(([20, 35, 55, 80, 120][n] ?? 0) * (s && has(s, 'forge') ? 0.8 : 1));
+export function temper(s, form) { const c = campOf(s), n = c.temper[form] || 0; if (n >= TEMPER_MAX || s.echo < temperCost(n, s)) return false; s.echo -= temperCost(n, s); c.spent += temperCost(n); c.temper[form] = n + 1; return true; }
 
 // what all of it does once you are out there. run.camp is written when the hunt begins and lasts until it ends
-export function packUp(s, run) { const c = campOf(s); if (run.single) { run.camp = { hunt: [], meal: null }; return run; } run.camp = { hunt: c.hunt.splice(0), meal: c.meal }; c.meal = null; if (run.camp.hunt.includes('gust')) run.wind++; if (run.camp.hunt.includes('luck')) run.rerolls++; if (run.camp.meal === 'honey') run.rerolls++; return run; }
+export function packUp(s, run) { const c = campOf(s); if (run.single) { run.camp = { hunt: [], meal: null }; return run; } run.camp = { hunt: c.hunt.splice(0), meal: c.meal, drum: has(s, 'drums') ? 1 : 0, ban: has(s, 'banners') ? 1 : 0 }; c.meal = null; if (run.camp.hunt.includes('gust')) run.wind++; if (run.camp.hunt.includes('luck')) run.rerolls++; if (run.camp.meal === 'honey') run.rerolls++; return run; }
 export function boons(P, run, save) { const b = run.camp || {}, h = b.hunt || [], n = (id) => h.filter(x => x === id).length; const c = campOf(save); P.m.dmg *= 1 + 0.12 * n('oil') + (b.meal === 'fire' ? 0.1 : 0); P.m.armor *= Math.pow(0.88, n('bark')); P.m.move *= 1 + 0.08 * n('boots'); P.baseBr = (P.baseBr || 0) + 20 * n('root') + (b.meal === 'fish' ? 30 : 0); P.baseHp = (P.baseHp || 0) + (b.meal === 'stew' ? 30 : 0); P.m.wolf *= 1 + 0.25 * n('marrow'); P.temper = c.temper; P.m.dmg *= 1 + 0.03 * (c.temper[run.form || save.look.form] || 0); }
 
 // ---------------------------------------------------------------- the sick
@@ -66,6 +73,6 @@ export function jobPay(s, j) { const c = campOf(s); if (jobAt(s, j) < j.n) retur
 export const count = (s, k, n = 1) => { const c = campOf(s); c.count[k] = (c.count[k] || 0) + n; };
 
 // ---------------------------------------------------------------- the night
-export function sleep(s, rng = new Rng(Math.random() * 1e9 | 0), stray = null) { const c = campOf(s), P = s.pack, out = []; P.day++; for (const m of P.men) if (m.hurt > 0) { m.hurt--; if (!m.hurt) out.push(`${m.n} is back on their feet.`); } const x = rng.f(); const any = P.men.length ? rng.pick(P.men) : null;
+export function sleep(s, rng = new Rng(Math.random() * 1e9 | 0), stray = null) { const c = campOf(s), P = s.pack, out = []; P.day++; for (const m of P.men) if (m.hurt > 0) { m.hurt = Math.max(0, m.hurt - (has(s, 'tents') ? 2 : 1)); if (!m.hurt) out.push(`${m.n} is back on their feet.`); } const x = rng.f(); const any = P.men.length ? rng.pick(P.men) : null;
   if (P.men.length < 4 && stray) { const m = stray(); if (m) out.push(LINES.join(m.n)); } else if (any && x < 0.2) { any.xp += 2; out.push(`${any.n} trained until dawn.`); } else if (any && x < 0.36) { const e = 6 + rng.i(10); s.echo += e; out.push(`${any.n} came back with ${e} echoes and would not say where from.`); } else if (any && x < 0.5) out.push(`${any.n} talked in their sleep. Names, mostly.`); else if (x < 0.62) out.push('It rained, and stopped before anyone woke.'); else if (x < 0.74) out.push('Something huge went over in the dark, singing.'); else if (any && x < 0.86) out.push(`${any.n} kept the fire.`); else if (c.own.includes('garden')) out.push('Something flowered.'); else out.push('Nothing came up the road.'); for (const t of out) tell(s, t, 'night'); newJobs(s); return out; }
 void clamp;

@@ -148,7 +148,7 @@ void main(){ oV=vec4(vV,1.);
 #else
  float fig=1.;
 #endif
- if(fig>.5&&emi<=0.){ float e=1.-max(dot(n,V),0.); c=max(c,alb*(uSkyC*.34+.035)); c+=(uSkyC*.6+uSunC*.55*smoothstep(-.7,.45,dot(n,uSun)))*smoothstep(.5,.92,e)*(.16+alb*.6)*smoothstep(-.5,.4,n.y); } // people stand out from the land they stand on
+ if(fig>.5&&emi<=0.){ float e=1.-max(dot(n,V),0.); c=max(c,(alb+.012)*(uSkyC*.52+.055)); c+=(uSkyC*.66+uSunC*.55*smoothstep(-.7,.45,dot(n,uSun)))*smoothstep(.38,.88,e)*(.17+alb*.6)*smoothstep(-.5,.4,n.y); } // people stand out from the land they stand on
  if(emi>0.) c=alb*emi*(1.05+.15*sin(uTime*3.+vL.y*4.));
 #ifdef INST
  { float e=min(vC0,vC1); if(e<.022&&uKiln>-.5) c+=vec3(3.,1.1,.25)*vP.y*vP.y*smoothstep(.022,.0,e); }
@@ -190,12 +190,14 @@ export function palette(name, cols, made) { // cols: [hex | [hex, code]]
 }
 export const pal = (n) => { const r = palIdx[n]; if (r === undefined) throw new Error('no palette ' + n); return r; };
 
+// how soon a shape may be drawn plainer. The eye is where the picture is taken from
+export const LOD = { k: 1, x: 0, y: 0, z: 0 };
 const STRIDE = 28, NOCLIP = [0, 0, 0, 1];
 export class Batch {
-  constructor(gfx, geo, cap, mat, shadow = true) {
+  constructor(gfx, geo, cap, mat, shadow = true, dark = geo) { // dark: the plainer shape that throws the shadow
     const g = this.geo = new THREE.InstancedBufferGeometry(); g.index = geo.index; for (const k in geo.attributes) g.setAttribute(k, geo.attributes[k]);
     this.mat = mat; this.gfx = gfx; this.pn = 0; this.pc = new Float32Array(0); this.o = geo.boundingSphere?.center || v3(); this._alloc(cap); this.n = 0;
-    this.mesh = new THREE.Mesh(g, mat); this.mesh.frustumCulled = false; gfx.scene.add(this.mesh); if (shadow) { this.sg = new THREE.InstancedBufferGeometry(); this.sg.index = geo.index; for (const k in geo.attributes) this.sg.setAttribute(k, geo.attributes[k]); this._shbuf(); this.sh = new THREE.Mesh(this.sg, mat.depth); this.sh.frustumCulled = false; gfx.shadowScene.add(this.sh); this.sh.batch = this; } this.rad = geo.boundingSphere ? geo.boundingSphere.radius : 1e3; this.end();
+    this.mesh = new THREE.Mesh(g, mat); this.mesh.frustumCulled = false; gfx.scene.add(this.mesh); if (shadow) { this.sg = new THREE.InstancedBufferGeometry(); this.sg.index = dark.index; for (const k in dark.attributes) this.sg.setAttribute(k, dark.attributes[k]); this._shbuf(); this.sh = new THREE.Mesh(this.sg, mat.depth); this.sh.frustumCulled = false; gfx.shadowScene.add(this.sh); this.sh.batch = this; } this.rad = geo.boundingSphere ? geo.boundingSphere.radius : 1e3; this.end();
   }
   _alloc(cap) { const old = this.arr; this.cap = cap; this.arr = new Float32Array(cap * STRIDE); if (old) this.arr.set(old); if (this.buf) this.geo.dispose(); this.buf = new THREE.InstancedInterleavedBuffer(this.arr, STRIDE, 1); this.buf.setUsage(THREE.DynamicDrawUsage); ['iM0', 'iM1', 'iM2', 'iP', 'iC0', 'iC1', 'iV'].forEach((k, i) => this.geo.setAttribute(k, new THREE.InterleavedBufferAttribute(this.buf, 4, i * 4))); }
   _shbuf() { this.sa = new Float32Array(this.cap * STRIDE); if (this.sb) this.sg.dispose(); this.sb = new THREE.InstancedInterleavedBuffer(this.sa, STRIDE, 1); this.sb.setUsage(THREE.DynamicDrawUsage); ['iM0', 'iM1', 'iM2', 'iP', 'iC0', 'iC1', 'iV'].forEach((k, i) => this.sg.setAttribute(k, new THREE.InterleavedBufferAttribute(this.sb, 4, i * 4))); }
@@ -338,10 +340,10 @@ export class Gfx {
     const s = base * this.scale; const W = this.W = Math.max(64, Math.round(w * s)), H = this.H = Math.max(64, Math.round(h * s)); this.main.setSize(W, H); this.comp.setSize(W, H); this.hist.forEach(t => t.setSize(this.taa ? W : 4, this.taa ? H : 4)); this.fresh = 1; const mb = this.blurOn(); this.mb.setSize(mb ? W : 4, mb ? H : 4); this.vel.setSize(mb ? W : 4, mb ? H : 4); this.tile.setSize(mb ? Math.ceil(W / 14) : 4, mb ? Math.ceil(H / 14) : 4); this.reU.uPx.value.set(1 / W, 1 / H); this.rays.setSize(W >> 2, H >> 2); let a = W, b = H; this.dn.forEach((t, i) => { a = Math.max(2, a >> 1); b = Math.max(2, b >> 1); t.setSize(a, b); if (i < 5) this.up[i].setSize(a, b); }); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); this.pComp.u.uPx.value.set(1 / W, 1 / H); this.pFin.u.uPx.value.set(1 / W, 1 / H); this.fxU.uPx.value.set(1 / W, 1 / H); this.pComp.u.uInkW.value = Math.max(1, H / 900) * (this.taa ? 1.2 : 1); this.pComp.u.uInkA.value = this.taa ? 1.35 : 1; }
   blurOn() { return this.blur > 0.01 && (this.quality === 'high' || this.quality === 'ultra'); }
   setBlur(v) { this.blur = v; this.resize(); }
-  setQuality(q) { this.quality = q; this.taa = q === 'low' ? 0 : 1; this.wantV = this.taa; this.pComp.u.uCon.value = q === 'low' || q === 'medium' ? 0 : 1;  this.scale = 1; G.uShadow.value = q === 'low' ? 0 : 1; this.pComp.u.uAO.value = q === 'low' || q === 'medium' ? 0 : 1; this.resize(); }
+  setQuality(q) { this.quality = q; LOD.k = q === 'low' ? 0.45 : q === 'medium' ? 0.62 : 1; this.taa = q === 'low' ? 0 : 1; this.wantV = this.taa; this.pComp.u.uCon.value = q === 'low' || q === 'medium' ? 0 : 1;  this.scale = 1; G.uShadow.value = q === 'low' ? 0 : 1; this.pComp.u.uAO.value = q === 'low' || q === 'medium' ? 0 : 1; this.resize(); }
   light(p, color, radius, power = 1) { this.lights.push([p.x, p.y, p.z, radius, color.r * power, color.g * power, color.b * power, 0]); }
   cull(x, y, z, r) { const pl = this.frustum.planes; for (let i = 0; i < 6; i++) { const p = pl[i]; if (p.normal.x * x + p.normal.y * y + p.normal.z * z + p.constant < -r) return false; } return true; }
-  beginFrame() { this.lights.length = 0; this.cam.updateMatrixWorld(); this.pv.multiplyMatrices(this.cam.projectionMatrix, this.cam.matrixWorldInverse); this.frustum.setFromProjectionMatrix(this.pv); }
+  beginFrame() { const cp = this.cam.position; LOD.x = cp.x; LOD.y = cp.y; LOD.z = cp.z; this.lights.length = 0; this.cam.updateMatrixWorld(); this.pv.multiplyMatrices(this.cam.projectionMatrix, this.cam.matrixWorldInverse); this.frustum.setFromProjectionMatrix(this.pv); }
   _shadow(rt, ext, mat, focus) { const L = this.lc, tx = ext * 2 / 2048, s = G.uSun.value; L.left = L.bottom = -ext; L.right = L.top = ext; L.updateProjectionMatrix(); L.position.copy(focus).addScaledVector(s, 260); L.up.set(0, 1, 0); L.lookAt(focus); L.updateMatrixWorld(); const m = L.matrixWorldInverse.elements; const X = m[12], Y = m[13]; m[12] = Math.round(X / tx) * tx; m[13] = Math.round(Y / tx) * tx; L.matrixWorldInverse.elements = m; L.matrixWorld.copy(L.matrixWorldInverse).invert(); L.matrixAutoUpdate = false; L.matrixWorldAutoUpdate = false;
     mat.multiplyMatrices(L.projectionMatrix, L.matrixWorldInverse); this.r.setRenderTarget(rt); this.r.clear(false, true, false); for (const o of this.shadowScene.children) o.batch?.cast(m, ext); this.r.render(this.shadowScene, L); L.matrixAutoUpdate = true; L.matrixWorldAutoUpdate = true; }
   // light from the sky as it is now. Clouds drift, so look again every few seconds
