@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { v3, clamp, Rng, hex, damp } from './util.js';
 
-export const NL = 8, ROWS = 128;
+export const NL = 8, ROWS = 512;
 const T = () => ({ value: null });
 export const G = { // shared uniforms
   uTime: { value: 0 }, uSun: { value: v3(0.5, 0.6, 0.3).normalize() }, uSunC: { value: new THREE.Color(1, 1, 1) }, uSkyC: { value: new THREE.Color() }, uGndC: { value: new THREE.Color() },

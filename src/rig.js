@@ -52,7 +52,7 @@ export class Rig {
   _set(i, p, X, Y, Z) { const e = this.mats[i].elements, k = this.k; e[0] = X.x * k; e[1] = X.y * k; e[2] = X.z * k; e[3] = 0; e[4] = Y.x * k; e[5] = Y.y * k; e[6] = Y.z * k; e[7] = 0; e[8] = Z.x * k; e[9] = Z.y * k; e[10] = Z.z * k; e[11] = 0; e[12] = p.x; e[13] = p.y; e[14] = p.z; e[15] = 1; }
   _caps() { const A = this.A, B = this.B, J = this.J, k = this.k; A[0].copy(J.pel).addScaledVector(this.cr, 0.05 * k); B[0].copy(J.pel).addScaledVector(this.cr, -0.05 * k); A[1].copy(J.che); B[1].copy(J.che).addScaledVector(this.cu, 0.26 * k); A[2].copy(J.nk); _y.setFromMatrixColumn(this.mats[2], 1); B[2].copy(J.nk).addScaledVector(_y, 0.22);
     const s = (i, a, b) => { A[i].copy(a); B[i].copy(b); }; s(3, J.sL, J.eL); s(4, J.sR, J.eR); s(5, J.eL, J.wL); s(6, J.eR, J.wR); s(9, J.hipL, J.kL); s(10, J.hipR, J.kR); s(11, J.kL, J.aL); s(12, J.kR, J.aR); for (const [i, w] of [[7, J.wL], [8, J.wR], [13, J.aL], [14, J.aR]]) { _y.setFromMatrixColumn(this.mats[i], 1); A[i].copy(w); B[i].copy(w).addScaledVector(_y, -0.08); } }
-  draw(lod, rows, flash = 0, dis = 0, hide = 0) { for (let i = 0; i < 15; i++) { if (this.gone[i] || (hide & (1 << i))) continue; const c = this.clip[i]; M[this.b.m[i]].draw(this.mats[i].elements, lod, typeof rows === 'number' ? rows : rows[i], this.heat[i], flash, dis, c); } }
+  draw(lod, rows, flash = 0, dis = 0, hide = 0) { for (let i = 0; i < 15; i++) { if (this.gone[i] || (hide & (1 << i))) continue; const c = this.clip[i]; M[(this.m || this.b.m)[i]].draw(this.mats[i].elements, lod, typeof rows === 'number' ? rows : rows[i], this.heat[i], flash, dis, c); } }
 }
 
 // ---------------------------------------------------------------- cloth

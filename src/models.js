@@ -1,5 +1,6 @@
 // Every shape in the game, sculpted from distance fields at load.
 // Limb parts hang from the origin down -Y and face +Z. Slots: 0 body, 1 trim, 2 under/joint, 3 accent.
+import { KIT } from './kit.js';
 import * as THREE from 'three';
 import { sculpt } from './sdf.js';
 import { noise3, noise2, Rng, v3 } from './util.js';
@@ -37,7 +38,7 @@ S.urnLeg = () => limb(0.5, 0.035, 0.018, 0, { nocrack: 1 });
 S.bell = () => crack(sculpt().lathe(0, -0.9, 0, [[0, 0.85], [0.18, 0.72], [0.7, 0.52], [1.3, 0.44], [1.6, 0.2]], { wall: 0.06 }).ball(0, 0.72, 0, [0.22, 0.1, 0.22]).ring(0, 0.95, 0, 0.16, 0.045, { slot: 1, axis: 'z' }).ring(0, -0.76, 0, 0.8, 0.04, { slot: 1 }).ring(0, 0.18, 0, 0.5, 0.03, { slot: 1 }).cap(0, 0.5, 0, 0, -0.8, 0, 0.03, 0.03, { slot: 2 }).ball(0, -0.85, 0, 0.14, { slot: 3 }), 2.4, 0.04, 67);
 S.needler = () => sculpt().box(0, 0.0, 0.1, 0.022, 0.045, 0.24, 0.015, { slot: 2 }).cap(0.0, 0.02, 0.3, 0, 0.03, 0.82, 0.018, 0.012, { slot: 0 }).cap(0, -0.035, 0.3, 0, -0.02, 0.66, 0.012, 0.009, { slot: 1 }).box(0, -0.09, 0.02, 0.016, 0.06, 0.03, 0.012, { slot: 2, rot: [0.3, 0, 0] }).box(0, -0.03, -0.2, 0.018, 0.05, 0.1, 0.014, { slot: 0 }).ball(0, 0.03, 0.12, [0.03, 0.03, 0.09], { slot: 3 });
 S.lance = () => sculpt().box(0, 0, 0.1, 0.03, 0.05, 0.3, 0.018, { slot: 2 }).cap(0, 0.02, 0.3, 0, 0.02, 1.5, 0.022, 0.012, { slot: 0 }).ring(0, 0.02, 0.7, 0.06, 0.012, { slot: 1, axis: 'z' }).ring(0, 0.02, 1.0, 0.05, 0.01, { slot: 1, axis: 'z' }).ring(0, 0.02, 1.3, 0.04, 0.009, { slot: 1, axis: 'z' }).ball(0, 0.09, 0.05, [0.03, 0.035, 0.09], { slot: 3 }).box(0, -0.04, -0.28, 0.02, 0.06, 0.12, 0.016, { slot: 0 });
-S.pike = () => sculpt().cap(0, 0, -0.9, 0, 0, 1.0, 0.018, 0.018, { slot: 2 }).fn((x, y, z) => { const t = (z - 1.0) / 0.55; const w = t < 0 ? 0.1 : 0.09 * (1 - t); return Math.max(Math.abs(x) - 0.012, (Math.abs(y) - w) * 0.8, 0.95 - z, z - 1.55); }, [-0.05, -0.1, 0.95, 0.05, 0.1, 1.56], { slot: 0 }).ring(0, 0, 0.94, 0.045, 0.016, { slot: 1, axis: 'z' });
+S.pike = () => sculpt().cap(0, 0, -0.9, 0, 0, 1.0, 0.025, 0.024, { slot: 2 }).fn((x, y, z) => { const t = (z - 1.0) / 0.55; const w = t < 0 ? 0.1 : 0.09 * (1 - t); return Math.max(Math.abs(x) - 0.012, (Math.abs(y) - w) * 0.8, 0.95 - z, z - 1.55); }, [-0.05, -0.1, 0.95, 0.05, 0.1, 1.56], { slot: 0 }).ring(0, 0, 0.94, 0.045, 0.016, { slot: 1, axis: 'z' });
 S.mblade = () => sculpt().cap(0, 0, -0.16, 0, 0, 0.12, 0.018, 0.02, { slot: 2 }).ring(0, 0, 0.13, 0.06, 0.014, { slot: 1, axis: 'z' });
 // ---------------------------------------------------------------- the giant and the Conductor
 S.carBody = () => crack(sculpt().lathe(0, -5, 0, [[0, 4.6], [0.7, 4.2], [3.2, 3.1], [6.6, 2.7], [8.2, 1.4]], { wall: 0.3 }).ball(0, 3.2, 0, [1.5, 0.6, 1.5]).ring(0, -4.4, 0, 4.4, 0.25, { slot: 1 }).ring(0, -1, 0, 3.05, 0.2, { slot: 1 }).ring(0, 4.4, 0, 0.9, 0.24, { slot: 1, axis: 'z' }).cyl(0, -1.2, 0, 1.0, 3.7, 3.7, { slot: 2, sides: 8 }).cap(3, -1.2, 3, 4.3, -1.0, 4.3, 0.8, 0.7, { slot: 2 }).cap(-3, -1.2, 3, -4.3, -1.0, 4.3, 0.8, 0.7, { slot: 2 }).cap(3, -1.2, -3, 4.3, -1.0, -4.3, 0.8, 0.7, { slot: 2 }).cap(-3, -1.2, -3, -4.3, -1.0, -4.3, 0.8, 0.7, { slot: 2 }), 0.42, 0.035, 71);
@@ -110,6 +111,7 @@ export const SPEC = {
   wolfHead: [58, 22, -1], wolfChest: [52, 20, -1], wolfHip: [44, 16, -1], wolfLegA: [36, 14, -1], wolfLegB: [40, 16, -1], wolfTail: [32, 14, -1],
   rockA: [36, 13, 0], rockB: [40, 14, 0], rockC: [40, 14, 0], mesa: [58, 24, 0], pillar: [64, 22, 0], arch: [66, 28, 0], greatBell: [46, 22, 0], hand2: [62, 24, 0], face: [54, 22, 0], obelisk: [56, 20, 0], jar: [30, 11, 0], crate: [36, 12, 0], basalt: [50, 22, 0], pipe: [70, 30, 0], crystal: [66, 26, 0], trunk: [70, 28, 0], coral: [62, 24, 0], banner: [70, 26, 0], pod: [50, 26, 0], shard: [12, 6, 1],
 };
+for (const k in KIT) { S[k] = KIT[k][0]; SPEC[k] = KIT[k].slice(1); }
 export const M = {}; // name -> { hi, lo, r, box, batch(lod) }
 class Model { constructor(gfx, name, hi, lo, mat, cap) { this.name = name; this.geo = hi; this.lo = lo; this.r = hi.boundingSphere.radius; this.c = hi.boundingSphere.center; this.box = hi.boundingBox; this.b = [new Batch(gfx, hi, cap, mat), lo === hi ? null : new Batch(gfx, lo, cap, mat)]; this.fixed = [new Batch(gfx, hi, 8, mat), lo === hi ? null : new Batch(gfx, lo, 8, mat)]; }
   draw(e, lod, row, heat, flash, dis, c0, c1) { (lod && this.b[1] ? this.b[1] : this.b[0]).push(e, row, heat, flash, dis, c0, c1); }
