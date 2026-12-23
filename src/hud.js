@@ -4,11 +4,12 @@ import { keyName } from './input.js';
 import { mark } from './glyphs.js';
 import { VOICES, SLOTS } from './powers.js';
 import { side } from './duel.js';
+import { Chart } from './minimap.js';
 const BONE = '#f6ecd8', INK = '#1b1114', EMBER = '#ff8f3e', GOLD = '#f0bd55', BLOOD = '#d23a30', VIO = '#c08bff';
 const _p = v3(), _q = v3();
 const D = "'Reem Kufi',sans-serif", B = "'Alegreya Sans',sans-serif";
 export class Hud {
-  constructor(app, cv) { this.app = app; this.cv = cv; this.x = cv.getContext('2d'); this.notes = []; this.feed = []; this.hits = []; this.ban = null; this.hpS = 1; this.hpL = 1; this.brS = 1; this.lowT = 0; this.ch = 0; this.chT = 0; this.rk = null; this.fm = null; this.show = true; this.wheel = null; this.bossS = 1; this.pop = 0; }
+  constructor(app, cv) { this.app = app; this.cv = cv; this.x = cv.getContext('2d'); this.notes = []; this.feed = []; this.hits = []; this.ban = null; this.hpS = 1; this.hpL = 1; this.brS = 1; this.lowT = 0; this.ch = 0; this.chT = 0; this.rk = null; this.fm = null; this.show = true; this.wheel = null; this.bossS = 1; this.pop = 0; this.chart = new Chart(this); }
   resize(w, h, d) { this.cv.width = w * d; this.cv.height = h * d; this.w = w; this.h = h; this.d = d; this.k = clamp(Math.min(w / 1500, h / 820), 0.72, 1.5) * (this.app.set.hud ?? 1); }
   reset() { this.notes.length = 0; this.feed.length = 0; this.hits.length = 0; this.ban = null; this.wheel = null; this.ch = 0; }
   note(t) { this.notes = this.notes.filter(n => n.s !== t); this.notes.push({ s: t, t: 0 }); if (this.notes.length > 3) this.notes.shift(); }
@@ -24,7 +25,7 @@ export class Hud {
     const c = this.x, { w, h, k } = this; c.setTransform(this.d, 0, 0, this.d, 0, 0); c.clearRect(0, 0, w, h); if (!this.show || !g) return; const p = g.P, cam = g.gfx.cam, mode = g.mode; if (!p) return; const cine = p.away || p.camOverride; const cx = w / 2, cy = h / 2;
     this.hpS = damp(this.hpS, clamp(p.hp / p.maxhp), 16, dt); this.hpL = this.hpL > this.hpS ? damp(this.hpL, this.hpS, p.hurtT > 0.5 ? 5 : 0.4, dt) : this.hpS; this.brS = damp(this.brS, clamp(p.br / p.maxbr), 20, dt); this.lowT = Math.max(0, this.lowT - dt); this.chT += dt; this.pop = Math.max(0, this.pop - dt * 5);
     if (this.ban) { const b = this.ban; b.t += dt; const a = smooth(0, 0.18, b.t) * smooth(3.2, 2.5, b.t); const e = 1 - (1 - clamp(b.t / 0.5)) ** 3; this.txt(b.a, cx, h * 0.26, 62 * k * lerp(1.25, 1, e), D, BONE, 'center', a, 0.14, lerp(16, 5, e) * k); if (b.b) this.txt(b.b, cx, h * 0.26 + 48 * k, 23 * k, B, GOLD, 'center', a * smooth(0.25, 0.6, b.t), 0.2, 1); if (b.t > 3.2) this.ban = null; }
-    if (g.camp && !cine && this.wheel) this.drawWheel(mode, k); if (cine || g.camp) return; 
+    if (g.camp && !cine) { this.chart.draw(g, p, k, dt); if (this.wheel) this.drawWheel(mode, k); } if (cine || g.camp) return; 
     // ---- body
     const x0 = 44 * k, y0 = h - 60 * k; const lowhp = this.hpS < 0.3; this.bar(x0, y0, 300 * k * Math.min(1.5, p.maxhp / 100), 15 * k, this.hpS, lowhp ? (Math.sin(g.app.now * 9) > 0 ? '#ff5a48' : BLOOD) : BONE, '#c4483a', this.hpL); this.bar(x0 - 11 * k, y0 + 22 * k, 240 * k * Math.min(1.6, p.maxbr / 100), 7 * k, this.brS, this.lowT > 0 && (this.lowT * 12 | 0) % 2 ? '#ff4a3a' : EMBER, EMBER, 0);
     { const rk = p.rank(), hx = x0 + 6 * k, hy = y0 - 21 * k; for (let i = 0; i < 4; i++) { const v = clamp(p.harm / 25 - i); this.bar(hx + i * 47 * k, hy, 39 * k, 5 * k, p.rage > 0 ? 1 : v, p.rage > 0 ? '#ffe9b0' : v >= 1 ? GOLD : '#b98a4a', GOLD, 0); } if (p.harm >= 99.5 && p.rage <= 0) { const s = 1 + 0.06 * Math.sin(g.app.now * 8); this.txt(keyName(g.input.keys?.howl || 'KeyG') + '  HOWL', hx + 2 * k, hy - 22 * k, 24 * k * s, D, GOLD, 'left'); } else if (p.rage > 0) this.txt('HOWLING ' + Math.ceil(p.rage), hx, hy - 22 * k, 22 * k, D, '#ffe9b0', 'left'); void rk; }
@@ -52,7 +53,7 @@ export class Hud {
     if (this.rk) { this.rk.t += dt; const q = this.rk.t; this.txt(this.rk.n.toUpperCase(), 52 * k, h - 128 * k, 30 * k * lerp(1.4, 1, clamp(q / 0.2)), D, GOLD, 'left', smooth(1.6, 1.1, q), 0.18, 3 * k); if (q > 1.6) this.rk = null; } if (this.fm) { this.fm.t += dt; this.txt(this.fm.n, w - 48 * k, h - 142 * k, 28 * k, D, BONE, 'right', smooth(1.5, 1, this.fm.t), 0.18, 2 * k); if (this.fm.t > 1.5) this.fm = null; }
     if (p.dead) { this.txt(g.players.length > 1 && !g.pvp ? 'HOLD ON' : '', cx, h * 0.62, 30 * k, D, BONE); if (p.rez > 0) this.bar(cx - 80 * k, h * 0.66, 160 * k, 8 * k, p.rez, GOLD, GOLD, 0); }
     if (this.app.set.fps) { this.txt(Math.round(this.app.fps) + '', 24, 18, 14, B, BONE, 'left', 0.7); }
-    if (this.wheel) this.drawWheel(mode, k); if (g.band) this.pack(g, p, cam, cx, cy, k, dt); }
+    this.chart.draw(g, p, k, dt, 1); if (this.wheel) this.drawWheel(mode, k); if (g.band) this.pack(g, p, cam, cx, cy, k, dt); }
   // the pack: a row of tallies, a word over a head, a wheel of shapes
   pack(g, p, cam, cx, cy, k, dt) { const c = this.x, b = g.band, W = this.pw; let x = 40 * k; const y = 34 * k; const own = b.men.filter(m => !m.man.str && !m.dead);
     for (const sq of [0, 1, 2]) { let any = false; for (const m of own) { if (m.sq !== sq) continue; any = true; const on = W && (W.who === 'all' || W.who === sq || W.who === m); const v = m.down ? clamp(m.bleed / 40) : clamp(m.hp / m.maxhp), h = 21 * k, w = 9 * k; const col = m.down ? BLOOD : m.shaken ? '#a9b7c4' : m.nerve < 0.4 ? '#d9b48a' : BONE; c.beginPath(); const sl = 3 * k; const shp = (a, z) => { c.beginPath(); c.moveTo(x + sl * (1 - a), y + h * a); c.lineTo(x + w + sl * (1 - a), y + h * a); c.lineTo(x + w + sl * (1 - z), y + h * z); c.lineTo(x + sl * (1 - z), y + h * z); c.closePath(); }; shp(0, 1); c.lineWidth = 4; c.strokeStyle = INK; c.stroke(); c.fillStyle = 'rgba(27,17,20,.62)'; c.fill(); shp(1 - v, 1); c.fillStyle = m.down && (g.app.now * 4 | 0) % 2 ? '#ff8a70' : col; c.fill(); if (on) { c.fillStyle = GOLD; c.fillRect(x, y + h + 5 * k, w, 3 * k); } x += 14 * k; } if (any) x += 9 * k; }
