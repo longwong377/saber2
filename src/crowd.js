@@ -8,7 +8,9 @@ export const FLY = 34, AIM = 0.85; // how fast a shot travels, and how long they
 export class Crowd {
   constructor(g) { this.g = g; this.t = 3; this.v = null; this.n = 0; this.now = 0; this.pos = 0; this.dp = 0; this.R = null; this.inc = []; }
   // ---- the beat. The music leads; with no music the field counts for itself
-  tick(dt) { const g = this.g, c = g.au?.place?.(), k = c?.k || (PIECES[g.w.key] ? g.w.key : 'theme'), s = g.mode?.stage ?? 0; const key = k + s + g.players.length; if (this.key !== key) { this.key = key; this.R = rhythm(k, this.every(s)); } const R = this.R, N = R.n * 2; let now, pos; if (c) { now = c.t; pos = c.i; } else { now = g.time; pos = (g.time / R.st) % N; } let d = pos - this.pos; if (d < -N / 2) d += N; this.dp = d > 0 && d < 1 ? d : Math.min(1, dt / R.st); this.pos = pos; this.now = now; this.src = c ? 1 : 0;
+  tick(dt) { const g = this.g, c = g.au?.place?.(), k = c?.k || (PIECES[g.w.key] ? g.w.key : 'theme'), s = g.mode?.stage ?? 0; const key = k + s + g.players.length; if (this.key !== key) { this.key = key; this.R = rhythm(k, this.every(s)); } const R = this.R, N = R.n * 2; let now, pos; if (c) { now = c.t; pos = c.i; } else { now = g.time; pos = (g.time / R.st) % N; } let d = pos - this.pos; if (d < -N / 2) d += N; this.dp = d > 0 && d < 1 ? d : Math.min(1, dt / R.st); this.pos = pos;
+    // another tune, or none: the clock jumps, and whatever is on its way jumps with it
+    const j = now - this.now - dt; this.now = now; if (Math.abs(j) > 0.25) { for (const b of this.inc) { b.land += j; b.t0 += j; } for (const f of g.fighters) if (f.atk?.land) f.atk.land += j; for (const p of g.players) if (p.landAt !== undefined) p.landAt += j; if (this.v) this.v.land += j; } this.src = c ? 1 : 0;
     // every blow on its way to somebody. The edge is heard before it falls
     if (this.inc.length) this.inc = this.inc.filter(b => { const l = b.land - now; if (b.f.dead || b.a && b.f.atk !== b.a || !b.a && b.f.stagT > 0 || l < -0.12) return false; if (!b.gl && l < this.ting + (c?.lat || 0)) { b.gl = 1; g.au.play('glint', b.f.pos, 1); } return true; }); }
   // it has begun
@@ -38,8 +40,8 @@ export class Crowd {
   update(dt) {
     const g = this.g; this.tick(dt); if (g.war || g.big || g.net?.client) { this.v = null; return; } const v = this.v; if (v && !v.gone) v.at = g.time + Math.max(0, v.land - this.now);
     if (v) { v.l = v.l.filter(f => !f.dead && f.vol === v && !(f.stagT > 0) && !f.held); if (v.p.dead || v.p.away) { for (const f of v.l) this.free(f, 0.4); this.v = null; this.t = 2; return; }
-      if (!v.rang && v.p.isPlayer && v.l.length && g.time > v.at - 0.42) { v.rang = 1; g.fx.ring(_a.copy(v.p.pos).setY(v.p.pos.y + 1.1), UP, 3.4, 0.55, 0.12, 0.42, HOT, 0.8); }
-      if (!v.l.length || g.time > v.at + 0.5) { this.v = null; const alone = !g.fighters.some(f => f.team === 1 && !f.dead && !f.T.gun && f.T.reach && f.pos.distanceToSquared(v.p.pos) < 300); this.t = (alone ? rnd(2.2, 3) : rnd(3.6, 5)) / Math.max(0.6, g.mod.aggr ?? 1); } return; }
+      if (!v.rang && v.p.isPlayer && (v.l.length || v.gone) && g.time > v.at - 0.42) { v.rang = 1; g.fx.ring(_a.copy(v.p.pos).setY(v.p.pos.y + 1.1), UP, 3.4, 0.55, 0.12, 0.42, HOT, 0.8); }
+      if (!v.l.length && !v.gone || g.time > v.at + (v.gone ? 0.1 : 0.5)) { this.v = null; const alone = !g.fighters.some(f => f.team === 1 && !f.dead && !f.T.gun && f.T.reach && f.pos.distanceToSquared(v.p.pos) < 300); this.t = (alone ? rnd(2.2, 3) : rnd(3.6, 5)) / Math.max(0.6, g.mod.aggr ?? 1); } return; }
     this.t -= dt; if (this.t > 0) return; this.t = 0.4; const by = new Map(); for (const f of g.fighters) { const p = f.tgt; if (f.dead || !p || p.dead || f.rel > 0 || f.noGun || f.stagT > 0 || f.held || f.rise > 0 || !(f.grounded || f.T.fly) || !this.leads(f)) continue; if (f.pos.distanceToSquared(p.pos) > (f.T.range + 3) ** 2) continue; let l = by.get(p); if (!l) by.set(p, l = []); l.push(f); }
     let p = null, best = 0; for (const [q, l] of by) { const k = l.length * (q.isPlayer ? 3 : 1) * rnd(0.6, 1); if (k > best) { best = k; p = q; } } if (!p) { this.w = 0; return; } if (by.get(p).length < 3 && (this.w = (this.w || 0) + 0.4) < 2.4) return; if (p.isPlayer && g.crossed(p)) { this.t = 0.12; return; } this.w = 0;
     // they fire from one side, whichever you are most likely to be looking at
