@@ -104,7 +104,7 @@ const flame = (on, i = 0) => S('svg', { viewBox: '-12 -22 24 34', 'aria-hidden':
 export const flames = (n) => { const d = node('span', 'flm'); d.setAttribute('role', 'img'); d.setAttribute('aria-label', n + ' of 3'); for (let i = 0; i < 3; i++) d.append(flame(i < n)); return d; };
 
 // a key, drawn: the cap with its letter and the mark of what it does. A mouse button is the mouse with that side lit
-export function keyPic(app, a, slots = DEF_SLOTS) {
+export function keyPic(app, a, slots) { slots ||= DEF_SLOTS;
   const I = app.input, gid = SLOTS.includes(a) ? slots[a] || a : GOF[a] || a, G = (id, x, y, r, col = INK, w = 0.24) => S('path', { d: glyphPath(id, x, y, r), fill: 'none', stroke: col, 'stroke-width': r * w, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }), touch = app.touch?.on;
   const box = (w, h, ...c) => S('svg', { class: 'key', viewBox: `0 0 ${w} ${h}`, width: w, height: h, 'aria-hidden': 'true' }, ...c), cap = (x, y, w, h, code, id, t, sd = 1) => [S('path', { d: wob(x, y, w, h, sd), fill: t, stroke: INK, 'stroke-width': 3.4 }), ...(id ? [text(cue(code), x + 8, y + 17, w > 70 ? 14 : 15, INK, { a: 'start', w: 700 }), G(id, x + w / 2 + (w < 70 ? 5 : 0), y + h * 0.6, 14)] : [text(cue(code), x + w / 2, y + h / 2 + 6, 17, INK, { w: 700 })])];
   const mouse = (lit, id) => box(64, 84, S('path', { d: 'M6 34Q4 3 32 3Q60 3 58 34L58 56Q56 81 32 81Q8 81 6 56Z', fill: '#2b1c1f', stroke: BONE, 'stroke-width': 3 }), ...(lit < 0 ? [G('tMove', 32, 54, 15, '#ffc07a', 0.2)] : [S('path', { d: lit ? 'M35 6Q56 7 55 38L35 38Z' : 'M29 6Q8 7 9 38L29 38Z', fill: tint(a), stroke: INK, 'stroke-width': 2.5 }), G(id, 32, 58, 12, BONE)]), S('path', { d: 'M32 5L32 38M7 38L57 38', stroke: 'rgba(248,239,221,.4)', 'stroke-width': 2 }));

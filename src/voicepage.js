@@ -1,18 +1,28 @@
-// What you can do, as pictures. Touch one to read one line about it.
+// What you can do, as painted signs. Touch one to read one line about it.
 import { VOICES, SLOTS, okSlots, known, toNext } from './powers.js';
-import { CALLS, CALL, okCalls } from './calls.js';
+import { CALLS, okCalls } from './calls.js';
 import { HANDS, handRank } from './fists.js';
 import { icon } from './glyphs.js';
 import { cue } from './input.js';
 import { el } from './ui.js';
+import { tintOf } from './hud.js';
+export function sign(id, name, col, cls = '', px = 50) { const b = el('button', 'sg ' + cls); b.setAttribute('aria-label', name); b.style.setProperty('--c', col); const h = el('i', 'hx'); h.append(icon(id, px)); b.append(h, el('span', '', name)); return b; }
+const PAGES = [['v', 'Voices', 'shout'], ['h', 'Open Hand', 'hand'], ['c', 'Calls', 'pack']];
 export function voicePage(ui, bk) {
-  const a = ui.app, s = a.save; s.slots = okSlots(s.slots); s.calls = okCalls(s.calls); s.voiceUse = s.voiceUse || {}; s.fistUse = s.fistUse || { n: 0 };
-  const p = ui.page('voice', 'left deep' + (a.g?.mode ? ' dim' : '')); p.append(el('h1', '', 'The Voice')); const line = el('p', 'vline'); const tell = (n, t) => { line.replaceChildren(el('b', '', n), document.createTextNode(t ? '  ' + t : '')); }; const box = el('div', 'vbox'); p.append(line, box); tell('', 'Pick one, then the key it should live under.');
-  let sel = null; const keep = () => { a.saveNow(); const P = a.g?.P; if (P?.V && a.g.mode) { P.V.slots = okSlots(s.slots); P.V.map(); } };
-  const cell = (id, name, txt, on, cls = '', extra) => { const b = el('button', 'vc ' + cls); b.setAttribute('aria-label', name); b.append(icon(id, 46)); if (extra) b.append(extra); const f = () => tell(name, txt); b.addEventListener('mouseenter', f); b.addEventListener('focus', f); if (on) b.addEventListener('click', () => { a.sound('ui'); on(b); }); return b; };
+  const a = ui.app, s = a.save; s.slots = okSlots(s.slots); s.calls = okCalls(s.calls); s.voiceUse = s.voiceUse || {}; s.fistUse = s.fistUse || { n: 0 }; let pg = ui.vpg || 'v', sel = null;
+  const p = ui.page('voice', 'left deep' + (a.g?.mode ? ' dim' : '')); p.append(el('h1', '', 'The Voice')); const tabs = el('div', 'tabs'), line = el('p', 'vline'), box = el('div', 'vbox'); p.append(tabs, line, box);
+  const tell = (n, t) => { line.replaceChildren(el('b', '', n), document.createTextNode(t || '')); };
+  const keep = () => { a.saveNow(); const P = a.g?.P; if (P?.V && a.g.mode) { P.V.slots = okSlots(s.slots); P.V.map(); } };
+  const cell = (id, name, txt, col, on, cls = '', extra, px) => { const b = sign(id, name, col, cls, px); if (extra) b.append(extra); const f = () => tell(name, txt); b.addEventListener('mouseenter', f); b.addEventListener('focus', f); if (on) b.addEventListener('click', () => { a.sound('ui'); on(b); }); return b; };
   const pips = (n, of, frac) => { const d = el('i', 'pips'); for (let i = 0; i < of; i++) { const q = el('u'); q.style.setProperty('--f', i < n ? 1 : i === n ? frac : 0); d.append(q); } return d; };
-  const draw = () => { box.replaceChildren(); const L = el('div', 'vrow slots'); for (const k of SLOTS) { const id = s.slots[k]; const lab = el('em', '', cue(a.input.keys[k])); L.append(cell(id, VOICES[id].n, VOICES[id].s, () => { if (sel && sel !== id) { const other = SLOTS.find(q => s.slots[q] === sel); if (other) s.slots[other] = id; s.slots[k] = sel; sel = null; keep(); draw(); } else { sel = sel === id ? null : id; draw(); } }, sel === id ? 'sel' : '', lab)); } box.append(L);
-    const V = el('div', 'vrow'); for (const id in VOICES) { const n = s.voiceUse[id] || 0, r = known(n); const inS = Object.values(s.slots).includes(id); V.append(cell(id, VOICES[id].n, VOICES[id].s + (r >= 3 ? ' ' + VOICES[id].up : ''), () => { sel = sel === id ? null : id; draw(); }, (inS ? 'on ' : '') + (sel === id ? 'sel' : ''), pips(r, 3, toNext(n)))); } box.append(V);
-    box.append(el('h3', '', 'Open Hand')); const H = el('div', 'vrow'); const n = s.fistUse.n || 0, hr = handRank(n); HANDS.forEach((h, i) => { const lo = i ? HANDS[i - 1][2] : 0; H.append(cell('hand', h[0], h[1], null, i < hr ? 'on' : 'off', pips(i < hr ? 1 : 0, 1, i === hr ? (n - lo) / (h[2] - lo) : 0))); }); box.append(H);
-    box.append(el('h3', '', 'What you can call')); const C = el('div', 'vrow'); for (const c of CALLS) { const i = s.calls.indexOf(c.id); C.append(cell(c.id, c.n, c.s + '.', () => { if (i >= 0) { if (s.calls.length > 1) s.calls.splice(i, 1); } else { if (s.calls.length >= 6) s.calls.shift(); s.calls.push(c.id); } a.saveNow(); draw(); }, i >= 0 ? 'on' : 'off')); } box.append(C); };
-  draw(); ui.back(p, () => { s.calls = okCalls(s.calls); a.saveNow(); bk(); }); void CALL; }
+  const draw = () => {
+    tabs.replaceChildren(...PAGES.map(([k, n]) => el('button', pg === k ? 'sel' : '', n, () => { pg = ui.vpg = k; sel = null; a.sound('ui'); draw(); }))); box.replaceChildren(); const G = el('div', 'vgrid');
+    if (pg === 'v') {
+      tell(sel ? VOICES[sel].n : '', sel ? 'Now the key it should live under.' : 'Pick one, then the key it should live under.');
+      const L = el('div', 'vkeys'); for (const k of SLOTS) { const id = s.slots[k]; L.append(cell(id, VOICES[id].n, VOICES[id].s, tintOf(id), () => { if (sel && sel !== id) { const o = SLOTS.find(q => s.slots[q] === sel); if (o) s.slots[o] = id; s.slots[k] = sel; sel = null; keep(); } else sel = sel === id ? null : id; draw(); }, sel === id ? 'sel' : sel ? 'open' : '', el('em', '', cue(a.input.keys[k])), 56)); } box.append(L);
+      for (const id in VOICES) { const n = s.voiceUse[id] || 0, r = known(n); G.append(cell(id, VOICES[id].n, VOICES[id].s + (r >= 3 ? ' ' + VOICES[id].up : ''), tintOf(id), () => { sel = sel === id ? null : id; draw(); }, (Object.values(s.slots).includes(id) ? '' : 'rest ') + (sel === id ? 'sel' : ''), pips(r, 3, toNext(n)))); }
+    } else if (pg === 'h') { tell('', 'Put the blade away and fight. Each one comes with use.'); const n = s.fistUse.n || 0, hr = handRank(n); HANDS.forEach((h, i) => { const lo = i ? HANDS[i - 1][2] : 0; G.append(cell('hand', h[0], h[1], '#d98a4a', null, i < hr ? '' : 'rest', pips(i < hr ? 1 : 0, 1, i === hr ? (n - lo) / (h[2] - lo) : 0))); });
+    } else { tell('', 'Six come when you call. Choose which.'); for (const c of CALLS) { const i = s.calls.indexOf(c.id); G.append(cell(c.id, c.n, c.s + '.', tintOf(c.id), () => { if (i >= 0) { if (s.calls.length > 1) s.calls.splice(i, 1); } else { if (s.calls.length >= 6) s.calls.shift(); s.calls.push(c.id); } a.saveNow(); draw(); }, i >= 0 ? 'on' : 'rest')); } }
+    box.append(G); };
+  draw(); ui.back(p, () => { s.calls = okCalls(s.calls); a.saveNow(); bk(); });
+}
