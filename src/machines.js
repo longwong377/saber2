@@ -293,4 +293,4 @@ export const RIGNET = {
   r_xrv(d, from) { this.relay(d, from); const m = this.g?.rigs?.byId(d.id); if (m) { m.ramT = 0.5 + d.r * 1.1; m.boost_ = 1.7; this.g.au.play('boom', m.pos, 0.8); } },
 };
 // one that is only for looking at
-export const showRig = (g, k) => { const m = new CLS[k](g, k, { x: 0, z: 0, yaw: 0 }); m.snap?.(); m.net = null; return m; };
+export const showRig = (g, k) => { const m = new CLS[k](g, k, { x: 0, z: 0, yaw: 0, up: 1 }); m.snap?.(); m.net = null; return m; };
