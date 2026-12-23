@@ -22,6 +22,7 @@ import { herd, atSide } from './kinpage.js';
 import { gather } from './muster.js';
 import { emoteKey, startEmote } from './emotes.js';
 import { photo } from './photo.js';
+import { Touch } from './touch.js';
 import { Net } from './net.js';
 import { makerCam } from './maker.js';
 import { warm } from './fit.js';
@@ -38,16 +39,16 @@ class App {
   saveNow() { store(this.save); }
   today() { return new Date().toISOString().slice(0, 10); }
   async boot() {
-    const bar = $('#load i'); this.gfx = new Gfx($('#view')); if (TEST) this.gfx.auto = false; makePalettes(); this.au = new Audio(); this.fx = new Fx(this.gfx); this.input = new Input($('#view'), this.save.keys); this.hud = new Hud(this, $('#hud')); this.ui = new UI(this, $('#ui')); for (const k of ['quality', 'sens', 'invert', 'master', 'sfx', 'music']) this.applySet(k); addEventListener('resize', () => this.size()); this.size();
+    const bar = $('#load i'); this.gfx = new Gfx($('#view')); if (TEST) this.gfx.auto = false; makePalettes(); this.au = new Audio(); this.fx = new Fx(this.gfx); this.input = new Input($('#view'), this.save.keys); this.touch = this.input.tm = new Touch(this); this.hud = new Hud(this, $('#hud')); this.ui = new UI(this, $('#ui')); for (const k of ['quality', 'sens', 'invert', 'master', 'sfx', 'music']) this.applySet(k); addEventListener('resize', () => this.size()); this.size();
     for (const f of ["600 20px 'Reem Kufi'", "700 20px 'Reem Kufi'", "700 20px 'Alegreya Sans'"]) document.fonts.load(f).catch(() => {});
     await Promise.all([Phys.load(), buildModels(this.gfx, (p) => { bar.style.transform = `scaleX(${p})`; })]); await warm(this.save.look);
     // sound may only begin after a touch; begin it on the first one, wherever it lands
     const go = () => this.au.start(); addEventListener('pointerdown', go); addEventListener('keydown', go);
-    document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && this.state === 'field' && !this.paused && !this.hold && !TEST) this.pause(); });
+    document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && this.state === 'field' && !this.paused && !this.hold && !TEST && !this.touch.on) this.pause(); });
     document.addEventListener('visibilitychange', () => { if (document.hidden && this.state === 'field' && !this.paused && !this.net) this.pause(); });
     addEventListener('beforeunload', () => this.net?.close());
     this.toMenu(true); $('#load').classList.add('gone'); setTimeout(() => $('#load').remove(), 900); this.last = performance.now(); const f = (t) => { requestAnimationFrame(f); const dt = Math.min((t - this.last) / 1000, 0.1); this.last = t; if (!window.WOLF_HALT) this.frame(Math.max(dt, 0.001)); }; requestAnimationFrame(f); window.READY = 1; }
-  size() { this.gfx.resize(); this.hud.resize(innerWidth, innerHeight, Math.min(devicePixelRatio || 1, 2)); }
+  size() { this.tall = innerHeight > innerWidth ? 15 : 0; this.gfx.resize(); this.hud.resize(innerWidth, innerHeight, Math.min(devicePixelRatio || 1, 2)); }
   applySet(k) { const s = this.set; if (k === 'quality') { this.gfx.auto = s.quality === 'auto' && !TEST; this.gfx.setQuality(s.quality === 'auto' ? 'high' : s.quality); } if (k === 'sens') this.input.sens = 0.0022 * s.sens; if (k === 'invert') this.input.invert = s.invert; if (['master', 'sfx', 'music'].includes(k)) this.au.setVol(k, s[k]); if (k === 'hud') this.size(); }
   dress(l = this.save.look, wolf = true) { const p = this.g?.P; if (p) { p.dress(l); if (p.form !== l.form && (this.state === 'menu' || this.g.camp)) p.setForm(l.form); const w = this.g.wolves[0]; if (w && wolf) { const n = new Wolf(this.g, p); n.pos.copy(w.pos); n.yaw = w.yaw; if (Object.hasOwn(w, 'update')) n.update = w.update; this.g.wolves[0] = n; this.g.camp?.tameWolf(n); } } }
 
@@ -84,7 +85,7 @@ class App {
   // ------------------------------------------------ the front page scene
   toMenu(first) { this.homeward = false; this.net?.client || void 0; this.paused = false; this.hold = false; this.input.unlock(); this.curtain(() => { this.run = null; this.state = 'menu'; this.build({ t: Q.get('t') || T_KEYS[Math.random() * T_KEYS.length | 0], seed: Q.has('seed') ? +Q.get('seed') : Math.random() * 1e9 | 0, menu: true }); if (this.net) { this.net.unbind(); this.ui.lobby(); } else this.ui.main(); }); if (first) this.fade = 1; }
   // home: the place you walk about in. from: 'hunt' flies you in, 'map' stands you at the table, anything else wakes you by the fire
-  toCamp(o = {}) { this.homeward = true; this.paused = false; this.lockNow(); if (o.from === 'hunt') { const c = campOf(this.save); c.hr = Math.min(4, (c.hr ?? 1) + 1); } this.curtain(() => { this.ui.clear(); this.hold = false; this.run = null; this.state = 'field'; this.g?.dispose(); new Camp(this, o); this.g.update(0.016); setTimeout(() => { if (!document.pointerLockElement && this.g?.camp && !this.hold && !this.paused && !TEST) this.ask(); }, 500); }); }
+  toCamp(o = {}) { this.homeward = true; this.paused = false; this.lockNow(); if (o.from === 'hunt') { const c = campOf(this.save); c.hr = Math.min(4, (c.hr ?? 1) + 1); } this.curtain(() => { this.ui.clear(); this.hold = false; this.run = null; this.state = 'field'; this.g?.dispose(); new Camp(this, o); this.g.update(0.016); setTimeout(() => { if (!document.pointerLockElement && this.g?.camp && !this.hold && !this.paused && !TEST && !this.touch.on) this.ask(); }, 500); }); }
   daySeed() { return hashStr('wolf' + this.today()); }
   campGo(n) { if (n.mode) { this.startMode(n.mode); return; } const p = this.g.camp.pend; const r = this.bindRun(p.r); if (!p.old) packUp(this.save, r); this.keepRun(); r.lastT = n.t; r.lastO = n.o; this.launch(n); }
   view(v) { const was = this.vw; this.vw = v; if (v !== 'pack' && v !== 'kin') this.focus = null; if ((was === 'kin') !== (v === 'kin')) this.crowdUp(); }
@@ -102,7 +103,7 @@ class App {
   packHome(f) { const b = f.g.band; if (!b || f.packed || f.obj === 'sandbox') return; f.packed = 1; for (const m of b.men) { if (m.man.str || m.dead) continue; const q = m.man; q.hunts++; q.xp += 2; q.hurt = m.downed_ ? 2 : Math.max(0, (q.hurt || 0) - 1); if (this.run?.camp?.meal === 'herb' && q.hurt) q.hurt--; if (q.own) this.net?.toPlayer(q.own, { k: 'mhome', m: { ...q, own: undefined } }); } this.saveNow(); }
   stray(n = 1) { const P = this.save.pack, out = []; for (let i = 0; i < n && P.men.length < PACK_MAX; i++) { const m = newMan(undefined, null, P.men.map(x => x.n)); m.sq = P.men.length % 3; P.men.push(m); out.push(m); tell(this.save, LINES.join(m.n), 'join'); } if (this.run && out.length) (this.run.newM || (this.run.newM = [])).push(...out.map(m => m.n)); this.saveNow(); return out; }
   enter(node) { this.lockNow(); this.curtain(() => { this.ui.clear(); this.paused = false; this.hold = false; this.state = 'field'; this.build(node); }); }
-  lockNow() { if (!TEST) this.input.lock(); }
+  lockNow() { if (!TEST && !this.touch.on) this.input.lock(); }
 
   // ------------------------------------------------ runs
   newRun(o) { const rel = this.save.worn; return { seed: Math.random() * 1e9 | 0, stage: 0, diff: this.set.diff, verses: [], wind: (this.set.diff === 'quiet' ? 0 : 1) + (rel.includes('heart') ? 1 : 0), rerolls: 1 + (rel.includes('dice') ? 2 : 0), echo: 0, kills: 0, chain: 0, returns: 0, parries: 0, time: 0, hpF: 1, harm: 0, form: null, single: false, ...o }; }
@@ -125,7 +126,7 @@ class App {
 
   // ------------------------------------------------ stopping
   pause() { if (this.state !== 'field' || this.hold) return; this.paused = true; this.hud.wheel = this.hud.pw = null; this.bT = undefined; if (this.g?.P) this.g.P.aimC = null; this.pkT = undefined; this.input.unlock(); this.input.down.clear(); this.ui.pause(); }
-  resume() { this.ui.clear(); this.g?.camp?.menuOff(); this.hold = false; this.paused = false; this.lockNow(); setTimeout(() => { if (!document.pointerLockElement && this.state === 'field' && !this.paused && !this.hold && !TEST) this.ask(); }, 350); }
+  resume() { this.ui.clear(); this.g?.camp?.menuOff(); this.hold = false; this.paused = false; this.lockNow(); setTimeout(() => { if (!document.pointerLockElement && this.state === 'field' && !this.paused && !this.hold && !TEST && !this.touch.on) this.ask(); }, 350); }
   // the browser refuses the mouse for a second after Escape: ask for one more click
   ask() { if (this.asking) return; this.asking = true; const d = el('button', 'ask', 'Click to go on'); document.body.append(d); d.addEventListener('click', () => { d.remove(); this.asking = false; this.lockNow(); }); const c = () => { if (document.pointerLockElement || this.paused || this.state !== 'field') { d.remove(); this.asking = false; document.removeEventListener('pointerlockchange', c); } }; document.addEventListener('pointerlockchange', c); }
   quitRun() { const r = this.run; if (!r.single) { this.save.echo += Math.round((r.echoF || 0) * 0.5); r.echoF = 0; this.saveNow(); } if (this.net && !this.net.client) this.net.send({ k: 'end', e: 'home' }); else if (this.net) this.netClose(); if (!this.net && !(r.single && !this.homeward)) { this.goHome({ won: false }); return; } this.toMenu(); }
