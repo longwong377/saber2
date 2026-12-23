@@ -38,7 +38,16 @@ export const PIECES = {
   voices: { root: 38, mode: 'harm', e: 206, n: 6, o: 24, boss: 1, form: 'ABAB', A: ['1 6 4 5 1 6 5 1', "1 _ 5 _ _ 4 | 3 _ _ _ 6 _ | 4 _ 1' _ _ 6 | 5 _ _ _ 7 _ | 1' _ 3' _ _ 1' | 6 _ _ _ 3 _ | 2 _ 5 _ _ 7, | 1 _ _ _ . ."], B: ['6 4 5 1 6 4 5 1', "3' _ _ _ 1' _ | 6 _ _ _ 4 _ | 7 _ _ _ 5 _ | 3 _ _ _ _ _ | 1' _ 3' _ 6 _ | 1' _ 6 _ 4 _ | 5 _ 7 _ 2' _ | 1' _ _ _ . ."], pad: 'oo', arp: ['bell', '0.....'], lead: 'ah', bass: ['low', 'R.....'], ost: ['bell', '0.3.4.', 12], fl: 'ah', dr: { tai: '9...5.', tom: '..5...' }, hr: ['horn', 'r...r.', 1], ch: 'ah', hi: ['sant', '023432023432', 24], td: { stp: '9.....', cra: '7.....', tom: '..6.66' }, dbl: 'horn' },
   // what is left when it stops: one voice, a long way off, and your heart
   silence: { root: 38, mode: 'minor', e: 132, n: 8, o: 24, boss: 1, form: 'AB', A: ['1o 1o 1o 1o 1o 1o 5o 1o', '1 _ 5 _ _ _ 4 3 | 4 _ _ 3 2 _ _ _ | . . . . . . . . | 1 _ 5 _ _ _ . . | . . . . . . . . | 6 _ 5 _ 3 _ . . | 2 _ _ _ _ _ _ _ | . . . . . . . .'], B: ['1o 1o 1o 1o 1o 1o 5o 1o', ". . . . . . . . | 3' _ _ 2' 1' _ _ _ | . . . . . . . . | 5 _ _ _ . . . . | . . . . . . . . | 2' _ _ _ 1' _ 7 _ | 5 _ _ _ _ _ _ _ | . . . . . . . ."], pad: null, arp: ['glas', '0...............', 24], lead: 'oo', keep: 1, bass: ['bass', 'r.......'], ost: null, fl: null, dr: { stp: '65......' }, hr: null, ch: null, hi: ['str', '3...............', 24], td: { stp: '88..66..' } },
+  // the last piece. It opens as nothing but the tap of his stick. Each land you took back brings its own player in, and it ends as the wolf's tune
+  last: { root: 38, mode: 'minor', e: 152, n: 8, o: 24, boss: 1, keep: 1, parts: 1, form: 'VH', V: ['1o 1o 6 7', '. . . . . . . . | . . . . . . . . | . . . . . . . . | . . . . . . . .'], H: ['1 7/4 1/6 5 1 6/3 4/5M 1', WOLF_A], dr: { stk: '5.5.5.5.' } },
 };
+// what each land plays in it. r: a run on the chord  m: a line of its own  c: held chords  d: drums  b: a bell on every bar
+const PART = {
+  saffron: [['r', 'saz', '0.23.234', 12, 0.62]], glass: [['r', 'glas', '0.2.4.3.', 24, 0.5]], ashen: [['d', 'anv', '..5...7.'], ['r', 'brass', '0..0..0.', 0, 0.42]], nave: [['c', 'org', 0.42]], canyon: [['d', 'tai', '9..6..7.'], ['d', 'dum', '..5.5..5']], marsh: [['r', 'bass', '0.00.02.', -12, 0.8]], ribs: [['c', 'ah', 0.5, 12]],
+  firs: [['m', 'ney', "5' _ _ _ 4' _ 3' _ | 1' _ _ _ _ _ 2' _ | 3' _ _ _ 4' _ 3' _ | 2' _ _ _ _ _ 5 _", 24, 0.62]], tide: [['m', 'fid', "1' 2' 3' 2' 1' 7 1' 2' | 3' 2' 1' 7 1' 5 6 7 | 6 1' 2' 3' 4' 3' 2' 1' | 7 1' 2' 3' 2' 1' 7 5", 24, 0.5]], coast: [['m', 'horn', '1 _ 5 _ _ _ _ _ | . . . . . . . . | 1 _ 5 _ _ _ 4 3 | 4 _ _ _ _ _ _ _', 12, 0.72]],
+  bells: [['b', 'bell', 0.6], ['r', 'gam', '0230.320', 12, 0.42]], wheat: [['d', 'clp', '....7..5'], ['d', 'shk', '5353535353535353']],
+};
+export const PLAYER = { saffron: 'saz', glass: 'glas', ashen: 'anv', firs: 'ney', nave: 'org', tide: 'fid', canyon: 'tai', marsh: 'bass', ribs: 'ah', bells: 'bell', wheat: 'clp', coast: 'horn' };
 export const KEYS = Object.keys(PIECES);
 
 // how hard the drums fall on each step of one bar
@@ -63,7 +72,27 @@ export function chord(sc, c) { const i = +c[0] - 1, q = c[1]; const r = deg(sc, 
 // layers: 0 calm, 1 the calm tune, 2 the fight, 3 the danger
 // who takes the tune over the second time round
 export const ALT = { ney: 'fid', fid: 'ney', horn: 'fid', oo: 'ney', ah: 'horn', brass: 'horn', bell: 'harp', glas: 'ney', org: 'horn' };
+// layers here: 0 the stick and your heart, 1 the tune as he plays it, 2 the lands (each note signed with its land), 3 everybody
+function arrangeLast(p) {
+  const sc = M[p.mode], n = p.n, R = p.root, ev = [], put = (s, l, i, m, d, v, w) => ev.push([s, l, i, m, d, v, w]), lad = (c, i) => c[((i % 3) + 3) % 3] + 12 * Math.floor(i / 3); let at = 0; const secs = [];
+  for (const F of p.form) { const S = p[F], cs = S[0].split(' '), H = F === 'H'; secs.push([F, at]);
+    const drum = (b, l, d, q, w) => { const u = n / q.length; for (let i = 0; i < q.length; i++) if (q[i] !== '.') put(at + b * n + i * u, l, d, -1, 1, +q[i] / 10, w); };
+    for (let b = 0; b < cs.length; b++) { const t0 = at + b * n, ch = cs[b].split('/').map(c => chord(sc, c)), C = (s) => ch[Math.min(ch.length - 1, s / Math.ceil(n / ch.length) | 0)], half = n / ch.length;
+      const run = (l, i, q, o, v, w) => { const u = n / q.length; for (let j = 0; j < q.length; j++) { if (q[j] === '.') continue; let d = 1; while (HOLD.has(i) && j + d < q.length && q[j + d] === '.') d++; let m = R + o + lad(C(j * u), +q[j]); if (o < 0 && m < 26) m += 12; if (o < 0 && m > R + 2) m -= 12; put(t0 + j * u, l, i, m, u * d * 0.95, v * (j % 4 ? 0.7 : 1), w); } };
+      const held = (l, i, v, o, w) => ch.forEach((c, h) => { for (const x of c) { let m = R + 12 + x; while (m > 66) m -= 12; while (m < 53) m += 12; put(t0 + h * half, l, i, m + (o || 0), half, v, w); } });
+      drum(b, 0, 'stk', H ? '4.3.4.3.' : '5.4.4.4.'); put(t0, 0, 'stp', -1, 1, 0.55); put(t0 + 1, 0, 'stp', -1, 1, 0.38); put(t0, 0, 'low', R + (H ? C(0)[0] - (C(0)[0] > 5 ? 12 : 0) : 0), n, 0.26);
+      for (const w in PART) for (const [k, i, q, o, v] of PART[w]) { if (k === 'r') run(2, i, q, o, v, w); else if (k === 'c') { held(2, i, q, o, w); if (i === 'org') put(t0, 2, 'org', R - 12 + C(0)[0] + (C(0)[0] < 2 ? 0 : 0), n, 0.5, w); } else if (k === 'd') drum(b, 2, i, q, w); else if (k === 'b') put(t0, 2, i, R + 12 + C(0)[0] - (C(0)[0] > 6 ? 12 : 0), 6, q, w); else if (H) run(2, i, i === 'fid' ? '01232123' : '2...1...', i === 'horn' ? 12 : 24, v, w); }
+      run(3, 'str', H ? '0121321012132123' : '0121012101210121', 12, 0.6); drum(b, 3, 'tai', H ? '9...6.7.' : '7.......'); if (b % 4 === 0) put(t0, 3, 'cra', -1, 1, 0.7); if (H) { held(3, 'ah', 0.42, 12); put(t0, 3, 'brass', R + C(0)[0] - (C(0)[0] > 6 ? 12 : 0), n * 0.5, 0.7); drum(b, 3, 'stp', '9...7...'); } if (b % 4 === 3) for (let i = 0; i < 8; i++) put(t0 + n / 2 + i / 2, 3, 'tom', -1, 1, 0.3 + i * 0.07);
+    }
+    if (!H) for (const w in PART) for (const [k, i, q, o, v] of PART[w]) if (k === 'm') for (const [st, d, g, bend, oc] of line(q, n)) put(at + st, 2, i, R + o + deg(sc, g) + bend + 12 * oc, d, v, w);
+    // the tune: he plays the first half of it with the blade, and it is yours to answer. The second half is everybody's
+    if (H) for (const [st, d, g, bend, oc] of line(S[1], n)) { const m = R + p.o + deg(sc, g) + bend + 12 * oc; if (st < n * 4) put(at + st, 1, 'str', m, d, 0.5); else { put(at + st, 1, 'horn', m - 12, d, 0.95); put(at + st, 1, 'ah', m, d, 0.7); put(at + st, 1, 'fid', m, d, 0.7); put(at + st, 1, 'brass', m - 12, d, 0.7); } }
+    at += cs.length * n; }
+  const steps = Array.from({ length: at }, () => []); for (const e of ev) { const q = Math.min(at - 1, Math.floor(e[0] + 1e-6)); steps[q].push([e[0] - q, ...e.slice(1)]); } return { p, len: at, steps, step: 60 / p.e, secs, players: new Set(ev.map(e => e[2])), sc, loop: [0, 4 * n] };
+}
+const HOLD = new Set(['brass', 'ney', 'fid', 'horn', 'str', 'org', 'ah']);
 export function arrange(k) {
+  if (PIECES[k].parts) return arrangeLast(PIECES[k]);
   const p = PIECES[k], sc = M[p.mode], n = p.n, ev = [], R = p.root; let at = 0, pv = null; const put = (s, l, i, m, d, v) => ev.push([s, l, i, m, d, v]);
   [...p.form].forEach((F, si) => {
     const S = p[F.toUpperCase()], sing = F === F.toUpperCase(), cs = S[0].split(' '), mel = line(S[1], n), last = si === p.form.length - 1;
