@@ -48,7 +48,7 @@ class App {
   saveNow() { store(this.save); }
   today() { return new Date().toISOString().slice(0, 10); }
   async boot() {
-    const bar = $('#load i'); this.gfx = new Gfx($('#view')); if (TEST) this.gfx.auto = false; makePalettes(); this.au = new Audio(); this.fx = new Fx(this.gfx); this.input = new Input($('#view'), this.save.keys); this.touch = this.input.tm = new Touch(this); this.hud = new Hud(this, $('#hud')); this.ui = new UI(this, $('#ui')); for (const k of ['quality', 'sens', 'invert', 'master', 'sfx', 'music']) this.applySet(k); addEventListener('resize', () => this.size()); this.size();
+    const bar = $('#load i'); this.gfx = new Gfx($('#view')); if (TEST) this.gfx.auto = false; makePalettes(); this.au = new Audio(); this.fx = new Fx(this.gfx); this.input = new Input($('#view'), this.save.keys); this.touch = this.input.tm = new Touch(this); this.hud = new Hud(this, $('#hud')); this.ui = new UI(this, $('#ui')); for (const k of ['blur', 'quality', 'sens', 'invert', 'master', 'sfx', 'music']) this.applySet(k); addEventListener('resize', () => this.size()); this.size();
     for (const f of ["600 20px 'Reem Kufi'", "700 20px 'Reem Kufi'", "700 20px 'Alegreya Sans'"]) document.fonts.load(f).catch(() => {});
     await Promise.all([Phys.load(), buildModels(this.gfx, (p) => { bar.style.transform = `scaleX(${p})`; })]); await warm(this.save.look);
     // sound may only begin after a touch; begin it on the first one, wherever it lands
@@ -58,7 +58,7 @@ class App {
     addEventListener('beforeunload', () => this.net?.close());
     this.toMenu(true); $('#load').classList.add('gone'); setTimeout(() => $('#load').remove(), 900); this.last = performance.now(); const f = (t) => { requestAnimationFrame(f); const dt = Math.min((t - this.last) / 1000, 0.1); this.last = t; if (!window.WOLF_HALT) this.frame(Math.max(dt, 0.001)); }; requestAnimationFrame(f); window.READY = 1; }
   size() { this.tall = innerHeight > innerWidth ? 15 : 0; this.gfx.resize(); this.hud.resize(innerWidth, innerHeight, Math.min(devicePixelRatio || 1, 2)); }
-  applySet(k) { const s = this.set; if (k === 'quality') { this.gfx.auto = s.quality === 'auto' && !TEST; this.gfx.setQuality(s.quality === 'auto' ? 'high' : s.quality); } if (k === 'sens') this.input.sens = 0.0022 * s.sens; if (k === 'invert') this.input.invert = s.invert; if (['master', 'sfx', 'music'].includes(k)) this.au.setVol(k, s[k]); if (k === 'hud') this.size(); }
+  applySet(k) { const s = this.set; if (k === 'quality') { this.gfx.auto = s.quality === 'auto' && !TEST; this.gfx.setQuality(s.quality === 'auto' ? 'high' : s.quality); } if (k === 'sens') this.input.sens = 0.0022 * s.sens; if (k === 'invert') this.input.invert = s.invert; if (['master', 'sfx', 'music'].includes(k)) this.au.setVol(k, s[k]); if (k === 'hud') this.size(); if (k === 'blur') this.gfx.setBlur(s.blur ?? 1); }
   dress(l = this.save.look, wolf = true) { const p = this.g?.P; if (p) { p.dress(l); if (p.form !== l.form && (this.state === 'menu' || this.g.camp)) p.setForm(l.form); const w = this.g.wolves[0]; if (w && wolf) { const n = new Wolf(this.g, p); n.pos.copy(w.pos); n.yaw = w.yaw; if (Object.hasOwn(w, 'update')) n.update = w.update; this.g.wolves[0] = n; this.g.camp?.tameWolf(n); } } }
 
   // ------------------------------------------------ the clock
