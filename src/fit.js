@@ -55,7 +55,7 @@ const isOld = (n) => n.startsWith('hero') || n === 'hand';
 export const hiltName = (l, form) => l.hilt === 'sworn' ? null : `hi_${l.hilt}_${form === 'twins' ? 'fang' : form}`;
 // every sculpt a look needs, so they can be fetched before they are seen
 export function needs(l) { const s = new Set(pieces(l).map(q => q.n)); if (!isOld('h')) s.add('h_palm'); const h = hiltName(l, l.form); if (h) s.add(h); for (const q of HANG[l.trophy]) s.add(q[0]); for (const q of [...(CHAINS[l.hair] || []), ...(BCHAINS[l.beard] || [])]) { s.add('ln:' + q[7]); s.add('ln:tie'); } if (l.capeK === 'quill') s.add('feather'); if (l.capeK === 'pelt' || l.hoodK === 'fur') s.add('tuft'); return [...s].filter(n => !isOld(n)); }
-export async function warm(l, lv = 0) { l = whole(l); for (const n of needs(l)) { if (isOld(n)) continue; await shapeA(n, lv); await new Promise(r => setTimeout(r)); } }
+export async function warm(l, lv = 0) { l = whole(l); await Promise.all(needs(l).filter(n => !isOld(n)).map(n => shapeA(n, lv))); }
 // the shape of one piece on this body
 export function clay(q, l, lv = 0) { if (isOld(q.n)) { const g = M[q.n]; let o = lv === 1 ? g.lo : g.geo; if (q.w === 'trunk' && lv !== 1) { const t = trunk(l); if (t) o = bend(o, t.key, t.f); } return o; } let g = shape(q.n, lv); if (!g) return null; if (lv !== 1) { const t = q.w === 'trunk' ? trunk(l) : q.w === 'face' ? face(l) : q.w === 'faceless' ? face({ ...l, mark: 'none' }) : q.w === 'beard' ? face({ ...l, mark: 'none', scar: 'none', age: 0 }) : q.w === 'hair' ? comb(l, q.hood, q.mask) : null; if (t) g = bend(g, t.key, t.f); } return q.f ? flip(g) : g; }
 // how thick each bone is: [x, z] per part
