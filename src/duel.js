@@ -8,9 +8,22 @@ const _a = v3(), _b = v3(), _c = v3(), _m = new M4();
 // which side a blow comes from, on your screen. x right, y up. Null if it has no side
 export function side(f) { const a = f?.atk; if (!a || a.ang === undefined || a.thr) return null; return [-Math.cos(a.ang), Math.max(-0.2, Math.sin(a.ang))]; }
 
+// the few who study you while they fight: the Hollow and the Conductor
+export const master = (f) => !!(f?.isRival || (f?.T?.boss && f.T.duel));
+// a run of cuts at one of them, unbroken. It takes the measure of your hand, catches the next one and answers at once.
+// Break it, or stop and make it come to you, and the count starts again. Host only. True when the cut is spent
+export function heed(g, f, src, at, o) {
+  const t = g.time, n = f.isRival ? 3 : f.phase > 2 ? 3 : 4; if (f.flee || f.pw || f.held || f.armedR === false || o.kind === 'throw' || !src?.isPlayer) return false;
+  if (f.ansT > t) { g.fx.sparks(at, UP, 10, C.hot, 8); g.au.play('clash', at, 0.6); src.recoil?.(0.8); return true; }
+  if (t - (f.hdT ?? -9) > 1.1) f.hd = 0; if (t - (f.hdT ?? -9) > 0.2) f.hd = (f.hd || 0) + 1; f.hdT = t; if (f.hd < n) return false;
+  f.hd = 0; f.ansT = t + 0.42; f.dodge = 0; f.rip = 0; f.guard = 0.5; const w = _a.subVectors(src.pos, f.pos).setY(0).normalize(); g.fx.sparks(at, w, 30, C.hot, 12); g.fx.ring(at, w, 0.1, 1.9, 0.5, 0.3, C.red, 1); g.fx.glow(at, C.white, 1.1, 0.12, 1.6); g.au.play('bind2', at); g.freeze(0.06); g.shake(0.3, at); g.hud?.note('CAUGHT'); src.recoil?.(1); if (!src.remote && !src.dead) { src.act = null; src.buf = 0; src.stag = Math.max(src.stag, 0.24); src.vel.addScaledVector(w, 5); }
+  f.answer(); return true; }
+
 // a melee blow reaches someone holding a blade. Returns true when the blow is spent
 export function meet(p, f, at, d) {
   const g = p.g, a = p.act; if (!p.armed || !f?.T || p.mount) return false; const s = side(f);
+  // swinging without pause is no defence against one who knows how to fight
+  if (master(f) && (!a?.solo || f.atk?.ans)) return false;
   if (a?.k === 'slash' && a.t < a.dur * 0.62) { const c = s ? Math.cos(a.ang) * -s[0] + Math.sin(a.ang) * s[1] : 0.6;
     if (c > 0.35 || !f.T.duel) { counter(p, f, at); return true; }
     if (!p.lock_ && f.T.duel && !g.net?.client && !(p.lockCd > p.t)) { p.lock_ = new Lock(g, p, f); g.actors.push(p.lock_); return true; }

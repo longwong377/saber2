@@ -19,7 +19,8 @@ player's own notes come before anything here.
 
 ## 2. Bosses worth the name
 
-- The Conductor gets three phases, each with its own moves, music and arena change.
+- The Conductor has three phases already, but they share the same moves. Give each its
+  own moves, music and arena change.
 - It punishes repetition: the same cut three times gets caught and answered.
 - Each Hollow style must be beaten its own way. The text already says how; the fight must require it.
 - Every giant gets an entrance and a death worth watching.
@@ -34,8 +35,8 @@ land. Only the key and the tempo change. The Camp has one tune.
 - A written piece per land: calm, fight and danger layers that blend.
 - A piece for each giant, the Conductor and the Hollow.
 - Better instruments: recorded or free-licence samples in place of raw tones.
-- The player's 49-minute track, `assets/music/theme.mp3`, plays in the old game
-  and is not in Wolfnote at all. Ask the player whether it should be.
+- All of it original. `assets/music/theme.mp3` is the old game's Star Wars track and
+  never goes into Wolfnote.
 - Test: the player listens and says so. No measurement replaces that.
 
 ## 4. Story

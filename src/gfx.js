@@ -10,7 +10,7 @@ export const G = { // shared uniforms
   uCam: { value: v3() }, uSM0: { value: new THREE.Matrix4() }, uSM1: { value: new THREE.Matrix4() }, uS0: T(), uS1: T(), uShadow: { value: 1 },
   uL: { value: Array.from({ length: NL }, () => new THREE.Vector4(0, -999, 0, 1)) }, uLC: { value: Array.from({ length: NL }, () => new THREE.Color(0, 0, 0)) },
   uPal: T(), uNoise: T(), uMark: T(), uMarkB: { value: new THREE.Vector4(0, 0, 1 / 256, 0) }, uWind: { value: new THREE.Vector4(1, 0, 0.5, 0) }, uHatch: { value: 1 },
-  uFocus: { value: v3() }, uWater: { value: -999 }, uHF: T(), uHFB: { value: new THREE.Vector4() }, uDent: T(),
+  uFocus: { value: v3() }, uSee: { value: new THREE.Vector4() }, uWater: { value: -999 }, uHF: T(), uHFB: { value: new THREE.Vector4() }, uDent: T(),
   uWet: { value: 0 }, uFrost: { value: 0 }, uMirror: { value: 0 }, uHush: { value: 0 }, uAur: { value: 0 }, uFlash: { value: 0 },
 };
 
@@ -69,12 +69,17 @@ in vec3 vW,vN,vL; in vec4 vS; in vec2 vA; flat in vec4 vP; in float vD,vC0,vC1;
 in vec2 vUv;
 #endif
 #ifdef INST
-uniform float uKiln;
+uniform float uKiln; uniform vec4 uSee;
 #endif
 uniform float uHush;
 layout(location=0) out vec4 oC; layout(location=1) out vec4 oN;
 void main(){
  if(vC0<0.||vC1<0.) discard;
+ 
+#ifdef INST
+ if(uKiln>.5&&uSee.w>.5){ // uSee is where you stand: what crowds the eye melts away in front of you
+  vec3 e=uSee.xyz-uCam,q=vW-uCam; float L=length(e),t=dot(q,e)/max(L,.01); if(t<L-1.){ if(!gl_FrontFacing&&vC0>.999&&vC1>.999&&t<3.) discard; float r=length(q-e*(t/max(L,.01))); float k=max(smoothstep(.35+t*.34,.1+t*.22,r),smoothstep(1.1,.55,length(q))); if(k>.02&&fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))<k*.97) discard; } }
+#endif
  vec3 n=normalize(vN),V=normalize(uCam-vW); float row=(floor(vP.x)+.5)/${ROWS}.;
  int s=0; float m=vS.x; if(vS.y>m){m=vS.y;s=1;} if(vS.z>m){m=vS.z;s=2;} if(vS.w>m){m=vS.w;s=3;}
 #ifdef LEAF
@@ -170,7 +175,7 @@ vec3 sky(vec3 rd){
  c+=uFogS*(pow(s,5.)*.35+pow(s,40.)*.5); c=mix(c,uHor*1.04,smoothstep(.12,-.02,rd.y));
  if(uCl.y>0.){vec2 g=rd.xz/(abs(rd.y)+.35)*42.;vec2 id=floor(g);float h=h21(id);vec2 o=fract(g)-.5-(vec2(h21(id+3.),h21(id+7.))-.5)*.6;float st=smoothstep(.09,.0,length(o))*step(.86,h);c+=st*uCl.y*vec3(1.1,1.15,1.3)*(.6+.6*sin(uTime*2.+h*90.))*smoothstep(.02,.3,rd.y);}
  if(uCl.y>1.){ float T=uTime*.21,k=floor(T),f=fract(T); vec2 h=vec2(h21(vec2(k,1.)),h21(vec2(k,2.))); if(h.x>.25&&f<.16&&rd.y>.05){ float a0=h.y*6.283; vec3 A=normalize(vec3(cos(a0),.75+.5*h.x,sin(a0))),B=normalize(vec3(cos(a0+.7),.28,sin(a0+.7))); float q=f/.16; vec3 P=normalize(mix(A,B,q)),D=normalize(B-A); vec3 r=rd-P; float al=dot(r,D); float ac=length(r-D*al); c+=vec3(1.5,1.7,2.)*smoothstep(.0035,.0,ac)*smoothstep(-.22,0.,al)*step(al,.004)*sin(q*3.14)*2.; } } // a star falls
- if(uAur>0.&&rd.y>.02){ vec3 av=vec3(0.); float an=h21(gl_FragCoord.xy); for(int i=0;i<14;i++){ float f=(float(i)+an)/14.; float t=(1.+f*.9)/(rd.y+.12); vec2 p=rd.xz*t; float w=nz(p*.035+vec2(uTime*.0022,0.)).x-.5; float r=abs(nz(p*.06+w*.5+vec2(0.,uTime*.0016)).y-.5); float cur=smoothstep(.045,.0,r)*smoothstep(.3,.62,nz(p*.021-.2).z); av+=cur*mix(vec3(.1,1.25,.62),vec3(.62,.2,1.2),smoothstep(.15,.95,f))*(1.-f*.75); } c+=av*.115*uAur*smoothstep(.02,.22,rd.y); }
+ if(uAur>0.&&rd.y>.02){ vec3 av=vec3(0.); float an=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))); for(int i=0;i<24;i++){ float f=(float(i)+an)/24.; float t=(1.+f*.9)/(rd.y+.12); vec2 p=rd.xz*t; float w=nz(p*.035+vec2(uTime*.0022,0.)).x-.5; float r=abs(nz(p*.06+w*.5+vec2(0.,uTime*.0016)).y-.5); float cur=smoothstep(.062,.0,r)*smoothstep(.3,.62,nz(p*.021-.2).z); av+=cur*mix(vec3(.1,1.25,.62),vec3(.62,.2,1.2),smoothstep(.15,.95,f))*(1.-f*.75); } c+=av*.05*uAur*smoothstep(.05,.3,rd.y); }
  // the broken moon: plates drifting off a dead face
  { vec3 md=uMoonD; vec3 mx=normalize(cross(vec3(0,1,0),md)),my=cross(md,mx); float dz=dot(rd,md); if(dz>.2){ vec2 q=vec2(dot(rd,mx),dot(rd,my))/dz/uCl.z; q=mat2(.88,-.47,.47,.88)*q; float r=length(q);
   if(r<3.4){ float best=0.; vec3 mc=vec3(0); float edge=1.;

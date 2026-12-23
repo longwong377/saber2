@@ -66,6 +66,8 @@ node dev/bots/friends.mjs               # three friends, out and home again
 
 ## Traps
 
+- `assets/music/theme.mp3` is Star Wars music for the old game only. Never use it in
+  Wolfnote, and do not ask about it again.
 - A colour name that does not exist freezes the frame. Tests cover the road
   table only.
 - `mark()` on trodden ground digs a crater, except at the Camp.
