@@ -34,8 +34,8 @@ export function campHeight(seed) { const s = 7; void seed; return (x, z) => { co
 const HILLS = [[-47, -30, 8.5, 15], [40, -46, 5, 17], [-60, 6, 2.6, 14], [8, 78, 1.2, 9], [0, -52, 3, 20]];
 
 // what stands where. x, z, yaw (0 faces out over the drop)
-export const SPOT = { fire: [0, 0], table: [8.5, 4.5, 0.35], pot: [-7.5, 5, 0], smith: [-17, -4, 0.6], trader: [19, -3, -0.7], medic: [13, -17, -0.35], stone: [-1.5, -23, 0], hill: [-47, -30], yard: [-28, 13], ring: [27, 17], tent: [-11, -17, 0.35], look: [11, 68], map: [9.6, 60], road: [56, 2], land: [-24, 41], pen: [45, -16], slate: [5.4, 51.5] };
+export const SPOT = { fire: [0, 0], table: [8.5, 4.5, 0.35], pot: [-7.5, 5, 0], smith: [-17, -4, 0.6], trader: [19, -3, -0.7], medic: [13, -17, -0.35], stone: [-1.5, -23, 0], hill: [-47, -30], yard: [-28, 13], ring: [27, 17], tent: [-11, -17, 0.35], look: [11, 68], map: [9.6, 60], road: [56, 2], land: [-27, 46], pen: [45, -16], slate: [5.4, 51.5] };
 // a lap of the shelf, for the runners
-export const LAP = Array.from({ length: 64 }, (_, i) => { const a = i / 64 * Math.PI * 2; const R = 45 + 4 * Math.sin(a * 2 + 0.6) + 2.5 * Math.sin(a * 3); return [Math.sin(a) * R * 1.04, Math.cos(a) * R * 0.86 + 1]; });
+export const LAP = Array.from({ length: 64 }, (_, i) => { const a = i / 64 * Math.PI * 2; const R = 45 + 4 * Math.sin(a * 2 + 0.6) + 2.5 * Math.sin(a * 3) - 9 * Math.exp(-(((a > Math.PI ? a - Math.PI * 2 : a) + 0.53) ** 2) / 0.2); return [Math.sin(a) * R * 1.04, Math.cos(a) * R * 0.86 + 1]; });
 export const onShelf = (x, z, m = 4) => { const a = Math.atan2(x, z), r = Math.hypot(x, z); return r < (Math.abs(a) < 1.7 ? lip(a) : 74) - m; };
 void clamp;
