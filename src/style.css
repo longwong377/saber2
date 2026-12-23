@@ -134,3 +134,4 @@ body:has(#ui.on.mid) #hud,body:has(.page.end) #hud{opacity:0}
 #ui.wide::before{background:linear-gradient(90deg,rgba(27,13,18,.93),rgba(27,13,18,.88) 60%,rgba(27,13,18,0) 80%)}
 #camp .askr.two{gap:70px;bottom:17%}#camp .askr.two>i{position:absolute;left:0;right:0;top:-52px;text-align:center;font-style:normal;font-size:24px;color:var(--gold)}#camp .askr.two u{text-decoration:none;display:flex;flex-direction:column;line-height:1.1}#camp .askr.two small{font-size:17px;font-weight:600;opacity:.85}
 @media(max-width:700px){#camp .askr.two{gap:22px;font-size:20px}#camp .askr.two small{font-size:14px}}
+body.touch:has(#ui .page:not(.photo)) #hud{visibility:hidden}
