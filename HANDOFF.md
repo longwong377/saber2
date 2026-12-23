@@ -64,6 +64,15 @@ are told to refresh.
 - Frame rate is kept by `_pace()` in `gfx.js`. A broken frame is caught by `safe()` in `main.js`.
 - Saves: the last good one is kept beside the live one (`save.js`).
 - Close-up when somebody talks: `closeUp()` in `camp.js`.
+- The run: `LEGS` in `modes.js` (warm, then broken, then cold land), the ten-step strip in `ui.js`.
+- What the Camp says after a win or a death: `talk.js`, with winter visitors (`comes`) in the same file.
+- Clothes on the pack and the keepers: `wear.js`. Your own voices: `voicepage.js`. Beasts: `kinpage.js`.
+- Relic, foe and weapon pictures: `portrait.js`, drawn from the real models.
+- Pad buttons can be changed in Controls: `bindPad()` in `input.js`. Guard held turns one button into another (`COMBO`).
+- Co-op: a dropped player keeps calling the same name for a minute (`again()` in `net.js`) and walks
+  back into the same field (`late()`). The host's hunt is kept in `save.runT`, never over the solo one.
+- What a cut sounds like comes from the name of the shape: `stuff()` in `audio.js`.
+- Scenes clear their own stage: `glade()` in `world.js`.
 - Reasons to come back: `mastery.js` (three moves per blade), `vows.js` (eight builds that
   change the rules), `winters.js` (ladder after the first win, and field grades),
   `things.js` + `landgoals.js` (two goals per land), `roads.js` (meetings on the road),
@@ -95,5 +104,9 @@ node dev/bots/friends.mjs               # three friends, out and home again
   table only.
 - `mark()` on trodden ground digs a crater, except at the Camp.
 - In army against army, every player sees themselves as team 0.
+- A `//` comment inside one of the long lines swallows the rest of the line. The file still parses.
+- `new THREE.Vector4()` starts with w at 1.
+- `load()` in `save.js` keeps only the keys listed in `DEF()`.
+- `Math.hypot` is replaced in `util.js`; it takes up to four numbers.
 - A field with the same name as a method hides the method. It has bitten once.
 - The old game is frozen at `ed71b58`. Leave it, and its station, alone.

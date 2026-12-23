@@ -1,4 +1,5 @@
 // Wolfnote. Everything starts here.
+import { readyCamp } from './wear.js';
 import { PadMenu } from './padmenu.js';
 import { keepsake, huntEnd, remember, aftermath } from './tale.js';
 import { FirstHunt, Tips, firstTime } from './firsthunt.js';
@@ -102,7 +103,7 @@ class App {
   curtain(f) { this.fadeT = 1; this.busy = true; const w = () => { if (this.fade >= 0.98) { f(); this.busy = false; setTimeout(() => { this.fadeT = 0; }, 120); } else setTimeout(w, 30); }; w(); }
 
   // ------------------------------------------------ the front page scene
-  toMenu(first) { this.homeward = false; if (!this.save.taught && !TEST) setTimeout(() => troupe.dress?.(), 1500); this.net?.client || void 0; this.paused = false; this.hold = false; this.input.unlock(); this.curtain(() => { this.run = null; this.state = 'menu'; this.build({ t: Q.get('t') || T_KEYS[Math.random() * T_KEYS.length | 0], seed: Q.has('seed') ? +Q.get('seed') : Math.random() * 1e9 | 0, menu: true }); if (this.net) { this.net.home_ = null; this.net.unbind(); this.ui.lobby(); } else this.ui.main(); }); if (first) this.fade = 1; }
+  toMenu(first) { this.homeward = false; if (!this.save.taught && !TEST) setTimeout(() => troupe.dress?.(), 1500); else this.dressCamp(2500); this.net?.client || void 0; this.paused = false; this.hold = false; this.input.unlock(); this.curtain(() => { this.run = null; this.state = 'menu'; this.build({ t: Q.get('t') || T_KEYS[Math.random() * T_KEYS.length | 0], seed: Q.has('seed') ? +Q.get('seed') : Math.random() * 1e9 | 0, menu: true }); if (this.net) { this.net.home_ = null; this.net.unbind(); this.ui.lobby(); } else this.ui.main(); }); if (first) this.fade = 1; }
   // home: the place you walk about in. from: 'hunt' flies you in, 'map' stands you at the table, anything else wakes you by the fire
   toCamp(o = {}) { if (this.net && !this.net.client && o.from !== 'bed') this.net.go({ home: 1, from: o.from === 'hunt' ? 'hunt' : 'none' }); this.homeward = true; this.paused = false; this.lockNow(); if (o.from === 'hunt') { const c = campOf(this.save); c.hr = Math.min(4, (c.hr ?? 1) + 1); } this.curtain(() => { this.ui.clear(); this.hold = false; this.run = null; this.state = 'field'; this.g?.dispose(); new Camp(this, o); this.g.update(0.016); setTimeout(() => { if (!document.pointerLockElement && this.g?.camp && !this.hold && !this.paused && !TEST && !this.touch.on && !this.input.padOn) this.ask(); }, 500); }); }
   daySeed() { return hashStr('wolf' + this.today()); }
@@ -122,7 +123,8 @@ class App {
   packHome(f) { const b = f.g.band; if (!b || f.packed || f.obj === 'sandbox') return; f.packed = 1; for (const m of b.men) { if (m.man.str || m.dead) continue; const q = m.man; q.hunts++; q.xp += 2; q.hurt = m.downed_ ? 2 : Math.max(0, (q.hurt || 0) - 1); if (this.run?.camp?.meal === 'herb' && q.hurt) q.hurt--; if (q.own) this.net?.toPlayer(q.own, { k: 'mhome', m: { ...q, own: undefined } }); } this.saveNow(); }
   joins(m) { const P = this.save.pack; if (P.men.length >= PACK_MAX) return; m.sq = P.men.length % 3; P.men.push(m); tell(this.save, LINES.join(m.n), 'join'); this.saveNow(); }
   stray(n = 1) { const P = this.save.pack, out = []; for (let i = 0; i < n && P.men.length < PACK_MAX; i++) { const m = newMan(undefined, null, P.men.map(x => x.n)); m.sq = P.men.length % 3; P.men.push(m); out.push(m); tell(this.save, LINES.join(m.n), 'join'); } if (this.run && out.length) (this.run.newM || (this.run.newM = [])).push(...out.map(m => m.n)); this.saveNow(); return out; }
-  enter(node) { this.lockNow(); this.curtain(() => { this.ui.clear(); this.paused = false; this.hold = false; this.state = 'field'; if (node.late) node.noPod = true; this.build(node); if (node.late) { const g = this.g, P = g.P, a = Math.random() * 6.28; P.pos.set(node.late[0] + Math.sin(a) * 4, 0, node.late[2] + Math.cos(a) * 4); g.w.push(P.pos.x, P.pos.z, 1); P.pos.x = g.w._px; P.pos.z = g.w._pz; P.pos.y = P.lvl = g.w.H(P.pos.x, P.pos.z); P.inv = 2.5; for (const w of g.wolves) if (w.owner === P) w.pos.copy(P.pos).x += 2; } }); }
+  dressCamp(ms) { if (this.kept_ || this.gfx.quality === 'low') return; this.kept_ = 1; setTimeout(readyCamp, ms); }
+  enter(node) { if (this.save.taught) this.dressCamp(9000); this.lockNow(); this.curtain(() => { this.ui.clear(); this.paused = false; this.hold = false; this.state = 'field'; if (node.late) node.noPod = true; this.build(node); if (node.late) { const g = this.g, P = g.P, a = Math.random() * 6.28; P.pos.set(node.late[0] + Math.sin(a) * 4, 0, node.late[2] + Math.cos(a) * 4); g.w.push(P.pos.x, P.pos.z, 1); P.pos.x = g.w._px; P.pos.z = g.w._pz; P.pos.y = P.lvl = g.w.H(P.pos.x, P.pos.z); P.inv = 2.5; for (const w of g.wolves) if (w.owner === P) w.pos.copy(P.pos).x += 2; } }); }
   lockNow() { if (!TEST && !this.touch.on) this.input.lock(); }
 
   // ------------------------------------------------ runs

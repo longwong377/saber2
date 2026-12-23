@@ -78,29 +78,21 @@ The strongest part. Now it needs finish.
 - Then a panel of hostile reviewers scores every part of the game. Fix and repeat until
   it is 9 of 10 everywhere.
 
-## 7. Things that break
+## 7. Things that break (mostly done)
 
-Now: strong. The blade can cut every standing thing in the six lands checked,
-houses and windmills included. Craters stay. Blasts are the weak half: they
-bring down 19 kinds of thing, and houses, towers and rocks are not among them.
+- Done: blasts and giants bring buildings, rocks and landmarks down in pieces that stay and can be thrown.
+- Left: fire, water and lightning affect each other everywhere, not only in some lands.
 
-- Blasts and giants bring buildings down in pieces, and the pieces can be thrown.
-- What falls stays in play: cover, a weapon, a bridge.
-- Fire, water and lightning affect each other everywhere, not only in some lands.
+## 8. Menus (done)
 
-## 8. Menus
-
-- The Den is a list of text. Make it a shelf of objects you pick up.
-- The Pack is a row of names. Click the person standing there instead.
-- Beasts is an empty page for a new player. Show what could be there.
-- Fewer entries on the front page. Sixteen is too many for a first visit.
-- Bigger power icons in a fight, and a cooldown you can read at a glance.
-- Finish the gamepad, and add colour-blind and text-size settings.
+- Relics are a shelf of objects. The Pack and the Beasts are people and animals you can see.
+- A new player sees three entries, not sixteen.
+- The gamepad works in every menu and its buttons can be changed. Colour-blind and text-size settings exist.
 
 ## 9. Runs well everywhere
 
-- The game code is quick: about 4 ms a frame with 48 fighters.
-- Drawing is the risk: 3 to 6 million triangles a frame. Halve it with simpler far shapes.
+- The game code is about 4 ms a frame, and makes less than half the garbage it did.
+- Drawing is still the risk: about 3.5 million triangles a frame.
 - Test on a real laptop, a real phone, a real gamepad and between two houses.
 
 ## Order, and why
