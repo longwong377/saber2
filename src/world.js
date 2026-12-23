@@ -56,7 +56,7 @@ let pid = 1;
 export class World {
   constructor(gfx, key, seed) {
     const t = this.t = THEATRES[key]; this.key = key; this.seed = seed >>> 0; this.gfx = gfx; this.rng = new Rng(seed); gfx.mood(t); G.uWater.value = t.water ?? -999;
-    this.phys = new Phys(); this.raw = heightFn(t, this.seed); this.meshes = []; this.statics = []; this.pieces = []; this.dirty = true; this.sT = 0; this.strokes = []; this.grid = new Map(); this.vista = [];
+    this.phys = new Phys(); this.raw = t.hf ? t.hf(this.seed) : heightFn(t, this.seed); this.meshes = []; this.statics = []; this.pieces = []; this.dirty = true; this.sT = 0; this.strokes = []; this.grid = new Map(); this.vista = [];
     const hs = this.hs = new Float32Array((N + 1) * (N + 1)), rs = new Float32Array((N + 1) * (N + 1)); for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) { const h = this.raw((i / N - 0.5) * SIZE, (j / N - 0.5) * SIZE); hs[i + j * (N + 1)] = h; rs[j + i * (N + 1)] = h; }
     this.phys.heightfield(N, SIZE, rs); this.hTex = new THREE.DataTexture(hs, N + 1, N + 1, THREE.RedFormat, THREE.FloatType); this.hTex.needsUpdate = true; G.uHF.value = this.hTex; G.uHFB.value.set(1 / SIZE, N, 0, 0);
     this._terrain(); this._grass(); this._marks(); this._palettes(); this._layout(); this._drawVista();
@@ -88,6 +88,7 @@ export class World {
   _palettes() { const t = this.t; this.row = { stone: palette('t_stone', t.stone), leaf: palette('t_leaf', t.leaf), wood: palette('t_wood', [t.wood[0], t.wood[1], t.wood[0], t.wood[1]]), mound: palette('t_mound', [t.ground[0], t.ground[1], 0x4a3a2c, t.ground[2]].map(x => typeof x === 'number' ? x : x[0])), maskpole: palette('t_maskp', [0xe8dcc6, [0xc9953c, 0.4], 0x3a2a24, 0x8e2f38]), jar: palette('t_jar', [0xb8604a, [0xe0b050, 0.4], 0x5a3038, 0x5a3038]), banner: palette('t_banner', [0x8e2f38, [0xe8c060, 0.3], 0x3a2a2a, 0x3a2a2a]) }; for (const k in t.special || {}) this.row[k] = palette('t_' + k, t.special[k]); }
   rowFor(n) { return this.row[n] ?? (n === 'trunk' || n === 'crate' ? this.row.wood : ['fir', 'crown', 'bush'].includes(n) ? this.row.leaf : this.row.stone); }
   _layout() {
+    if (this.t.camp) return; // camp.js sets its own table
     const t = this.t, r = this.rng, spots = []; const free = (x, z, R) => spots.every(s => Math.hypot(s[0] - x, s[1] - z) > s[2] + R); const place = (n, R, r0, r1, tries = 40) => { for (let i = 0; i < tries; i++) { const a = r.r(0, 6.283), d = Math.sqrt(r.f()) * (r1 - r0) + r0, x = Math.cos(a) * d, z = Math.sin(a) * d; if (!free(x, z, R)) continue; if (this.wet(x, z) > (n === 'crystal' || n === 'coral' || n === 'pillar' ? 1.2 : 0.15)) continue; if (this.Nrm(x, z, _v).y < 0.8 && FOOT[n] && !n.startsWith('rock')) continue; spots.push([x, z, R]); return [x, z]; } return null; };
     const P = t.props, big = ['greatBell', 'hand2', 'face', 'arch', 'pipe']; spots.push([0, 0, 9]);
     for (const n of big) for (let i = 0; i < (P[n] || 0); i++) { const q = place(n, 9, 26, 145); if (!q) continue; const s = r.r(1, 1.6); this.addStatic(n, q[0], this.H(q[0], q[1]) - (n === 'greatBell' ? r.r(0.3, 1.6) : n === 'face' ? r.r(0, 0.8) : 0.35), q[1], r.r(0, 6.28), s, n === 'greatBell' || n === 'face' ? r.r(-0.35, 0.35) : r.r(-0.06, 0.06)); }
