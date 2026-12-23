@@ -49,6 +49,8 @@ export function chord(sc, c) { const i = +c[0] - 1, q = c[1]; const r = deg(sc, 
 
 // The whole piece as a list of blows by step. [step, layer, player, note, length, strength]
 // layers: 0 calm, 1 the calm tune, 2 the fight, 3 the danger
+// who takes the tune over the second time round
+export const ALT = { ney: 'fid', fid: 'ney', horn: 'fid', oo: 'ney', ah: 'horn', brass: 'horn', bell: 'harp', glas: 'ney', org: 'horn' };
 export function arrange(k) {
   const p = PIECES[k], sc = M[p.mode], n = p.n, ev = [], R = p.root; let at = 0, pv = null; const put = (s, l, i, m, d, v) => ev.push([s, l, i, m, d, v]);
   [...p.form].forEach((F, si) => {
@@ -71,5 +73,5 @@ export function arrange(k) {
     for (const [s, d, i, bend, o] of mel) { const m = R + p.o + deg(sc, i) + bend + 12 * o, hold = d + (mel.shut ? 0 : 0); if (sing) { if (p.lead) put(at + s, p.keep ? 0 : 1, p.lead, p.lead === 'horn' || p.lead === 'oo' || p.lead === 'brass' ? m - 12 : m, hold, 0.62); if (p.fl) put(at + s, 2, p.fl, p.fl === 'horn' || p.fl === 'brass' ? m - 12 : m, hold, 0.75); if (p.dbl) put(at + s, 3, p.dbl, m - 12, hold, 0.7); } else if (p.fl && s % n === 0) { const c = chord(sc, cs[s / n | 0].split('/')[0]); put(at + s, 2, 'horn', R + 12 + c[1], n * 0.95, 0.5); } }
     at += cs.length * n; void last;
   });
-  const steps = Array.from({ length: at }, () => []); for (const e of ev) { const s = Math.min(at - 1, Math.floor(e[0] + 1e-6)); steps[s].push([e[0] - s, ...e.slice(1)]); } return { p, len: at, steps, step: 60 / p.e, players: new Set(ev.map(e => e[2])), sc };
+  let q0 = 0; const secs = [...p.form].map(F => { const o = q0; q0 += p[F.toUpperCase()][0].split(' ').length * n; return [F, o]; }); const steps = Array.from({ length: at }, () => []); for (const e of ev) { const s = Math.min(at - 1, Math.floor(e[0] + 1e-6)); steps[s].push([e[0] - s, ...e.slice(1)]); } return { p, len: at, steps, step: 60 / p.e, secs, players: new Set([...ev.map(e => e[2]), ...(p.lead && ALT[p.lead] ? [ALT[p.lead], 'tom', 'swl', 'cra'] : [])]), sc };
 }

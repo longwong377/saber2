@@ -46,7 +46,7 @@ export class Master extends Player {
     const keep = g.input; g.input = I; try { super.update(dt, wdt ?? dt); } finally { g.input = keep; } if (!this.goal && this.at && !this.act && !this.mount) this.yaw = dampA(this.yaw, this.ay, 7, dt); I.end(dt); }
   // the way the hand moves is the way the blade goes
   cut(x, y) { this.flick.set(x * 9, y * 9, 0); this.I.press('attack'); }
-  say(k = 1) { this.g.au.voice('pack', this.pos, 0.62 * k); }
+  say(k = 1, len = 24) { this.g.au.voice('pack', this.pos, 0.62 * k); const f = this.fit || this.rig?.fit; if (f) f.say = 0.5 + len * 0.05; }
   draw(dt) { this.remote = true; try { super.draw(dt); } finally { this.remote = false; } }
 }
 

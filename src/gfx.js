@@ -69,7 +69,7 @@ vec3 shade(vec3 p,vec3 n,vec3 alb,float ao,float metal,vec3 V,float d){
  else if(metal>.05){vec3 r=reflect(-V,n);float b=smoothstep(-.05,.1,r.y+.12*nz(p.xz*.05).x);c=mix(c,alb*mix(uGndC*.7,uSkyC*1.9+uSunC*.25,b),metal*.55);}
  float rim=pow(1.-nv,3.5); vec3 rc=uSkyC; if(uEnvK>0.) rc=mix(uSkyC,envl(-V,4.5),.6*uEnvK); c+=rim*rc*(.22+.35*lit)*(.4+.6*ao); c+=alb*(uSkyC*.5+uSunC*lit*.5)*pow(1.-nv,2.)*gM.w;
  vec3 ls=vec3(0.); for(int i=0;i<${NL};i++){ vec3 l=uL[i].xyz-p; float r=uL[i].w,dd=length(l); if(dd<r){ float a=1.-dd/r; a*=a; float k=smoothstep(-.25,.35,dot(n,l/max(dd,.001))); a=mix(a,floor(a*5.+.5)/5.,.45); ls+=uLC[i]*a*k; } }
- { float m=max(ls.r,max(ls.g,ls.b)); ls/=1.+max(0.,m-1.2)*.45; c+=(alb*.85+.05)*ls; }
+ { float m=max(ls.r,max(ls.g,ls.b)); if(m>.7) ls*=(.7+.5*(1.-exp(-(m-.7)*1.1)))/m; float al=max(alb.r,max(alb.g,alb.b)); c+=(alb*.85+.05)*ls*mix(1.,.72,smoothstep(.45,.9,al)); }
  return c; }
 `;
 G._light = LIGHT;
@@ -357,7 +357,7 @@ export class Gfx {
     const u = this.pComp.u; u.uIV.value.copy(cam.matrixWorld); const th = Math.tan(cam.fov * Math.PI / 360); u.uTan.value.set(th * cam.aspect, th); this.pComp.draw(r, this.comp);
     if (this.taa) { const q = this.reU, a = this.hist[this.hi], b = this.hist[this.hi ^= 1]; q.tC.value = this.comp.texture; q.tH.value = a.texture; q.uK.value = this.fresh; this.pTaa.draw(r, b); this.fresh = 0; this.pCopy.u.t.value = b.texture; this.pCopy.draw(r, this.comp); }
     r.setRenderTarget(this.comp); r.render(this.fx, cam); let pic = this.comp;
-    if (this.still > 0) this.still -= dt; if (this.blurOn() && !(this.still > 0) && dt > 0.002 && dt < 0.09 && !this.cut) { const q = this.reU; q.uK.value = this.blur * Math.min(0.75, 0.0112 / dt); this.pVel.draw(r, this.vel); q.tT.value = this.vel.texture; this.pTile.draw(r, this.tile); q.tH.value = this.tile.texture; q.tC.value = this.comp.texture; this.pBlur.draw(r, this.mb); pic = this.mb; } this.cut = false; this.pvOld.copy(this.pvU);
+    if (this.still > 0) this.still -= dt; if (this.soft > 0) this.soft -= dt; if (this.blurOn() && !(this.still > 0) && dt > 0.002 && dt < 0.09 && !this.cut) { const q = this.reU; q.uK.value = this.blur * Math.min(0.75, 0.0112 / dt) * (this.soft > 0 ? 0.3 : 1); this.pVel.draw(r, this.vel); q.tT.value = this.vel.texture; this.pTile.draw(r, this.tile); q.tH.value = this.tile.texture; q.tC.value = this.comp.texture; this.pBlur.draw(r, this.mb); pic = this.mb; } this.cut = false; this.pvOld.copy(this.pvU);
     { const a = this.eye[this.ei ? 1 : 0], b = this.eye[this.ei ? 0 : 1]; this.ei = !this.ei; this.pEye.u.tC.value = pic.texture; this.pEye.u.tH.value = a.texture; this.pEye.u.k.value = this.eyeOn ? Math.min(1, dt * 1.4) : 1; this.eyeOn = 1; this.pEye.draw(r, b); const f = this.pFin.u; f.tE.value = b.texture; f.uEye.value = 1; f.uSharp.value = this.taa ? 0.95 : 0; f.tC.value = pic.texture; }
     const sp = v3().copy(G.uSun.value).multiplyScalar(1000).add(G.uCam.value).project(cam); const vis = cam.getWorldDirection(v3()).dot(G.uSun.value); this.pRay.u.sun.value.set(sp.x * 0.5 + 0.5, sp.y * 0.5 + 0.5); this.pRay.u.k.value = clamp(vis * 1.6 - 0.3) * (this.rayK ?? 0.35); this.pRay.draw(r, this.rays);
     let src = pic; this.dn.forEach((t, i) => { this.pDn.u.t.value = src.texture; this.pDn.u.px.value.set(1 / src.width, 1 / src.height); this.pDn.u.th.value = i === 0 ? 1.9 : 0; this.pDn.draw(r, t); src = t; });

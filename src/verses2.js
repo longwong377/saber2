@@ -46,7 +46,7 @@ export const MORE = [
   ['drilled', 'Drilled', 'Your pack hits 30% harder.', 'wolf', 3, 0, p => { p.m.men *= 1.3; }, null, 'men'],
   ['coats', 'Thick Coats', 'Your pack takes a fifth less.', 'wolf', 3, 0, p => { p.m.menA *= 0.8; }, null, 'men'],
   ['song', 'Blood Song', 'When one of yours kills, you heal.', 'wolf', 3, 0, null, { matekill: (p) => heal(p, 2 * p.vc.song) }, 'men'],
-  ['vow', 'Vow', 'When one of yours falls, the rest see red.', 'wolf', 1, 1, null, { matedown: (p) => { rage(p, 8); p.g.au.voice('howl', p.pos, 0.8); } }, 'men'],
+  ['vow', 'Blood Debt', 'When one of yours falls, the rest see red.', 'wolf', 1, 1, null, { matedown: (p) => { rage(p, 8); p.g.au.voice('howl', p.pos, 0.8); } }, 'men'],
   ['grief', 'Grief', 'For each of yours on the ground, you hit harder.', 'wolf', 2, 1, null, { tick: (p) => lean(p, 'grief', 'dmg', 1 + 0.15 * p.vc.grief * Math.min(5, mine(p).filter(m => m.down).length)) }, 'men'],
   ['whistle', 'Good Whistle', 'Your beasts hit 35% harder.', 'wolf', 3, 0, p => { p.m.beast *= 1.35; }, null, 'kin'],
   ['mother', 'Den Mother', 'Your beasts take a third less, and mend as you do.', 'wolf', 2, 0, p => { p.m.beastA *= 0.67; }, { tick: (p, dt) => { for (const k of p.g.kin) if (k.owner === p) k.heal(dt * 1.5 * p.vc.mother); } }, 'kin'],
