@@ -4,6 +4,7 @@ import { KIT } from './kit.js';
 import { FOEKIT, FOE_PALS } from './foekit.js';
 import { CALLKIT } from './callkit.js';
 import { CRITKIT } from './critkit.js';
+import { GROUNDKIT } from './groundkit.js';
 import * as THREE from 'three';
 import { sculpt } from './sdf.js';
 import { noise3, noise2, Rng, v3, hashStr } from './util.js';
@@ -114,21 +115,22 @@ export const SPEC = {
   wolfHead: [58, 22, -1], wolfChest: [52, 20, -1], wolfHip: [44, 16, -1], wolfLegA: [36, 14, -1], wolfLegB: [40, 16, -1], wolfTail: [32, 14, -1],
   rockA: [36, 13, 0], rockB: [40, 14, 0], rockC: [40, 14, 0], mesa: [58, 24, 0], pillar: [64, 22, 0], arch: [66, 28, 0], greatBell: [46, 22, 0], hand2: [62, 24, 0], face: [54, 22, 0], obelisk: [56, 20, 0], jar: [30, 11, 0], crate: [36, 12, 0], basalt: [50, 22, 0], pipe: [70, 30, 0], crystal: [66, 26, 0], trunk: [70, 28, 0], coral: [62, 24, 0], banner: [70, 26, 0], pod: [50, 26, 0], shard: [12, 6, 1],
 };
-for (const q of [KIT, FOEKIT, CALLKIT, CRITKIT]) for (const k in q) { S[k] = q[k][0]; SPEC[k] = q[k].slice(1); }
+for (const q of [KIT, FOEKIT, CALLKIT, CRITKIT, GROUNDKIT]) for (const k in q) { S[k] = q[k][0]; SPEC[k] = q[k].slice(1); }
 export const M = {}; // name -> { hi, lo, r, box, batch(lod) }
 class Model { constructor(gfx, name, hi, lo, mat, cap) { this.name = name; this.geo = hi; this.lo = lo; this.r = hi.boundingSphere.radius; this.c = hi.boundingSphere.center; this.box = hi.boundingBox; this.b = [new Batch(gfx, hi, cap, mat), lo === hi ? null : new Batch(gfx, lo, cap, mat)]; this.fixed = [new Batch(gfx, hi, 8, mat), lo === hi ? null : new Batch(gfx, lo, 8, mat)]; }
   draw(e, lod, row, heat, flash, dis, c0, c1) { (lod && this.b[1] ? this.b[1] : this.b[0]).push(e, row, heat, flash, dis, c0, c1); }
   begin() { this.b[0].begin(); this.b[1]?.begin(); } end() { this.b[0].end(); this.b[1]?.end(); } }
 // Sculpting is slow the first time, so finished shapes are kept in the browser. SHAPES goes up when a helper used by many sculpts changes.
 const SHAPES = 2;
-async function shelf() { const key = (n, f, h, l) => SHAPES + ':' + hashStr(f.toString()) + ':' + h + ':' + l; let had = null, db = null; const now = {}; let fresh = 0;
+async function shelf() { const fat = (n) => n in GROUNDKIT && n !== 'cFin' && n !== 'bMount' ? 0.42 : 0, key = (n, f, h, l) => (fat(n) ? 'h' : '') + SHAPES + ':' + hashStr(f.toString()) + ':' + h + ':' + l; let had = null, db = null; const now = {}; let fresh = 0;
   try { db = await new Promise((ok, no) => { const r = indexedDB.open('wolfnote-shapes', 1); r.onupgradeneeded = () => r.result.createObjectStore('s'); r.onsuccess = () => ok(r.result); r.onerror = no; r.onblocked = no; setTimeout(no, 1500); }); had = await new Promise((ok, no) => { const q = db.transaction('s').objectStore('s').get('all'); q.onsuccess = () => ok(q.result); q.onerror = no; }); } catch { had = null; }
   const pack = (g) => { const o = { i: g.index.array }; for (const k in g.attributes) o[k] = [g.attributes[k].array, g.attributes[k].itemSize]; return o; }; const open = (o) => { const g = new THREE.BufferGeometry(); for (const k in o) if (k !== 'i') g.setAttribute(k, new THREE.BufferAttribute(o[k][0], o[k][1])); g.setIndex(new THREE.BufferAttribute(o.i, 1)); g.computeBoundingBox(); g.computeBoundingSphere(); return g; };
-  return { get(n, f, h, l) { const k = key(n, f, h, l), c = had?.[n]; if (c && c.k === k) { now[n] = c; return [open(c.a), open(c.b)]; } fresh++; const s = f(), a = s.mesh(h), b = s.mesh(l); try { now[n] = { k, a: pack(a), b: pack(b) }; } catch { /* no shelf, no matter */ } return [a, b]; }, keep() { if (!db || !fresh) return; try { db.transaction('s', 'readwrite').objectStore('s').put(now, 'all'); } catch { /* full or private */ } } }; }
+  return { has(n, f, h, l) { return had?.[n]?.k === key(n, f, h, l); }, get(n, f, h, l) { const k = key(n, f, h, l), c = had?.[n]; if (c && c.k === k) { now[n] = c; return [open(c.a), open(c.b)]; } fresh++; const s = f(), a = s.mesh(h, fat(n) * 0.7), b = s.mesh(l, fat(n)); try { now[n] = { k, a: pack(a), b: pack(b) }; } catch { /* no shelf, no matter */ } return [a, b]; }, keep() { if (!db || !fresh) return; try { db.transaction('s', 'readwrite').objectStore('s').put(now, 'all'); } catch { /* full or private */ } } }; }
 export async function buildModels(gfx, progress = () => {}) {
   const F = globalThis.WOLF_FAST ? 0.6 : 1;
   const shapes = await shelf(); const mats = { 1: solidMat({ kiln: 1 }), 0: solidMat({ kiln: 0 }), '-1': solidMat({ kiln: -1 }) }; const names = Object.keys(SPEC); let t = performance.now();
-  for (let i = 0; i < names.length; i++) { const n = names[i], [h, l, k] = SPEC[n]; const [hi, lo] = shapes.get(n, S[n], Math.max(8, Math.round(h * F)), l); if (!hi.index.count) throw new Error('empty sculpt ' + n); if (!lo.index.count) console.warn('empty lod', n); M[n] = new Model(gfx, n, hi, lo.index.count ? lo : hi, mats[k], 16); M[n].kiln = k; if (performance.now() - t > 40) { progress((i + 1) / names.length); await new Promise(r => setTimeout(r)); t = performance.now(); } }
+  const make = (n) => { const [h, l, k] = SPEC[n]; const [hi, lo] = shapes.get(n, S[n], Math.max(8, Math.round(h * F)), l); if (!hi.index.count) throw new Error('empty sculpt ' + n); if (!lo.index.count) console.warn('empty lod', n); const m = new Model(gfx, n, hi, lo.index.count ? lo : hi, mats[k], 16); m.kiln = k; Object.defineProperty(M, n, { value: m, enumerable: true, configurable: true, writable: true }); return m; }; let kt = 0;
+  for (let i = 0; i < names.length; i++) { const n = names[i], [h, l] = SPEC[n]; if (n in GROUNDKIT && !shapes.has(n, S[n], Math.max(8, Math.round(h * F)), l)) { Object.defineProperty(M, n, { get: () => { clearTimeout(kt); kt = setTimeout(() => shapes.keep(), 1500); return make(n); }, enumerable: false, configurable: true }); continue; } make(n); if (performance.now() - t > 40) { progress((i + 1) / names.length); await new Promise(r => setTimeout(r)); t = performance.now(); } }
   shapes.keep(); const leaf = solidMat({ leaf: true, kiln: 0 }); const lf = (n, g) => { M[n] = new Model(gfx, n, g, g, leaf, 16); M[n].kiln = 0; };
   { const b = []; for (let i = 0; i < 7; i++) b.push([0, 3.6 + i * 1.25, 0, 2.5 - i * 0.33, 52 - i * 4]); const g = canopy(4, b.map(([x, y, z, r, n]) => [x, y, z, r, n]), 0.52, 0.7); const p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, p.getY(i) - Math.hypot(p.getX(i), p.getZ(i)) * 0.42); lf('fir', g); }
   lf('crown', canopy(8, [[0, 11, 0, 2.6, 90], [1.7, 9.8, 0.8, 1.9, 60], [-1.8, 10, -0.7, 2, 60], [0.3, 10.2, -1.9, 1.7, 46], [-0.4, 9.7, 1.9, 1.7, 46]], 0.62));
