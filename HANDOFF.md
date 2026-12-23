@@ -23,19 +23,12 @@ Read `CLAUDE.md` first: it says how to talk to the player and how to ship.
    - machines with three or more players
    - lesson times. A script got full marks every time, so they may be too easy
 
-## What the player likes and hates
+## What the player wants
 
-Likes: blade weight, cutting anything anywhere, returned shots, the overhead,
-the steerable spin and stab, launching off the ground, throwing the blade,
-fighting beside their own troops, outdoor maps, the inked look.
-
-Hates: teleporting in or out, puny effects, helmet-like hoods, blue menus,
-walls of text and checkbox lists, black circles under characters,
-flat preview pictures, invisible walls, frozen or invisible allies.
-Menus are a picture and a name; one sentence at most, on hover.
-
-Unconfirmed: an earlier version of this list said the player hates indoor maps.
-They do not remember saying it. Ask before ruling indoor places in or out.
+There used to be a list of likes and hates here. It came from old critiques of
+older builds, and the player says it no longer applies. Do not bring it back or
+argue from it. Go by what they say about the game as it is now. If a choice
+depends on their taste and they have not said, ask.
 
 ## How to ship
 
