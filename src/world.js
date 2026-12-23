@@ -49,7 +49,7 @@ const GF = () => COMMON + G._light + `in vec3 vW,vC,vNn; in float vD,vT; layout(
 
 const CONCAVE = new Set(['arch', 'greatBell', 'hand2', 'face', 'mesa', 'pipe', 'coral', 'basalt', 'pod', 'crystal']);
 const BIG = new Set(['greatBell', 'face', 'mesa', 'arch', 'hand2', 'pipe', 'basalt', 'pod', 'rockA', 'rockB', 'rockC']);
-const FOOT = { pillar: 0.75, trunk: 0.55, obelisk: 0.85, banner: 0.2, mound: 0.3, cairn: 0.7, maskpole: 0.2, rockA: 1.6, rockB: 1.3, rockC: 2.1, crystal: 1.2, coral: 0.7, basalt: 2.1, hand2: 1.2, face: 2.0, greatBell: 3.2, mesa: 7, pipe: 3.6 };
+const FOOT = { pillar: 0.75, trunk: 0.55, obelisk: 0.85, banner: 0.2, mound: 0.3, cairn: 0.7, maskpole: 0.2, rockA: 1.6, rockB: 1.3, rockC: 2.1, crystal: 1.2, coral: 0.7, basalt: 2.1, hand2: 1.2, face: 2.0, greatBell: 3.2, stoneUp: 1.0, mesa: 7, pipe: 3.6 };
 const _m = new M4(), _m2 = new M4(), _q = new Q4(), _p = v3(), _s = v3(), _v = v3(), _pl = new THREE.Plane();
 let pid = 1;
 

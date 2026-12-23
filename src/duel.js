@@ -1,0 +1,42 @@
+// What happens when two blades want the same air: reading a cut, answering it, and the lock.
+import { v3, M4, clamp, lerp, damp, smooth, rnd, UP, TAU } from './util.js';
+import { M } from './models.js';
+import { pal } from './gfx.js';
+import { C } from './battle.js';
+import { Trail } from './fx.js';
+const _a = v3(), _b = v3(), _c = v3(), _m = new M4();
+// which side a blow comes from, on your screen. x right, y up. Null if it has no side
+export function side(f) { const a = f?.atk; if (!a || a.ang === undefined || a.thr) return null; return [-Math.cos(a.ang), Math.max(-0.2, Math.sin(a.ang))]; }
+
+// a melee blow reaches someone holding a blade. Returns true when the blow is spent
+export function meet(p, f, at, d) {
+  const g = p.g, a = p.act; if (!p.armed || !f?.T || p.mount) return false; const s = side(f);
+  if (a?.k === 'slash' && a.t < a.dur * 0.62) { const c = s ? Math.cos(a.ang) * -s[0] + Math.sin(a.ang) * s[1] : 0.6;
+    if (c > 0.35 || !f.T.duel) { counter(p, f, at); return true; }
+    if (!p.lock_ && f.T.duel && !g.net?.client && !(p.lockCd > p.t)) { p.lock_ = new Lock(g, p, f); g.actors.push(p.lock_); return true; }
+    g.fx.sparks(at, p.F, 22, C.hot, 10); g.au.play('clash', at); p.recoil(0.8); p.strike(0.8, at); g.shake(0.25); return true; }
+  return false; }
+// the same cut, a moment sooner
+function counter(p, f, at) { const g = p.g; g.freeze(0.1); g.shake(0.35); g.au.play('parry', at); p.strike(1, at); g.fx.sparks(at, p.F, 30, C.hot, 13); g.fx.ring(at, p.F, 0.1, 2.8, 0.8, 0.34, p.bcHot, 1.5); g.hud?.note('COUNTER'); p.stats.parries++; p.gain(10); p.br = Math.min(p.maxbr, p.br + 16); p.critT = 1.5; p.inv = Math.max(p.inv, 0.3); g.net?.parried(f, p.m.break * 1.3); f.atk = null; f.poise -= 80 * p.m.break; f.flash = 1; g.dropToken(f); f.stagDir.copy(p.FF); if (f.poise <= 0 || !f.T.duel) { f.poise = f.poiseMax; f.stagT = f.open = f.T.boss ? 2 : 1.7; g.onBreak(f, p); } else f.stagT = 0.6; p.hook('parry', f); }
+// guarding toward the side it comes from. 1 read it, 0 no matter, -1 fooled
+export function read(p, f) { const s = side(f), l = Math.hypot(p.gz.x, p.gz.y); if (!s || l < 0.3) return 0; const c = (p.gz.x * s[0] + p.gz.y * s[1]) / l; return c > 0.5 ? 1 : c < -0.4 ? -1 : 0; }
+
+// two blades jammed together. Whoever breathes last loses
+export class Lock {
+  constructor(g, p, f) { this.g = g; this.p = p; this.f = f; this.k = 0.5; this.t = 0; this.w = f.isRival ? 0.2 + f.rv.rk * 0.05 : f.T.boss ? 0.3 : 0.17; this.yaw = Math.atan2(f.pos.x - p.pos.x, f.pos.z - p.pos.z); p.act = null; p.free = false; f.atk = null; g.dropToken(f); f.stagT = 0; g.au.play('parry', p.pos); p.strike(1); g.shake(0.5); g.freeze(0.08); g.hud?.note('LOCKED'); this.c = v3(); }
+  update(dt) { this.t += dt; const { g, p, f } = this, I = g.input; if (p.dead || f.dead || p.stag > 0 || !p.armed || this.t > 9) return this.end(0); const D = _a.set(Math.sin(this.yaw), 0, Math.cos(this.yaw)); f.froz = 0.12; f.yaw = this.yaw + Math.PI; f.dir.copy(D).negate(); const want = _b.copy(p.pos).addScaledVector(D, 1.45); f.pos.x = damp(f.pos.x, want.x, 14, dt); f.pos.z = damp(f.pos.z, want.z, 14, dt); f.pos.y = g.w.H(f.pos.x, f.pos.z); p.vel.multiplyScalar(Math.exp(-12 * dt)); p.pull = { a: this.yaw, t: 0.05 }; const push = (0.5 - this.k) * 0.8; p.vel.x += D.x * -push * dt * 9; p.vel.z += D.z * -push * dt * 9;
+    const c = this.c.copy(p.pos).addScaledVector(D, 0.78 + (this.k - 0.5) * 0.35); c.y += 1.42 + Math.sin(this.t * 31) * 0.012; if (f.weapon) { f.weapon.dir.copy(UP).addScaledVector(p.Rt, 0.75).addScaledVector(D, -0.2 + (this.k - 0.5) * 0.8).normalize(); f.weapon.base.copy(c).addScaledVector(f.weapon.dir, -0.62); f.weapon.tip.copy(c).addScaledVector(f.weapon.dir, 0.75); }
+    this.k -= this.w * (0.55 + 0.45 * Math.sin(this.t * 2.3 + 1) ** 2) * dt; if (I.pressed('attack')) { this.k += 0.075 * (1 + p.rank() * 0.08); p.strike(0.5, c); g.shake(0.12); g.fx.sparks(c, _c.set(rnd(-1, 1), 0.6, rnd(-1, 1)), 10, C.hot, 8); } if (I.pressed('shout') && p.spend(16)) { this.k += 0.34; g.au.voice('shout', p.pos); g.fx.ring(c, D, 0.1, 2.4, 0.8, 0.3, p.bcHot, 1.3); } p.buf = 0;
+    if (Math.random() < 0.8) g.fx.sparks(c, _c.set(rnd(-1, 1), rnd(-0.2, 1), rnd(-1, 1)), 3, C.hot, 5); g.fx.glow(c, C.white, 0.28 + 0.1 * Math.sin(this.t * 40), 0.05, 1.5); g.gfx.light(c, C.hot, 9, 2 + Math.sin(this.t * 37)); for (const b of p.bl) b.rg = Math.max(b.rg || 0, 0.4); g.shake(0.05);
+    if (I.pressed('dash')) { p.lockCd = p.t + 2.5; p.dashes = Math.max(1, p.dashes); f.cool = 0.25; return this.end(2); }
+    if (this.k >= 1) return this.end(1); if (this.k <= 0) return this.end(-1); return true; }
+  end(w) { const { g, p, f } = this; p.lock_ = null; p.lockCd = p.t + 2.5; f.froz = 0; if (w === 1) { f.poise = f.poiseMax; f.stagT = f.open = f.T.boss ? 2.2 : 2; f.stagDir.copy(p.FF); g.onBreak(f, p); p.critT = 2.2; p.gain(14); g.hud?.note('BROKEN'); g.au.voice('shout', p.pos); g.shake(0.6); p.act = { k: 'slash', t: 0, dur: 0.42, ang: 0.3, heavy: true, third: true, id: p.nid++, lt: 0.2, amp: 2.2, lunge: p.FF.clone().multiplyScalar(7) }; } else if (w === -1) { p.stag = 0.7; p.br *= 0.4; p.vel.addScaledVector(p.FF, -11).setY(3); g.au.play('clash', p.pos); g.shake(0.6); g.hud?.note('PUSHED BACK'); f.cool = 0; p.hurt(8, { src: f, dir: p.FF.clone().negate(), kind: 'push' }); } return false; }
+  draw() {}
+}
+// a blade pulled out of someone's hand. It circles you until the note dies
+export class Stolen {
+  constructor(g, p, f) { this.g = g; this.p = p; this.t = 0; this.from = (f.weapon?.base || f.pos).clone(); this.b = { base: v3(), tip: v3(), pb: v3(), pt: v3() }; this.n = 0; this.a = rnd(TAU); this.trail = new Trail(12); this.L = 1.05; this.wrow = f.wrow ?? pal('P' + p.id + 'w'); }
+  update(dt) { this.t += dt; const { g, p } = this; if (p.dead || this.t > 11) { g.fx.ring(this.b.base, UP, 0.6, 0.05, 0.3, 0.3, C.red, 1); g.au.play('shard', this.b.base); return false; } const k = smooth(0, 0.35, this.t); this.a += dt * 6.5; const c = _a.copy(p.pos).setY(p.pos.y + 1.05 + Math.sin(this.t * 2.6) * 0.3); const D = _b.set(Math.cos(this.a), 0.1 * Math.sin(this.a * 2), Math.sin(this.a)).normalize(); const base = _c.copy(c).addScaledVector(D, 1.0); this.b.pb.copy(this.b.base); this.b.pt.copy(this.b.tip); this.b.base.lerpVectors(this.from, base, k); this.b.tip.copy(this.b.base).addScaledVector(D, this.L); if (!this.n) { this.b.pb.copy(this.b.base); this.b.pt.copy(this.b.tip); } this.n++; this.D = (this.D || v3()).copy(D); this.trail.push(this.b.base, this.b.tip, k, g.time); if (!p.remote && k > 0.8) g.sweep(this.b, { dmg: 20 * p.m.dmg, id: 'st' + Math.floor(this.a / TAU), src: p, w: 0.2, kind: 'throw', cutWorld: false }, dt); return true; }
+  draw() { if (!this.D) return; const S = _a.crossVectors(UP, this.D).normalize().clone(), N = _b.crossVectors(this.D, S).normalize(); _m.makeBasis(S, N, this.D).setPosition(_c.copy(this.b.base).addScaledVector(this.D, -0.17)); M.fang.draw(_m.elements, 0, this.wrow, 0, 0, 0); this.g.fx.blade(this.b.base, this.D, S, this.L, 0.05, C.red, { power: 0.6, dark: 1, a: smooth(11, 10.2, this.t) }); this.trail.draw(this.g.fx, C.red, this.g.time, 0.2); }
+}
+void clamp; void lerp;

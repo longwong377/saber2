@@ -2,6 +2,7 @@
 // Limb parts hang from the origin down -Y and face +Z. Slots: 0 body, 1 trim, 2 under/joint, 3 accent.
 import { KIT } from './kit.js';
 import { FOEKIT, FOE_PALS } from './foekit.js';
+import { CALLKIT } from './callkit.js';
 import * as THREE from 'three';
 import { sculpt } from './sdf.js';
 import { noise3, noise2, Rng, v3, hashStr } from './util.js';
@@ -66,9 +67,9 @@ S.heroShin = () => sculpt().cap(0, 0, 0, 0, -0.42, 0, 0.066, 0.05, { slot: 2 }).
 S.heroFoot = () => sculpt().cap(0, 0, 0, 0, -0.05, -0.02, 0.05, 0.052, { slot: 2 }).cap(0, -0.05, -0.01, 0, -0.06, 0.14, 0.05, 0.036, { slot: 2, k: 0.03 }).box(0, -0.092, 0.05, 0.045, 0.01, 0.125, 0.009, { slot: 1, k: 0.01 });
 // weapons: a fork of black iron. The blade itself is light (fx.js)
 const tine = (s, x, L, lean, r = 0.011) => s.cap(x * 0.45, 0, 0.1, x, 0, 0.16, r * 1.4, r * 1.2, { slot: 0 }).cap(x, 0, 0.16, x * (1 + lean), 0, 0.16 + L, r * 1.2, r * 0.5, { slot: 0, k: 0.008 });
-S.fang = () => tine(tine(sculpt().cap(0, 0, -0.14, 0, 0, 0.1, 0.017, 0.019, { slot: 2 }).ball(0, 0, -0.16, [0.024, 0.02, 0.028], { slot: 1 }).ring(0, 0, 0.09, 0.02, 0.009, { slot: 1, axis: 'z' }).ring(0, 0, -0.02, 0.018, 0.006, { slot: 1, axis: 'z' }), 0.05, 0.17, 0.05), -0.05, 0.28, 0.02);
-S.jaw = () => { let s = sculpt().cap(0, 0, -0.42, 0, 0, 0.42, 0.017, 0.017, { slot: 2 }).ring(0, 0, 0.12, 0.018, 0.007, { slot: 1, axis: 'z' }).ring(0, 0, -0.12, 0.018, 0.007, { slot: 1, axis: 'z' }); for (const d of [1, -1]) for (const x of [0.05, -0.05]) s.cap(x * 0.3, 0, 0.4 * d, x, 0, 0.47 * d, 0.015, 0.013, { slot: 0 }).cap(x, 0, 0.47 * d, x, 0, 0.64 * d, 0.013, 0.005, { slot: 0 }); return s; };
-S.maul = () => sculpt().cap(0, 0, -0.34, 0, 0, 0.1, 0.021, 0.023, { slot: 2 }).ball(0, 0, -0.37, [0.036, 0.026, 0.04], { slot: 1 }).cap(0, 0, 0.1, 0.13, 0, 0.2, 0.03, 0.022, { slot: 0 }).cap(0, 0, 0.1, -0.13, 0, 0.2, 0.03, 0.022, { slot: 0 }).cap(0.13, 0, 0.2, 0.13, 0, 0.55, 0.022, 0.008, { slot: 0 }).cap(-0.13, 0, 0.2, -0.13, 0, 0.7, 0.022, 0.008, { slot: 0 }).ring(0, 0, 0.1, 0.03, 0.012, { slot: 1, axis: 'z' });
+S.fang = () => tine(tine(sculpt().cap(0, 0, -0.14, 0, 0, 0.1, 0.017, 0.019, { slot: 2 }).ball(0, 0, -0.16, [0.024, 0.02, 0.028], { slot: 1 }).ring(0, 0, 0.09, 0.02, 0.009, { slot: 1, axis: 'z' }).ring(0, 0, -0.02, 0.018, 0.006, { slot: 1, axis: 'z' }), 0.062, 0.3, 0.05), -0.062, 0.4, 0.02);
+S.jaw = () => { let s = sculpt().cap(0, 0, -0.42, 0, 0, 0.42, 0.017, 0.017, { slot: 2 }).ring(0, 0, 0.12, 0.018, 0.007, { slot: 1, axis: 'z' }).ring(0, 0, -0.12, 0.018, 0.007, { slot: 1, axis: 'z' }); for (const d of [1, -1]) for (const x of [0.05, -0.05]) s.cap(x * 0.3, 0, 0.4 * d, x * 1.15, 0, 0.47 * d, 0.015, 0.013, { slot: 0 }).cap(x * 1.15, 0, 0.47 * d, x * 1.2, 0, 0.74 * d, 0.013, 0.005, { slot: 0 }); return s; };
+S.maul = () => sculpt().cap(0, 0, -0.34, 0, 0, 0.1, 0.021, 0.023, { slot: 2 }).ball(0, 0, -0.37, [0.036, 0.026, 0.04], { slot: 1 }).cap(0, 0, 0.1, 0.18, 0, 0.22, 0.034, 0.024, { slot: 0 }).cap(0, 0, 0.1, -0.18, 0, 0.22, 0.034, 0.024, { slot: 0 }).cap(0.18, 0, 0.22, 0.19, 0, 0.72, 0.024, 0.008, { slot: 0 }).cap(-0.18, 0, 0.22, -0.19, 0, 0.9, 0.024, 0.008, { slot: 0 }).ring(0, 0, 0.1, 0.03, 0.012, { slot: 1, axis: 'z' });
 // the wolf: bone mask, iron ribs, a mane that takes the wind
 S.wolfHead = () => sculpt().mirror().ball(0, 0.02, 0.02, [0.13, 0.13, 0.16], { slot: 0 }).cap(0, -0.01, 0.14, 0, -0.05, 0.36, 0.085, 0.05, { slot: 1, k: 0.05 }).ball(0, 0.07, 0.08, [0.11, 0.07, 0.15], { slot: 1, k: 0.02 }).cap(0.08, 0.1, -0.04, 0.12, 0.28, -0.09, 0.048, 0.01, { slot: 0, k: 0.03 }).ball(0.075, 0.045, 0.16, [0.03, 0.018, 0.03], { op: 's', slot: 2 }).ball(0.068, 0.045, 0.145, 0.02, { slot: 3 }).ball(0, -0.03, 0.4, [0.03, 0.025, 0.025], { slot: 2 }).cap(0, -0.11, 0.08, 0, -0.13, 0.3, 0.05, 0.028, { slot: 0, k: 0.03 }).cap(0.032, -0.07, 0.36, 0.034, -0.13, 0.365, 0.011, 0.002, { slot: 1 }).cap(0, 0, -0.05, 0, -0.02, -0.2, 0.12, 0.13, { slot: 0, k: 0.05 });
 S.wolfChest = () => sculpt().mirror().fn((x, y, z) => { const e = Math.hypot(x / 0.25, y / 0.31, z / 0.42); return (e - 1) * 0.24 - 0.03 * Math.abs(noise3(x * 14, y * 7, z * 9, 4)); }, [-0.3, -0.36, -0.48, 0.3, 0.36, 0.48], { slot: 0 }).fn((x, y, z) => Math.hypot(x / 0.22, (y - 0.18) / 0.22, (z - 0.15) / 0.3) * 0.2 - 0.2 - 0.05 * Math.abs(noise3(x * 18, y * 9, z * 12, 9)), [-0.3, -0.1, -0.2, 0.3, 0.5, 0.52], { slot: 2, k: 0.05 }).box(0.24, 0.08, 0.1, 0.02, 0.14, 0.14, 0.018, { slot: 1 });
@@ -112,13 +113,13 @@ export const SPEC = {
   wolfHead: [58, 22, -1], wolfChest: [52, 20, -1], wolfHip: [44, 16, -1], wolfLegA: [36, 14, -1], wolfLegB: [40, 16, -1], wolfTail: [32, 14, -1],
   rockA: [36, 13, 0], rockB: [40, 14, 0], rockC: [40, 14, 0], mesa: [58, 24, 0], pillar: [64, 22, 0], arch: [66, 28, 0], greatBell: [46, 22, 0], hand2: [62, 24, 0], face: [54, 22, 0], obelisk: [56, 20, 0], jar: [30, 11, 0], crate: [36, 12, 0], basalt: [50, 22, 0], pipe: [70, 30, 0], crystal: [66, 26, 0], trunk: [70, 28, 0], coral: [62, 24, 0], banner: [70, 26, 0], pod: [50, 26, 0], shard: [12, 6, 1],
 };
-for (const q of [KIT, FOEKIT]) for (const k in q) { S[k] = q[k][0]; SPEC[k] = q[k].slice(1); }
+for (const q of [KIT, FOEKIT, CALLKIT]) for (const k in q) { S[k] = q[k][0]; SPEC[k] = q[k].slice(1); }
 export const M = {}; // name -> { hi, lo, r, box, batch(lod) }
 class Model { constructor(gfx, name, hi, lo, mat, cap) { this.name = name; this.geo = hi; this.lo = lo; this.r = hi.boundingSphere.radius; this.c = hi.boundingSphere.center; this.box = hi.boundingBox; this.b = [new Batch(gfx, hi, cap, mat), lo === hi ? null : new Batch(gfx, lo, cap, mat)]; this.fixed = [new Batch(gfx, hi, 8, mat), lo === hi ? null : new Batch(gfx, lo, 8, mat)]; }
   draw(e, lod, row, heat, flash, dis, c0, c1) { (lod && this.b[1] ? this.b[1] : this.b[0]).push(e, row, heat, flash, dis, c0, c1); }
   begin() { this.b[0].begin(); this.b[1]?.begin(); } end() { this.b[0].end(); this.b[1]?.end(); } }
 // Sculpting is slow the first time, so finished shapes are kept in the browser. SHAPES goes up when a helper used by many sculpts changes.
-const SHAPES = 1;
+const SHAPES = 2;
 async function shelf() { const key = (n, f, h, l) => SHAPES + ':' + hashStr(f.toString()) + ':' + h + ':' + l; let had = null, db = null; const now = {}; let fresh = 0;
   try { db = await new Promise((ok, no) => { const r = indexedDB.open('wolfnote-shapes', 1); r.onupgradeneeded = () => r.result.createObjectStore('s'); r.onsuccess = () => ok(r.result); r.onerror = no; r.onblocked = no; setTimeout(no, 1500); }); had = await new Promise((ok, no) => { const q = db.transaction('s').objectStore('s').get('all'); q.onsuccess = () => ok(q.result); q.onerror = no; }); } catch { had = null; }
   const pack = (g) => { const o = { i: g.index.array }; for (const k in g.attributes) o[k] = [g.attributes[k].array, g.attributes[k].itemSize]; return o; }; const open = (o) => { const g = new THREE.BufferGeometry(); for (const k in o) if (k !== 'i') g.setAttribute(k, new THREE.BufferAttribute(o[k][0], o[k][1])); g.setIndex(new THREE.BufferAttribute(o.i, 1)); g.computeBoundingBox(); g.computeBoundingSphere(); return g; };
