@@ -1,4 +1,5 @@
 // One ink mark for everything you can do. Drawn, never written.
+import { sign } from './signs.js';
 const T = Math.PI * 2;
 const ln = (c, r, ...p) => { for (const l of p) for (let i = 0; i < l.length; i += 2) c[i ? 'lineTo' : 'moveTo'](l[i] * r, l[i + 1] * r); };
 const arc = (c, r, x, y, q, a = 0, b = T) => { c.moveTo((x + Math.cos(a) * q) * r, (y + Math.sin(a) * q) * r); c.arc(x * r, y * r, q * r, a, b); };
@@ -59,6 +60,6 @@ Object.assign(GLYPH, {
   clear: (c, r) => ln(c, r, [1, -0.6, 0.1, -0.6, 0.1, 0, -0.3, 0, -0.3, 0.6, -1, 0.6], [-0.7, 0.25, -1.05, 0.6, -0.7, 0.95]), ride: (c, r) => { c.moveTo(-r, r * 0.05); c.quadraticCurveTo(0, r * 0.65, r, r * 0.05); arc(c, r, 0, -0.65, 0.25); ln(c, r, [0, -0.38, 0, 0.3], [-0.6, 0.35, -0.6, 0.95], [0.6, 0.35, 0.6, 0.95]); }, foot: (c, r) => { arc(c, r, 0, 0.35, 0.42); for (const [x, y] of [[-0.6, -0.15], [-0.22, -0.6], [0.22, -0.6], [0.6, -0.15]]) arc(c, r, x, y, 0.17); },
 });
 // ink underneath, colour on top
-export function mark(c, id, x, y, r, col, ink = '#1b1114', w = 1) { const f = GLYPH[id === 'hand' ? 'hand' : id]; if (!f) return; c.save(); c.translate(x, y); c.lineCap = c.lineJoin = 'round'; for (const [q, lw] of [[ink, r * 0.6 * w], [col, r * 0.22 * w]]) { c.strokeStyle = q; c.lineWidth = lw; c.beginPath(); f(c, r); c.stroke(); } c.restore(); }
+export function mark(c, id, x, y, r, col, ink = '#1b1114', w = 1) { const f = id[1] === ':' ? (c, r) => sign(c, id.slice(2), r) : GLYPH[id]; if (!f) return; c.save(); c.translate(x, y); c.lineCap = c.lineJoin = 'round'; for (const [q, lw] of [[ink, r * 0.6 * w], [col, r * 0.22 * w]]) { c.strokeStyle = q; c.lineWidth = lw; c.beginPath(); f(c, r); c.stroke(); } c.restore(); }
 // a small picture for the menus
 export function icon(id, size = 40, col = '#efe4cf') { const d = 2, cv = document.createElement('canvas'); cv.width = cv.height = size * d; cv.style.width = cv.style.height = size + 'px'; const c = cv.getContext('2d'); c.scale(d, d); mark(c, id, size / 2, size / 2, size * 0.31, col); return cv; }

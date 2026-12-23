@@ -20,7 +20,7 @@ export const FORMS = {
   maul: { oct: -12, name: 'Maul', line: 'Slow. Breaks shields, stances and ground.', len: 1.75, w: 0.15, dmg: 78, dur: 0.72, k: 620, reach: 2.9, model: 'maul', heavy: true, off: 0.2 },
 };
 export const FORM_KEYS = Object.keys(FORMS);
-export const defMods = () => ({ dmg: 1, speed: 1, move: 1, hp: 0, breath: 0, regen: 1, cost: 1, cd: 1, crit: 1.6, harm: 1, ret: 3, parry: 0.2, reach: 1, thunder: 1, shout: 1, jumps: 2, dash: 1, armor: 1, wolf: 1, throwN: 1, slam: 1, break: 1, steal: 0, still: 1, shell: 1, luck: 0 });
+export const defMods = () => ({ dmg: 1, speed: 1, move: 1, hp: 0, breath: 0, regen: 1, cost: 1, cd: 1, crit: 1.6, harm: 1, ret: 3, parry: 0.2, reach: 1, thunder: 1, shout: 1, jumps: 2, dash: 1, armor: 1, wolf: 1, men: 1, menA: 1, beast: 1, beastA: 1, fist: 1, throwN: 1, slam: 1, break: 1, steal: 0, still: 1, shell: 1, luck: 0 });
 const _a = v3(), _b = v3(), _c = v3(), _d = v3(), _m = new M4(), _q = new Q4(), _s = v3();
 const RANKS = ['Whisper', 'Murmur', 'Voice', 'Chorus', 'Howl'];
 const mkBlade = () => ({ base: v3(), tip: v3(), pb: v3(), pt: v3(), dir: new Spring3(900, 0.72), hand: new Spring3(420, 0.8), side: v3(1, 0, 0), trail: new Trail(16), sp: 0, on: 1, t2: new Trail(16), b2: { base: v3(), tip: v3(), pb: v3(), pt: v3() } });

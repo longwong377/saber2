@@ -61,7 +61,7 @@ export class Kin {
 
   // ---------------------------------------------------------------- hurt, down, gone
   hurt(d, o = {}) {
-    if (!this.alive || this.owner?.remote || this.camp) return 0; const g = this.g; d *= 0.6 * this.arm * (this.ridden ? 0.6 : 1); const A = this.act;
+    if (!this.alive || this.owner?.remote || this.camp) return 0; const g = this.g; d *= 0.6 * (this.owner?.m?.beastA ?? 1) * this.arm * (this.ridden ? 0.6 : 1); const A = this.act;
     if (this.man.k === 'slab' && o.kind !== 'melee') { d *= 0.35; g.fx.sparks(this.center(_a), UP, 6, C.gold, 6); g.au.play('deflect', this.pos, 0.4); }
     if (A?.k === 'wall') d *= 0.1; this.hp -= d; this.fl = 0.5; this.hitT = g.time; if (Math.random() < 0.25) this.say(1.2); if (o.dir && !this.ridden) this.vel.addScaledVector(o.dir, Math.min(3, d * 0.05));
     if (this.hp <= 0) this.fall(o); return d; }

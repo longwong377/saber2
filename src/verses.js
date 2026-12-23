@@ -1,6 +1,7 @@
 // What you learn on a hunt. Small rules that change how you fight, and what they make together.
 import { v3, clamp, rnd, UP } from './util.js';
 import { C } from './battle.js';
+import { MORE, FUSE2, RELICS2 } from './verses2.js';
 const _a = v3();
 export const SCHOOLS = { edge: ['Edge', '#ff9a3c'], voice: ['Voice', '#ffd98a'], wind: ['Wind', '#e9efe2'], stone: ['Stone', '#c98f6a'], wolf: ['Wolf', '#e4574a'], storm: ['Storm', '#c79bff'], dark: ['Oath', '#a02a3a'] };
 // a cut that leaves the blade
@@ -10,7 +11,7 @@ const near = (p, r) => p.g.fighters.filter(f => f.team === 1 && !f.dead && f.pos
 const ice = (p, f) => { if (p.vc.shatter && f.status.burn > 0 && f.status.chill > 0 && !f.dead) { f.status.burn = f.status.chill = 0; p.g.explode(f.center(v3()), 4, 55 * p.m.dmg, 0, { src: p, col: C.ice }); } };
 
 // id, name, one line, school, max copies, rarity 0-2, per-copy change, hooks
-export const VERSES = [
+export const VERSES = [...[
   ['honed', 'Honed', 'Strikes hit 15% harder.', 'edge', 5, 0, p => { p.m.dmg *= 1.15; }],
   ['quick', 'Quick Hand', 'Swing 11% faster.', 'edge', 4, 0, p => { p.m.speed *= 1.11; }],
   ['long', 'Long Wave', 'The blade reaches further.', 'edge', 3, 0, p => { p.m.reach *= 1.15; }],
@@ -62,9 +63,9 @@ export const VERSES = [
   ['glass', 'Glass Fang', 'Hit 60% harder. Be hit 50% harder.', 'dark', 1, 1, p => { p.m.dmg *= 1.6; p.m.armor *= 1.5; }],
   ['debt', 'Red Debt', 'The voice is free. It costs you blood.', 'dark', 1, 1, p => { p.m.cost *= 0.02; p.debt = 1; }],
   ['heavy', 'Millstone', 'Twice the blow. Slower hands and feet.', 'dark', 1, 1, p => { p.m.dmg *= 2; p.m.speed *= 0.75; p.m.move *= 0.88; }],
-].map(([id, n, s, k, max, r, ap, on]) => ({ id, n, s, k, max, r, ap, on }));
+].map(([id, n, s, k, max, r, ap, on]) => ({ id, n, s, k, max, r, ap, on })), ...MORE];
 // two verses that become a third
-export const FUSED = [
+export const FUSED = [...[
   ['shatter', 'Shatterpoint', 'Fire meets frost: they burst.', ['kindle', 'rime'], null, {}],
   ['longbell', 'Bell and Rope', 'Flying cuts double in size and pass through crowds.', ['third', 'long'], null, {}],
   ['skyfall', 'Open Sky', 'Killing with thunder calls the sky down.', ['thunderhead', 'ground'], null, { kill: (p, f, o) => { if (o.kind === 'thunder') { const l = near(p, 24); if (l.length) p.g.after(0.15, () => bolt(p.g, l[Math.random() * l.length | 0], 60 * p.m.thunder, p)); } } }],
@@ -72,16 +73,18 @@ export const FUSED = [
   ['avalanche', 'Avalanche', 'Shouts tear the ground open ahead of you.', ['big', 'quake'], null, { shout: (p, n, F, o) => { for (let i = 1; i < 5; i++) p.g.after(i * 0.09, () => { const q = v3(p.pos.x + F.x * i * 3.2, 0, p.pos.z + F.z * i * 3.2); q.y = p.g.w.surf(q.x, q.z); p.g.explode(q, 2.4 + i * 0.3, 30 * p.m.slam, 0, { src: p, col: p.bcHot }); }); } }],
   ['moon', 'Moon Pack', 'A second wolf answers.', ['alpha', 'kin'], null, { start: (p) => p.secondWolf?.() }],
   ['hall', 'Hall of Mirrors', 'Perfect returns seek out new targets.', ['mirror', 'splinter'], null, { deflect: (p, b, perfect) => { if (perfect) { const l = near(p, 40); if (l.length) b.home = l[Math.random() * l.length | 0]; } } }],
-].map(([id, n, s, needs, ap, on]) => ({ id, n, s, k: 'dark', max: 1, r: 3, needs, ap, on }));
+].map(([id, n, s, needs, ap, on]) => ({ id, n, s, k: 'dark', max: 1, r: 3, needs, ap, on })), ...FUSE2];
 export const V = Object.fromEntries([...VERSES, ...FUSED].map(v => [v.id, v]));
 
 export function learn(p, id) { const v = V[id]; if (!v) return; const c = p.vc || (p.vc = {}); if ((c[id] || 0) >= v.max) return; const first = !c[id]; c[id] = (c[id] || 0) + 1; p.verses.push(id); const lb = p._lb; if (lb) { p.m.dmg /= lb; p._lb = 0; } v.ap?.(p); if (first && v.on) for (const k in v.on) p.on(k, v.on[k]); refit(p); }
 export function refit(p) { const mh = 100 + p.m.hp + (p.baseHp || 0), mb = 100 + p.m.breath + (p.baseBr || 0); p.hp += Math.max(0, mh - p.maxhp); p.maxhp = mh; p.br += Math.max(0, mb - p.maxbr); p.maxbr = mb; p.hp = Math.min(p.hp, mh); }
 // three to choose from, weighted to what you already hold
-export function offer(rng, held, { n = 3, luck = 0, rare = false } = {}) { const c = {}; for (const h of held) c[h] = (c[h] || 0) + 1; const out = []; const f = FUSED.filter(v => !c[v.id] && v.needs.every(q => c[q])); if (f.length) out.push(rng.pick(f)); const sch = {}; for (const h of held) sch[V[h].k] = (sch[V[h].k] || 0) + 1; const pool = VERSES.filter(v => (c[v.id] || 0) < v.max); while (out.length < n && pool.length) { let tot = 0; const W = pool.map(v => { const w = (rare ? [0.15, 1, 1.4] : [1, 0.55 + luck * 0.15, 0.16 + luck * 0.08])[v.r] * (1 + 0.25 * (sch[v.k] || 0)) * (v.k === 'dark' ? 0.45 : 1); tot += w; return w; }); let x = rng.f() * tot, i = 0; while (i < W.length - 1 && (x -= W[i]) > 0) i++; out.push(pool[i]); pool.splice(i, 1); } return out; }
+// who there is to teach: no use learning to lead a pack you did not bring
+export const WITH = { men: true, kin: true };
+export function offer(rng, held, { n = 3, luck = 0, rare = false } = {}) { const c = {}; for (const h of held) c[h] = (c[h] || 0) + 1; const out = []; const f = FUSED.filter(v => !c[v.id] && v.needs.every(q => c[q])); if (f.length) out.push(rng.pick(f)); const sch = {}; for (const h of held) sch[V[h].k] = (sch[V[h].k] || 0) + 1; const pool = VERSES.filter(v => (c[v.id] || 0) < v.max && (!v.need || WITH[v.need])); while (out.length < n && pool.length) { let tot = 0; const W = pool.map(v => { const w = (rare ? [0.15, 1, 1.4] : [1, 0.55 + luck * 0.15, 0.16 + luck * 0.08])[v.r] * (1 + 0.25 * (sch[v.k] || 0)) * (v.k === 'dark' ? 0.45 : 1); tot += w; return w; }); let x = rng.f() * tot, i = 0; while (i < W.length - 1 && (x -= W[i]) > 0) i++; out.push(pool[i]); pool.splice(i, 1); } return out; }
 
 // kept between hunts, two worn at a time
-export const RELICS = [
+export const RELICS = [...[
   ['soil', 'Grave Soil', '20 more life.', 60, p => { p.baseHp = 20; }], ['lung', 'Old Lung', '20 more breath.', 60, p => { p.baseBr = 20; }],
   ['tooth', 'Milk Tooth', 'Your wolf bites harder.', 90, p => { p.m.wolf *= 1.3; }], ['feather', 'Kite Feather', 'One more jump.', 120, p => { p.m.jumps++; }],
   ['tongue', 'Iron Tongue', 'Longer window to parry.', 120, p => { p.m.parry += 0.05; }], ['bell', 'Cracked Bell', 'Start each hunt with a verse.', 160, null],
@@ -89,5 +92,5 @@ export const RELICS = [
   ['horn', 'Hollow Horn', 'Calls fill faster.', 200, null], ['heart', 'Second Heart', 'Rise once more on each hunt.', 260, null],
   ['ember', 'Ember Jar', 'Every tenth cut sets fire to a crowd.', 260, p => { let n = 0; p.on('hit', (q, f, at) => { if (++n % 10 === 0) { q.g.explode(at.clone(), 3, 20, 0, { src: q }); for (const e of q.g.near(at.x, at.z, 4)) if (e.team === 1) e.status.burn = 4; } }); }],
   ['string', 'Broken String', 'Start with a third step and less life.', 90, p => { p.m.jumps++; p.m.dmg *= 1.15; p.baseHp = (p.baseHp || 0) - 25; }],
-].map(([id, n, s, cost, ap]) => ({ id, n, s, cost, ap }));
+].map(([id, n, s, cost, ap]) => ({ id, n, s, cost, ap })), ...RELICS2];
 export const REL = Object.fromEntries(RELICS.map(r => [r.id, r]));
