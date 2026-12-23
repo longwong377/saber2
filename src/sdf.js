@@ -42,15 +42,15 @@ export class Sculpt {
     if (this.disp) d += this.disp[0] * noise3(x * this.disp[1], y * this.disp[1], z * this.disp[1], this.disp[2]);
     this.slot = slot; return d;
   }
-  // res = cells along the longest side
-  mesh(res = 40) {
+  // res = cells along the longest side. fat = how far (in cells) to swell the shape while finding its skin: thin parts stay whole in a coarse mesh, and the skin still settles on the true surface
+  mesh(res = 40, fat = 0) {
     const pad = 0.03 + (this.disp ? this.disp[0] : 0), lo = this.lo.map(v => v - pad), hi = this.hi.map(v => v + pad); const L = Math.max(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]); const s = L / res;
     for (let i = 0; i < 3; i++) { lo[i] -= s * 1.5; }
     const nx = Math.ceil((hi[0] - lo[0]) / s) + 3, ny = Math.ceil((hi[1] - lo[1]) / s) + 3, nz = Math.ceil((hi[2] - lo[2]) / s) + 3;
     const F = new Float32Array(nx * ny * nz).fill(1), B = 4;
     for (let bz = 0; bz < nz; bz += B) for (let by = 0; by < ny; by += B) for (let bx = 0; bx < nx; bx += B) {
       const c = this.eval(lo[0] + (bx + 1.5) * s, lo[1] + (by + 1.5) * s, lo[2] + (bz + 1.5) * s); const skip = Math.abs(c) > s * 6;
-      for (let z = bz; z < Math.min(nz, bz + B); z++) for (let y = by; y < Math.min(ny, by + B); y++) for (let x = bx; x < Math.min(nx, bx + B); x++) F[x + nx * (y + ny * z)] = skip ? c : this.eval(lo[0] + x * s, lo[1] + y * s, lo[2] + z * s);
+      for (let z = bz; z < Math.min(nz, bz + B); z++) for (let y = by; y < Math.min(ny, by + B); y++) for (let x = bx; x < Math.min(nx, bx + B); x++) F[x + nx * (y + ny * z)] = skip ? c : this.eval(lo[0] + x * s, lo[1] + y * s, lo[2] + z * s) - fat * s;
     }
     const idx = new Int32Array(nx * ny * nz).fill(-1), P = [], N = [], W = [], A = [], I = []; const dyi = nx, dzi = nx * ny; const e = s * 0.35, e2 = s * 0.9;
     for (let z = 0; z < nz - 1; z++) for (let y = 0; y < ny - 1; y++) for (let x = 0; x < nx - 1; x++) {
