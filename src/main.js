@@ -11,7 +11,7 @@ import { Hud } from './hud.js';
 import { UI, el } from './ui.js';
 import { Battle } from './battle.js';
 import { Player, FORM_KEYS } from './player.js';
-import { Wolf, Giant } from './beasts.js';
+import { Wolf } from './beasts.js';
 import { Field, paths, scale, OMENS, DIFFS } from './modes.js';
 import { CALLS } from './calls.js';
 import { learn, offer, refit, REL, V } from './verses.js';
@@ -19,6 +19,7 @@ import { T_KEYS, THEATRES } from './theatres.js';
 import { load, store } from './save.js';
 import { gather } from './muster.js';
 import { Net } from './net.js';
+import { rvName, newRival } from './rivals.js';
 import { Band, Mate, startPack, newMan, rankOf, RANKS, PACK_MAX, ORDERS, ROLES, fullName } from './pack.js';
 
 const Q = new URLSearchParams(location.search); const TEST = Q.has('test'); const $ = (s) => document.querySelector(s);
@@ -82,7 +83,7 @@ class App {
   startRun(daily) { const r = this.bindRun(this.newRun({ daily: daily ? this.today() : null })); if (daily) r.seed = hashStr('wolf' + this.today()); const next = () => this.road(); if (this.save.worn.includes('bell')) this.pickVerses([{}], next); else next(); }
   resumeRun() { const s = this.save.run; this.bindRun({ ...this.newRun({}), ...s }); this.road(); }
   keepRun() { const r = this.run; if (r.single || this.net) return; const { seed, stage, diff, verses, wind, rerolls, echo, kills, chain, returns, parries, time, hpF, harm, form, daily, lastT, lastO } = r; this.save.run = { seed, stage, diff, verses, wind, rerolls, echo, kills, chain, returns, parries, time, hpF, harm, form, daily, lastT, lastO }; this.saveNow(); }
-  road() { const r = this.run; this.keepRun(); if (this.net?.client) { this.net.send({ k: 'ready' }); this.ui.wait('Waiting for the others'); return; } this.ui.paths(paths(r), r.stage, (n) => { r.lastT = n.t; r.lastO = n.o; this.launch(n); }); }
+  road() { const r = this.run; this.keepRun(); if (this.net?.client) { this.net.send({ k: 'ready' }); this.ui.wait('Waiting for the others'); return; } this.ui.paths(paths(r, this.net ? null : this.save), r.stage, (n) => { r.lastT = n.t; r.lastO = n.o; this.launch(n); }); }
   launch(node) { if (this.net && !this.net.client) this.net.go({ node, diff: this.run.diff, single: this.run.single, stage: this.run.stage }); this.enter(node); }
   startMode(o, th) { const r = this.bindRun(this.newRun({ single: true, mode: o, wind: o === 'endless' ? 1 : 0 })); const seed = r.seed; const node = { o, t: th || (o === 'ladder' ? ['glass', 'saffron', 'firs'][seed % 3] : T_KEYS[seed % 5]), seed, stage: o === 'front' ? 4 : 0, noPod: o === 'sandbox' && !!th, noExit: o === 'front', army: 1.2, oath: o === 'front' ? 50 : 20 }; this.launch(node); }
   tally(f) { this.packHome(f); const P = this.g.P, r = this.run, s = P.stats; r.kills += s.kills; r.chain = Math.max(r.chain, s.best); r.returns += s.returns; r.parries += s.parries; r.time += f.t; r.hpF = clamp(P.hp / P.maxhp, 0.25, 1); r.harm = P.harm; r.form = P.form; this.save.best.kills += s.kills; this.save.best.chain = Math.max(this.save.best.chain, s.best); }
@@ -91,7 +92,7 @@ class App {
   pickVerses(list, done) { const r = this.run; if (!list.length) return done(); let salt = 0; const o = list[0]; const show = () => { const rng = new Rng(hashStr(r.seed + ':v' + r.stage + ':' + r.verses.length + ':' + salt)); this.ui.verses(offer(rng, r.verses, { rare: o.rare }), { title: o.rare ? 'A rarer verse' : 'Learn a verse', rerolls: r.rerolls, again: () => { r.rerolls--; salt++; show(); }, pick: (v) => { r.verses.push(v.id); this.pickVerses(list.slice(1), done); }, skip: () => { r.hpF = Math.min(1, r.hpF + 0.4); this.pickVerses(list.slice(1), done); } }); }; show(); }
   waveDone(n) { const r = this.run, P = this.g.P; const k = r.mode === 'endless' ? 'wave' : 'bout'; this.save.best[k] = Math.max(this.save.best[k], n); r.echoF = (r.echoF || 0) + 5 + n; this.saveNow(); this.net?.event('verse'); if (n % 2 === 0) this.midVerse(); void P; }
   midVerse() { const r = this.run, g = this.g; this.hold = true; this.paused = !this.net; this.input.unlock(); const rng = new Rng(Math.random() * 1e9); this.ui.verses(offer(rng, r.verses), { rerolls: 0, pick: (v) => { r.verses.push(v.id); if (this.g === g) learn(g.P, v.id); this.resume(); } }); }
-  lost(f) { this.tally(f); this.hold = true; this.input.unlock(); if (this.net && !this.net.client) this.net.send({ k: 'end', e: 'lost' }); const r = this.run; const t = r.single ? (r.mode === 'endless' ? `Wave ${f.wv}` : r.mode === 'ladder' ? `Bout ${f.wv}` : 'The line broke') : 'You fell'; this.finish(t, r.single ? null : `Field ${r.stage + 1}`); }
+  lost(f) { this.rivalWon(); this.tally(f); this.hold = true; this.input.unlock(); if (this.net && !this.net.client) this.net.send({ k: 'end', e: 'lost' }); const r = this.run; const t = r.single ? (r.mode === 'endless' ? `Wave ${f.wv}` : r.mode === 'ladder' ? `Bout ${f.wv}` : 'The line broke') : 'You fell'; this.finish(t, r.single ? null : `Field ${r.stage + 1}`); }
   finish(title, sub) { const r = this.run; const pay = r.echo + Math.round((r.echoF || 0) * DIFFS[r.diff].pay); r.echoF = 0; r.echo = 0; this.save.echo += pay; if (!r.single) { this.save.run = null; this.save.best.hunts++; } this.save.pack.day++; if (!r.single || r.mode === 'front') this.stray(this.save.pack.men.length < 4 ? 3 : 1); this.saveNow(); setTimeout(() => this.curtain(() => { this.ui.end({ title, sub: [sub, r.lostM?.length ? 'Gone: ' + r.lostM.join(', ') : null, r.newM?.length ? r.newM.join(', ') + (r.newM.length > 1 ? ' join you' : ' joins you') : null].filter(Boolean).join('. '), stats: this.stats(), echo: pay, again: this.net?.client ? null : () => { if (r.single) this.startMode(r.mode); else this.startRun(false); } }); }), 600); }
   stats() { const r = this.run; const m = Math.floor(r.time / 60), s = Math.floor(r.time % 60); return [['silenced', r.kills], ['best chain', r.chain], ['shots returned', r.returns], ['parries', r.parries], ['time', `${m}:${String(s).padStart(2, '0')}`]]; }
 
@@ -101,7 +102,11 @@ class App {
   // the browser refuses the mouse for a second after Escape: ask for one more click
   ask() { if (this.asking) return; this.asking = true; const d = el('button', 'ask', 'Click to go on'); document.body.append(d); d.addEventListener('click', () => { d.remove(); this.asking = false; this.lockNow(); }); const c = () => { if (document.pointerLockElement || this.paused || this.state !== 'field') { d.remove(); this.asking = false; document.removeEventListener('pointerlockchange', c); } }; document.addEventListener('pointerlockchange', c); }
   quitRun() { const r = this.run; if (!r.single) { this.save.echo += Math.round((r.echoF || 0) * 0.5); r.echoF = 0; this.saveNow(); } if (this.net && !this.net.client) this.net.send({ k: 'end', e: 'home' }); else if (this.net) this.netClose(); this.toMenu(); }
-  toyGiant() { const g = this.g, P = g.P; g.spawn('giant', P.pos.x + P.FF.x * 42, P.pos.z + P.FF.z * 42, { cls: Giant }); }
+  toyGiant(k = 'giant') { const g = this.g, P = g.P, D = k === 'king' ? 22 : 42; g.spawn(k, P.pos.x + P.FF.x * D, P.pos.z + P.FF.z * D, {}); }
+  toyRival(v) { const g = this.g, P = g.P; g.spawn('rival', P.pos.x + P.FF.x * 10, P.pos.z + P.FF.z * 10, { rv: v }).noFlee = 1; }
+  // the ones who walk away come back harder, and the dead are replaced
+  rivalDone(v, how) { const m = this.g?.mode?.obj; if (this.net || m === 'sandbox' || !this.save.rivals) return; const l = this.save.rivals, i = l.findIndex(q => q.id === v.id); if (i < 0) return; if (how === 'dead') { (this.save.hollowed || (this.save.hollowed = [])).push(rvName(v)); if (this.save.hollowed.length > 40) this.save.hollowed.shift(); l[i] = newRival(new Rng(Math.random() * 1e9 | 0), Math.min(3, Math.max(0, v.rk - (Math.random() < 0.6 ? 1 : 0))), l.map(q => q.n)); if (this.run) this.run.echoF = (this.run.echoF || 0) + 15 + v.rk * 10; } else { v.met++; v.lost++; if (Math.random() < 0.5) v.rk = Math.min(3, v.rk + 1); } this.saveNow(); }
+  rivalWon() { const g = this.g; if (this.net || !g) return; for (const f of g.fighters) if (f.isRival && !f.dead && !f.wonT && f.pos.distanceTo(g.P.pos) < 40) { f.wonT = 1; f.rv.met++; f.rv.beat++; f.rv.rk = Math.min(3, f.rv.rk + 1); g.hud?.note(f.rv.n.toUpperCase() + ' REMEMBERS THIS'); } this.saveNow(); }
   toyPack() { const g = this.g, b = g.bandOf(); for (const m of this.save.pack.men) if (!b.men.some(f => f.man === m && !f.dead)) { b.add(m, g.P.pos.x + g.P.FF.x * 4 + rnd(-3, 3), g.P.pos.z + g.P.FF.z * 4 + rnd(-3, 3)); } }
   toyVerse(k) { this.run.verses.push(k); learn(this.g.P, k); }
 
