@@ -9,8 +9,11 @@ they want it back.
 Runs in a browser tab. No install, no build step.
 
 - **The Long Hunt**: choose your road, one field at a time. Learn a verse after each.
-- **The Front**, **Endless**, **Duels**, **Sandbox**, a daily hunt.
-- **Together**: up to four, hunting or against each other.
+- **The Front** and **Two Armies**: big fights with your own named pack.
+- **Endless**, **Duels**, **Sandbox**, a daily hunt.
+- **Home**: a camp you walk about in. Your pack, your beasts, your dead.
+- **Together**: up to four, at home, hunting, or against each other.
+- New here? **Lessons**, on the front page.
 
 ## Work on it
 
@@ -22,15 +25,22 @@ npm run pack   # the whole game in one file
 
 | | |
 |---|---|
-| `src/main.js` | boot, clock, runs, menus to fields |
-| `src/player.js` `rig.js` | blade, movement, powers, body, cloth |
-| `src/fighters.js` `beasts.js` | the Mute, the wolf, the walking bell |
-| `src/battle.js` `physics.js` | damage, shots, blasts, rigid bodies |
-| `src/world.js` `theatres.js` | five places, cutting and marking them |
-| `src/modes.js` `verses.js` `calls.js` | goals, upgrades, support |
-| `src/models.js` `sdf.js` `gfx.js` `fx.js` | every shape and the inked look, made in code |
-| `src/audio.js` | every sound and the music, made in code |
-| `src/net.js` | playing together |
+| `main.js` `ui.js` `hud.js` `input.js` `touch.js` | boot, runs, menus, everything on the glass |
+| `player.js` `duel.js` `fists.js` `powers.js` | blade, guard, bare hands, the voice |
+| `rig.js` `fit.js` `look.js` `maker.js` | bodies, cloth, and the character maker |
+| `fighters.js` `foes.js` `giants.js` `rivals.js` | everyone who wants to stop you |
+| `pack.js` `kin.js` `beasts.js` `machines.js` | everyone, and everything, on your side |
+| `battle.js` `physics.js` `war.js` `modes.js` | damage, rigid bodies, armies, goals |
+| `verses.js` `verses2.js` `calls.js` | upgrades, relics, support |
+| `world.js` `theatres.js` `groundplay.js` | twelve places, craters, things to use in them |
+| `camp*.js` `together.js` | home, alone or with friends |
+| `lessons.js` `bestiary.js` `emotes.js` `minimap.js` `photo.js` | the rest |
+| `sculpts.js` `*kit.js` `sdf.js` `gfx.js` `fx.js` | every shape and the inked look, made in code |
+| `audio.js` `campsound.js` | every sound and the music, made in code |
+| `net.js` | playing together |
+
+All of it lives in `src/`; each file says what it is on its first line.
+`tools/stage.sh` lays out the site so that every build keeps its own folder.
 
 `dev/` holds viewers for models, places and combat.
 

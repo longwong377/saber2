@@ -1,94 +1,61 @@
 # Wolfnote against Battlefield Borz
 
-What the old game had, what the new one has, what is missing, what to build.
-Written from the old game's code tables, its design files, the player's own
-logged notes, and its menus running on the live link. A full old battle was not
-played through: the machine used for this is too slow to render one.
+What the old game had, and what the new one has now. The numbers are read out
+of both games' own tables.
 
 ## The answer
 
-Wolfnote is not yet what was asked for. It looks better, it is wholly original,
-and the blade is the centre of it. But the ask was *more* features than the old
-game, and it has far fewer. The biggest loss is the army.
-
-It does not need starting over. Everything below can be added to what stands.
+The ask was more features than the old game. That is now true, except for one
+thing left out on purpose: the space station.
 
 ## Side by side
 
-| | Battlefield Borz | Wolfnote | |
-|---|---|---|---|
-| Blade with weight, cut anywhere, returned shots | yes | yes | kept |
-| Blade styles | 3 | 4 | more |
-| Ways to guard | 3 schemes, 4 guard zones, catch and hold up to 6 shots | 1 | less |
-| Powers | about 15 | 7 | less |
-| Fighting bare-handed | 6 moves with their own upgrades | 1 punch | less |
-| Lose, drop and take a blade; steer it with your power | yes | throw and recall only | less |
-| Kinds of enemy in battle | about 34 | 10 | less |
-| Giants | 5 machines, plus beasts | 1 | less |
-| Rival swordsmen | 5 fighting styles, 4 ranks | 1 boss and a ladder | less |
-| Battlefields | 7 | 5 | less |
-| Modes on the menu | 9 | 6, plus a daily hunt | less |
-| Choosing your own road through a run | no | yes | new |
-| Goals on a field | mostly clear the waves; 6 sites in army modes | 8 kinds | more |
-| Upgrades in a run | 64 drafted, 70 on the Holocron | 57 verses, 12 relics | less |
-| Run rules | 11 | 8 omens | near |
-| **Named soldiers** with rank, traits, nerve | up to 24 beside you | nameless helpers | **missing** |
-| **Orders** | 11 formations, squads, single men | none | **missing** |
-| **Men who come home** and fight again, or die for good | yes | no | **missing** |
-| Naming and painting your soldiers | yes | no | **missing** |
-| Burying your dead, tearing up theirs | yes | no | **missing** |
-| Soldiers who dive, drag wounded, throw grenades back | yes | no | **missing** |
-| Support calls | 18, keyed in by code | 6 | less |
-| Arriving and leaving by ship | leave the big ship, land, call it back | a drop pod | less |
-| A place to walk around between fights | the flight deck | a menu | **missing** |
-| Machines you can drive | 4 | none | **missing** |
-| Companions | 12 kinds, 3 to ride, own orders, growth, death | 1 wolf, 5 coats, rideable | less |
-| Character maker | 7 species, face, body, sex, age, hair, beard, robes, armour, hoods | colours, hood, blade | less |
-| Co-op | up to 4 | up to 4 | kept |
-| Player against player | free duel, and army against army | duel | less |
-| Craters that stay | yes | burn and cut marks only | less |
-| Lessons, bestiary, controls guide | 10 lessons in the code, 72 entries, full guide | none | **missing** |
-| Emotes, map, free camera, touch controls | yes | none | **missing** |
-| Daily challenge | no | yes | new |
+| | Battlefield Borz | Wolfnote |
+|---|---|---|
+| Blade with weight, cut anywhere, returned shots | yes | yes |
+| Blade styles | 3 | 4 |
+| Guard | 4 zones, catch and hold shots | read the cut, parry, lock blades, catch and throw back |
+| Powers | about 15 | 17 |
+| Fighting bare-handed | 6 moves | 11 moves |
+| Lose, drop and take a blade; steer it with your power | yes | yes |
+| Kinds of enemy | about 34 | 36 |
+| Giants | 5 machines, plus beasts | 5, each beaten a different way |
+| Rival swordsmen | 5 styles, 4 ranks | 5 styles, 4 ranks, and they remember you |
+| Battlefields | 7 | 12, plus home |
+| Goals on a field | mostly clear the waves | 10 kinds |
+| Choosing your road through a run | no | yes |
+| Upgrades in a run | 64 | 105 verses |
+| Things you wear for good | 70 on the Holocron | 22 relics |
+| Run rules | 11 | 14 omens |
+| Named soldiers with rank, traits, nerve | up to 24 | yes, 24 traits, 5 ranks, 5 jobs |
+| Orders | 11 formations, squads, single men | 14, by squad or by man |
+| Men who come home, or die for good and are buried | yes | yes |
+| Naming and painting them | yes | yes |
+| Support calls | 18 | 25 |
+| Arriving and leaving by ship | yes | on the back of the Lull |
+| A place to walk between fights | the flight deck | the Camp, outdoors, also with friends |
+| Things to do there | shops, casino, races | trade, smith, cook, medic, races, fights, two table games, jobs |
+| Machines you can drive | 4 | 4, and the enemy drives them too |
+| Companions | 12 kinds | 12 kinds and the wolf: they grow, scar and die |
+| Character maker | 7 species, face, body, hair, robes, armour | 9 kins, face, body, hair, masks, cloth, armour, all in pictures |
+| Co-op | up to 4 | up to 4 |
+| Player against player | duel, and army against army | the same |
+| Craters that stay | yes | yes |
+| Lessons, bestiary, controls guide | yes | 10 lessons with a teacher, bestiary in 3D, drawn controls |
+| Emotes, map, free camera, touch controls | yes | yes, and a photo mode |
+| Daily challenge | no | yes |
 
-## The station
+## Left out on purpose
 
-The old code also holds a whole space station: 71 places, 7 shops with 120
-things to buy, credits, food, a medbay, quests, three casino games, races and
-fights to bet on, companion fights, a home to furnish, bars, a brig, funerals.
-The player walked it, scored it 0.5 out of 10, and had it switched off. It stays
-off in the old game.
-
-The ideas were the player's and were good. The rooms were bad. If any of it
-comes back, it is two or three finished places judged by eye, not seventy.
-
-## What the player said they liked
-
-Keep these whatever else changes: the overhead attack, the spin and stab, going
-into battle with your own troops, and outdoor maps.
-
-## What to build, in order
-
-1. **The Pack.** Named wolf-sworn who fight beside you. Traits, nerve, rank won
-   by deeds. Orders on one wheel, by squad or by man. They dive, drag the
-   wounded, and refuse bad orders for a reason you can see. They come home or
-   they die for good. Name them, paint them, bury them. Big army fights on it.
-2. **The Camp.** A walkable outdoor home in place of the menu: your pack at the
-   fire, your companions, the graves, the road out. Arrive and leave by a
-   creature you ride in, never by a cut.
-3. **More to fight.** From 10 enemies to about 30. Four more giants, each beaten
-   a different way. Rival swordsmen with their own styles.
-4. **More to fight with.** Powers from 7 to about 15, a real bare-handed style,
-   the lost and stolen blade, 18 support calls, beasts and machines to take over.
-5. **Companions.** About a dozen kinds, each with its own job, that grow, carry
-   scars and can be lost.
-6. **You.** A real character maker: body, face, hair, cloth, armour.
-7. **Ground and play.** More battlefields, craters that stay, army against army
-   online, lessons, a bestiary, emotes.
-8. **Things to do at camp.** Trade, wagers, beast fights, a medic. Only once the
-   camp itself looks right.
+The space station. The player scored it 0.5 out of 10 and had it switched off.
+Its good ideas live at the Camp instead: trade, wagers, fights, a medic,
+funerals. It stays off in the old game.
 
 ## Not checked by a person yet
 
-How Wolfnote feels in the hand, how it sounds, its frame rate on a real graphics
-card, and co-op over the internet.
+- How it feels in the hand. A script has played every mode; nobody has.
+- How it sounds. Levels were measured and evened out, never heard.
+- Frame rate on a real graphics card.
+- Co-op over the internet. It works between two and three windows on one machine.
+- A real phone, and a real gamepad at the Camp.
+- Difficulty, prices and lesson times. They are first guesses.
