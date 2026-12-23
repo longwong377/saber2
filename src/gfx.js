@@ -143,6 +143,12 @@ void main(){ oV=vec4(vV,1.);
  if(uKiln<.5){ float fs=uFrost*smoothstep(.55,.72,n.y+(grn-.5)*.35); alb=mix(alb,vec3(.8,.88,1.),fs*.92); alb*=1.-uWet*.26; metal=max(metal,uWet*.12); gM.x=mix(gM.x,.3,uWet*.6*smoothstep(-.2,.7,n.y)); }
 #endif
  if(emi<=0.) alb=worn(alb,vL,vA.x,vA.y,vD); vec3 c=shade(vW,emi>0.?n:grain(n,vW,vL,vD),alb,vA.x,metal,V,vD);
+#ifdef INST
+ float fig=step(.5,abs(uKiln));
+#else
+ float fig=1.;
+#endif
+ if(fig>.5&&emi<=0.){ float e=1.-max(dot(n,V),0.); c=max(c,alb*(uSkyC*.34+.035)); c+=(uSkyC*.6+uSunC*.55*smoothstep(-.7,.45,dot(n,uSun)))*smoothstep(.5,.92,e)*(.16+alb*.6)*smoothstep(-.5,.4,n.y); } // people stand out from the land they stand on
  if(emi>0.) c=alb*emi*(1.05+.15*sin(uTime*3.+vL.y*4.));
 #ifdef INST
  { float e=min(vC0,vC1); if(e<.022&&uKiln>-.5) c+=vec3(3.,1.1,.25)*vP.y*vP.y*smoothstep(.022,.0,e); }
@@ -237,7 +243,7 @@ vec3 sky(vec3 rd){
  for(int i=0;i<3;i++){ float f=float(i); float a=atan(rd.z,rd.x); float hh=(.10-.028*f)*uCl.w*(.35+nz(vec2(a*.35+f*.37,.13*f+.2)).x*.9+.22*nz(vec2(a*1.7,f*.3)).y); float m=smoothstep(hh+.0025,hh,rd.y); c=mix(c,mix(uHor,uFogC,.32+.22*f)*(1.-.05*f),m*.85); }
  float sd=smoothstep(.99925,.9994,s)*step(uCl.y,1.2); c=mix(c,uSunC*3.2+.6,sd*step(0.,rd.y+.02)); c+=uFlash*vec3(.8,.9,1.2)*(.35+smoothstep(.45,.7,nz(rd.xz/(rd.y+.3)*.2+uFlash).x)); return c; }`;
 const FOGF = /*glsl*/`
-vec3 fogIt(vec3 c,vec3 p,vec3 rd,float d){ float h=max(p.y-uFog.z,-8.); float hf=exp(-h*uFog.y); float ch=max(uCam.y-uFog.z,-8.); float dh=h-ch; float integ=abs(dh)>.5?(exp(-ch*uFog.y)-exp(-h*uFog.y))/(dh*uFog.y):hf; float f=1.-exp(-d*uFog.x*clamp(integ,0.,3.)); float q=floor(f*7.+.5+(nz(p.xz*.004).x-.5)*1.1)/7.; f=mix(f,q,uFog.w*smoothstep(.12,.4,f)); float s=max(dot(rd,uSun),0.); vec3 fc=uFogC; if(uEnvK>0.) fc=mix(fc,envl(normalize(vec3(rd.x,max(rd.y,.012)+.012,rd.z)),3.),.6*uEnvK*smoothstep(25.,190.,d)); return mix(c,fc+uFogS*(pow(s,4.)*.5),clamp(f,0.,1.)); }`;
+vec3 fogIt(vec3 c,vec3 p,vec3 rd,float d){ float h=max(p.y-uFog.z,-8.); float hf=exp(-h*uFog.y); float ch=max(uCam.y-uFog.z,-8.); float dh=h-ch; float integ=abs(dh)>.5?(exp(-ch*uFog.y)-exp(-h*uFog.y))/(dh*uFog.y):hf; float f=1.-exp(-max(0.,d-14.*smoothstep(0.,26.,d))*uFog.x*clamp(integ,0.,3.)); f*=mix(.3,1.,smoothstep(8.,46.,d)); float q=floor(f*7.+.5+(nz(p.xz*.004).x-.5)*1.1)/7.; f=mix(f,q,uFog.w*smoothstep(.12,.4,f)); float s=max(dot(rd,uSun),0.); vec3 fc=uFogC; if(uEnvK>0.) fc=mix(fc,envl(normalize(vec3(rd.x,max(rd.y,.012)+.012,rd.z)),3.),.6*uEnvK*smoothstep(25.,190.,d)); return mix(c,fc+uFogS*(pow(s,4.)*.5),clamp(f,0.,1.)); }`;
 export const FOG_GLSL = FOGF;
 const COMP = COMMON + LIGHT + SKY + FOGF + /*glsl*/`
 in vec2 uv0; out vec4 o; uniform sampler2D tC,tN; uniform vec2 uPx; uniform mat4 uIV; uniform vec2 uTan; uniform vec3 uInk; uniform vec2 uJ; uniform float uInkW,uInkA,uAO,uCon;
@@ -295,7 +301,7 @@ void main(){ vec2 uv=uv0,c=uv-.5; uv=.5+c*(1.-uKick*.03*dot(c,c)*4.); vec2 p=uPx
  if(uSharp>0.){ vec3 n1=g(uv+vec2(p.x,0.)),n2=g(uv-vec2(p.x,0.)),n3=g(uv+vec2(0.,p.y)),n4=g(uv-vec2(0.,p.y)); vec3 lo=min(col,min(min(n1,n2),min(n3,n4))),hi=max(col,max(max(n1,n2),max(n3,n4))); vec3 am=sqrt(clamp(min(lo,1.5-min(hi,1.5))/max(hi,.02),0.,1.)); vec3 sh=col+(col-.25*(n1+n2+n3+n4))*uSharp*(.35+.65*am); col=clamp(sh,lo*.8,hi*1.2); }
  float ca=uHurt*.006+uKick*.004+uSlow*.0025; if(ca>.0002){col.r=mix(col.r,g(uv+c*ca*2.).r,.9);col.b=mix(col.b,g(uv-c*ca*2.).b,.9);}
  col+=texture(tB,uv).rgb*.9+texture(tR,uv).rgb;
- col=tone(col); float l=dot(col,vec3(.25,.65,.1)); { float keep=smoothstep(.1,.34,col.r-max(col.g*1.8,col.b)); col=mix(col,mix(vec3(pow(l,1.15))*vec3(.94,.97,1.06),col*1.08,keep),uMute); } col=mix(vec3(l),col,uSat*(1.-uSlow*.45)); col=col*uGain+uLift*(1.-l); 
+ col=tone(col); float l=dot(col,vec3(.25,.65,.1)); { float keep=smoothstep(.1,.34,col.r-max(col.g*1.8,col.b)); col=mix(col,mix(vec3(pow(l,1.15))*vec3(.94,.97,1.06),col*1.08,keep),uMute); } col=mix(vec3(l),col,uSat*(1.-uSlow*.45)); col=col*uGain+uLift*(1.-l); { vec3 s=clamp(col,0.,1.); col=mix(col,s*s*(3.-2.*s),.24); } 
  float v=dot(c,c); col*=1.-v*.45; col=mix(col,col*vec3(.72,.86,1.1),uSlow*.55); col=mix(col,vec3(.55,.03,.02)*(.4+l),clamp(uHurt*smoothstep(.08,.5,v),0.,.85));
  if(uSpeed>.01){float an=atan(c.y,c.x);float s=texture(uNoise,vec2(an*1.6,uTime*.9)).x*texture(uNoise,vec2(an*3.1,-uTime*1.3)).y;col+=smoothstep(.36,.46,s)*smoothstep(.1,.42,v)*uSpeed*.28;}
  col+=(fract(sin(dot(gl_FragCoord.xy+fract(uTime)*61.,vec2(12.98,78.23)))*43758.5)-.5)*.022; col=pow(max(col,0.),vec3(1.0)); float bar=step(.5-.5*uBars*.22,abs(c.y)); col*=1.-bar*step(.01,uBars); o=vec4(col*(1.-uFade),1.); }`;
