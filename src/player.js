@@ -14,6 +14,7 @@ import { Voice, crowns } from './powers.js';
 import { Fists, MOVES } from './fists.js';
 import { meet, read, Stolen, master } from './duel.js';
 import { special, full, step as mstep } from './mastery.js';
+import { edgeFx } from './marks.js';
 
 export const FORMS = {
   fang: { name: 'Fang', line: 'Balanced. Three cuts, any angle.', len: 1.3, w: 0.052, dmg: 34, dur: 0.4, k: 1500, reach: 2.3, model: 'fang', hits: 1, off: 0.17 },
@@ -45,7 +46,7 @@ export class Player {
 
   // ================================================================ frame
   update(dt, wdt) {
-    if (this.remote) return this.remoteUpdate(dt); const g = this.g, I = g.input; this.dt = dt; const inp = this.dead || this.away || this.lock ? NOIN : I; this.t = (this.t || 0) + dt; for (const k in this.cd) this.cd[k] = Math.max(0, this.cd[k] - dt); this.inv = Math.max(0, this.inv - dt); this.critT = Math.max(0, this.critT - dt); this.rage = Math.max(0, this.rage - dt); this.shell = Math.max(0, this.shell - dt); this.hurtT += dt; this.chainT -= dt; if (this.chainT <= 0) this.chain = 0; this.stag = Math.max(0, this.stag - dt); this.dashCd -= dt; if (this.dashCd <= 0 && this.dashes < 2) { this.dashes++; this.dashCd = 0.7; } this.harmT = (this.harmT || 0) + dt; if (this.harmT > 4 && this.rage <= 0) this.harm = Math.max(0, this.harm - dt * 5);
+    if (this.look.edge && this.look.edge !== 'none' && this.armed && !this.away && !this.hidden) for (const b of this.bl) if (b.on && b.base) edgeFx(this.g, b.base, b.tip, this.look.edge, this.swinging > 0 ? 1 : 0); if (this.remote) return this.remoteUpdate(dt); const g = this.g, I = g.input; this.dt = dt; const inp = this.dead || this.away || this.lock ? NOIN : I; this.t = (this.t || 0) + dt; for (const k in this.cd) this.cd[k] = Math.max(0, this.cd[k] - dt); this.inv = Math.max(0, this.inv - dt); this.critT = Math.max(0, this.critT - dt); this.rage = Math.max(0, this.rage - dt); this.shell = Math.max(0, this.shell - dt); this.hurtT += dt; this.chainT -= dt; if (this.chainT <= 0) this.chain = 0; this.stag = Math.max(0, this.stag - dt); this.dashCd -= dt; if (this.dashCd <= 0 && this.dashes < 2) { this.dashes++; this.dashCd = 0.7; } this.harmT = (this.harmT || 0) + dt; if (this.harmT > 4 && this.rage <= 0) this.harm = Math.max(0, this.harm - dt * 5);
     const busy = this.cast || this.guard; this.br = clamp(this.br + (busy ? 7 : 19) * this.m.regen * dt, 0, this.maxbr); this.hook('tick', dt); mstep(this, dt); if (this.starT > g.time && this.armed && !this.away) for (const b of this.bl) if (b.on && b.base) { _a.lerpVectors(b.base, b.tip, 0.2 + Math.random() * 0.8); g.fx.p(1, _a.x, _a.y, _a.z, rnd(-0.6, 0.6), rnd(0.8, 2.6), rnd(-0.6, 0.6), rnd(0.12, 0.34), 0.45, STARC); g.gfx.light(_a, STARC, 7, 1.2); }
     // look
     const free = this.free, sens = I.sens; const dx = inp.dx * sens, dy = inp.dy * sens; const ck = free ? 0.38 : this.act?.k === 'drill' ? 0.6 : 1; this.ay -= dx * ck; this.ap = clamp(this.ap - dy * ck, -1.35, 1.25); this.flick.x = damp(this.flick.x, dx / Math.max(dt, 1e-3), 16, dt); this.flick.y = damp(this.flick.y, -dy / Math.max(dt, 1e-3), 16, dt); if (free) { this.gx = clamp(this.gx + dx * 1.25, -1.25, 1.25); this.gy = clamp(this.gy - dy * 1.25, -1.1, 1.1); const l = Math.hypot(this.gx, this.gy); if (l > 1.25) { this.gx *= 1.25 / l; this.gy *= 1.25 / l; } }

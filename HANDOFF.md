@@ -52,6 +52,10 @@ are told to refresh.
   (entrances and deaths), `rivals.js` (the Hollow).
 - Music: `orchestra.js` (instruments), `pieces.js` (the tunes), `score.js` (plays them).
 - Story: `tale.js`. Three wins at the last field, then a choice. Saved in `save.tale`.
+- Reasons to come back: `mastery.js` (three moves per blade), `vows.js` (eight builds that
+  change the rules), `winters.js` (ladder after the first win, and field grades),
+  `things.js` + `landgoals.js` (two goals per land), `roads.js` (meetings on the road),
+  `marks.js` (boss pieces at the Camp, effects that live on the blade).
 
 ## Checking without a person
 

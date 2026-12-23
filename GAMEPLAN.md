@@ -51,7 +51,7 @@ Now: a premise, short lines in the camp book, and a two-line ending.
 - A real ending, and a different one for a different choice.
 - One or two sentences at a time. No walls of text.
 
-## 5. Reasons to come back
+## 5. Reasons to come back (done)
 
 Now: 105 verses, 22 relics, 14 omens, four blades, a daily hunt.
 The relics are the only thing you unlock for good.
@@ -72,6 +72,11 @@ The strongest part. Now it needs finish.
 - Weight in movement: starts, stops, turns, and hits that land differently by angle.
 - One landmark per land you can climb, enter or bring down.
 - Water edges, contact shadows and distant detail.
+- Rendering, without losing the ink: light taken from each land's own sky, metal, wet
+  ground, cloth and skin that answer light differently, depth haze, reflections, tone
+  mapping, bloom, temporal anti-aliasing, motion blur. Must stay fast.
+- Then a panel of hostile reviewers scores every part of the game. Fix and repeat until
+  it is 9 of 10 everywhere.
 
 ## 7. Things that break
 
