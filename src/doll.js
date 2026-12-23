@@ -1,0 +1,32 @@
+// A second you, out of sight, that tries things on so the page can show pictures of them.
+import * as THREE from 'three';
+import { v3 } from './util.js';
+import { palette } from './gfx.js';
+import { M } from './models.js';
+import { Rig, Mantle } from './rig.js';
+import { Outfit, hiltName } from './fit.js';
+import { shape } from './shapes.js';
+import { studio } from './studio.js';
+import { whole, col } from './look.js';
+import { stance, hands, legs } from './stance.js';
+import { FORMS } from './player.js';
+import { WOLVES } from './beasts.js';
+
+const noScene = { scene: { add() {}, remove() {} }, shadowScene: { add() {}, remove() {} } }, FLAT = () => 0, ZERO = v3();
+// a round bar of light, for the wave
+let bar = null; const rod = () => bar || (bar = (() => { const g = new THREE.CylinderGeometry(1, 1, 1, 7, 1).rotateX(Math.PI / 2).translate(0, 0, 0.5), n = g.attributes.position.count, w = new Float32Array(n * 4), a = new Float32Array(n * 2); for (let i = 0; i < n; i++) { w[i * 4] = 1; a[i * 2] = 1; } g.setAttribute('slotW', new THREE.BufferAttribute(w, 4)); g.setAttribute('ao', new THREE.BufferAttribute(a, 2)); return g; })());
+export class Doll {
+  constructor(gfx) { this.st = studio(gfx); this.items = []; const to = { push: (g, e, row) => { this.items.push({ g, m: new THREE.Matrix4().fromArray(e), row }); } }; this.rig = new Rig('hero', 1); this.mantle = new Mantle(noScene, 0); this.fit = new Outfit(null, 'doll', this.rig, this.mantle, to); this.fit.lv = 2; const s = () => ({ hand: { p: v3() }, dir: { p: v3(0, 1, 0) } });
+    this.P = { look: {}, g: { app: { state: 'menu' } }, pos: v3(), vel: v3(), yaw: 0, rig: this.rig, fit: this.fit, bl: [s(), s()], m: { reach: 1 }, armed: true, grounded: true, F0: FORMS.fang }; this.o = { pos: this.P.pos, vel: ZERO, H: FLAT, handL: v3(), handR: v3(), gripL: v3(), gripR: v3(), look: v3(0, 0, 1) }; }
+  // stand: a stance, or nothing for arms at the sides
+  pose(l, stand) { const P = this.P, o = this.o, rig = this.rig; P.look = { stance: stand || 'ready' }; P.F0 = FORMS[l.form]; P.stW = stand && stand !== 'ready' ? 1 : 0; rig.first = true; rig.crouch = 0; rig.ph = 0; for (let i = 0; i < 14; i++) { Object.assign(o, { yaw: 0, grounded: true, stance: 0.62, crouch: 0, kneel: 0, chestYaw: 0, chestPitch: 0, chestRoll: 0, flip: 0, sink: 0 }); o.look.set(0, 0, 1); const b = P.bl[0]; b.hand.p.set(-0.12, 1.02 * rig.k, 0.36); b.dir.p.set(0.35, 0.86, 0.36).normalize(); P.bl[1].hand.p.set(0.2, 1.02 * rig.k, 0.34); P.bl[1].dir.p.set(0.1, 0.9, 0.42).normalize(); stance(P, o, 0.05, false); const D = b.dir.p; o.gripR.copy(D); o.gripL.copy(D); const hl = v3(), hr = v3().copy(b.hand.p); if (P.F0.dual) { hl.copy(P.bl[1].hand.p); o.gripL.copy(P.bl[1].dir.p); } else hl.copy(hr).addScaledVector(D, -0.12); o.handL = stand ? hl : null; o.handR = stand ? hr : null; if (stand) hands(P, o); else { o.gripL = v3(0, 0, 1); o.gripR = v3(0, 0, 1); } rig.solve(0.05, o); if (stand) legs(P); } if (!stand) this.fit.openL = this.fit.openR = true; }
+  hold(l, items) { const P = this.P, R = this.fit.rows, m = new THREE.Matrix4(), put = (p, D) => { const S = v3(1, 0, 0).addScaledVector(D, -D.x).normalize(), Y = v3().crossVectors(D, S).normalize(); m.makeBasis(S, Y, D).setPosition(p); items.push(...this.blade(l, m, R.W)); }; put(P.bl[0].hand.p, P.bl[0].dir.p); if (P.F0.dual) put(P.bl[1].hand.p, P.bl[1].dir.p); }
+  blade(l, m, row) { const F = FORMS[l.form], n = hiltName(l, l.form), out = [{ g: n ? shape(n, 2) : M[F.model].geo, m: m.clone(), row }], c = parseInt(col(l, 'blade').slice(1), 16), w = palette('dollwave', [[c, 0.82], c, c, c]), W = l.form === 'maul' ? 0.13 : 0.05, z = { fang: 0.17, twins: 0.17, jaw: 0.47, maul: 0.22 }[l.form]; for (const d of l.form === 'jaw' ? [1, -1] : [1]) for (const q of [1, -1]) out.push({ g: rod(), m: m.clone().multiply(new THREE.Matrix4().makeScale(this.thick || 0.013, this.thick || 0.013, F.len * d).setPosition(q * W, 0, z * d)), row: w }); return out; }
+  // dress, stand, let the cloth fall, and hand back everything there is to draw
+  wear(look, { stand = null, opt = {}, cloth = false, armed = false } = {}) { const l = this.l = whole(look); this.fit.set(l, opt); this.pose(l, stand); this.items.length = 0; this.fit.blink = 9; this.fit.gz = [0, 0]; this.fit.shut = this.fit.shut && !!stand; const Mn = this.mantle; if (cloth) { Mn.t = 4; Mn.reset(); for (let i = 0; i < 34; i++) { Mn.update(1 / 30, this.rig, FLAT); if (i < 12) this.fit.sim(1 / 30); } } else for (let i = 0; i < 10; i++) this.fit.sim(1 / 30); Mn.show(cloth, cloth); this.fit.draw(this.rig, 0, null, 0, 0, 0); const it = this.items.slice(); if (cloth) for (const n of ['hood', 'cape', 'skirt']) { const c = Mn[n]; if (c && (cloth === true || cloth === n)) it.push({ g: c.g, row: c.mat.uniforms.uP.value.x, cloth: true }); } if (armed) this.hold(l, it); return it; }
+  // from: angle round the figure, how high above, how far. at: bone and offset
+  shot(items, { p = 1, o = [0, 0, 0], a = 0.5, up = 0.12, d = 1, fov = 24, size = 168 } = {}) { const at = v3(...o); if (p >= 0) at.applyMatrix4(this.rig.mats[p]); else at.multiplyScalar(this.rig.k); return this.st.shot(items, v3(at.x + Math.sin(a) * d, at.y + up * d, at.z + Math.cos(a) * d), at, { fov, size }); }
+  lone(n, row, { a = 0.6, up = 0.2, pad = 2.55, size = 168, g = null, extra = [], fov = 24 } = {}) { g = g || shape(n, 2); const c = g.boundingBox.getCenter(v3()), r = g.boundingBox.getSize(v3()).length() / 2, D = r * pad * 1.0 / Math.tan(fov * 0.00873) / 2.3; return this.st.shot([{ g, row }, ...extra], v3(c.x + Math.sin(a) * D, c.y + D * up, c.z + Math.cos(a) * D), c, { size, fov }); }
+  hilt(l, size) { const m = new THREE.Matrix4().makeRotationZ(-0.5).multiply(new THREE.Matrix4().makeRotationY(0.35)).multiply(new THREE.Matrix4().makeRotationX(-Math.PI / 2)), f = l.form, z = f === 'jaw' ? 0.42 : f === 'maul' ? 0.3 : 0.12, c = v3(0, 0, z).applyMatrix4(m), d = f === 'maul' ? 2.6 : f === 'jaw' ? 1.9 : 1.35; const it = this.blade(l, m, this.fit.rows.W); if (f === 'twins') it.push(...this.blade(l, new THREE.Matrix4().makeRotationZ(1.0).multiply(m), this.fit.rows.W)); return this.st.shot(it, v3(c.x, c.y, c.z + d), c, { size, fov: 24 }); }
+  wolf(k, size) { const c = WOLVES[k].cols.map(h => parseInt(h.slice(1), 16)), row = palette('dollwolf', [c[0], c[1], c[2], [c[3], 0.95]]); return this.lone('', row, { g: M.wolfHead.geo, a: 0.75, up: 0.12, pad: 2.1, size }); }
+}
