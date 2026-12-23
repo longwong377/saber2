@@ -4,6 +4,7 @@ import { Mate, ROLES, rankOf } from './pack.js';
 import { M } from './models.js';
 import { pal } from './gfx.js';
 import { ik2, limbMat } from './rig.js';
+import { emFolk } from './emotes.js';
 const _a = v3(), _b = v3(), _c = v3(), _d = v3(), _e = v3(), _h = v3(), _g = v3(), _m = new M4(), _q = new Q4(), _s = v3(), _op = v3();
 const put = (hr, ch, R, F, r, y, f) => hr.copy(ch).addScaledVector(R, r).addScaledVector(F, f).addScaledVector(UP, y);
 // how long each thing holds someone, and how much they want to do it
@@ -72,7 +73,7 @@ export class Folk extends Mate {
     if (this.lying) return;
     if (this.flinch > 0) { const q = smooth(0, 0.2, this.flinch); o.crouch += 0.35 * q; o.chestPitch -= 0.2 * q; hl.lerp(put(_d, ch, R, F, -0.16, 0.2, 0.36), q); hr.lerp(put(_d, ch, R, F, 0.16, 0.16, 0.38), q); }
     if (this.ack > 0) { const q = smooth(0, 0.2, this.ack) * smooth(1.2, 0.9, this.ack); hr.lerp(put(_d, ch, R, F, 0.24 + Math.sin(this.ack * 11) * 0.07, 0.42, 0.14), q); }
-    if (this.nod > 0) o.chestPitch += 0.18 * Math.sin(this.nod * Math.PI); }
+    if (this.nod > 0) o.chestPitch += 0.18 * Math.sin(this.nod * Math.PI); if (this.em) emFolk(this, o, hl, hr, dt); }
   pose(dt) { super.pose(dt); const m = this.legs_; if (!m || this.cd > 60) return; const J = this.rig.J, k = this.k, F = this.dir, w = this.g.w; const L = _g.set(F.z, 0, -F.x); for (const i of [0, 1]) { const s = i ? -1 : 1, hip = i ? J.hipR : J.hipL, kn = i ? J.kR : J.kL, an = i ? J.aR : J.aL; if (m === 'cross') { kn.copy(hip).addScaledVector(F, 0.3).addScaledVector(L, s * 0.27); kn.y = this.pos.y + 0.17; _c.copy(this.pos).addScaledVector(F, 0.34 - i * 0.12).addScaledVector(L, -s * 0.1); _c.y = this.pos.y + 0.07; an.copy(_c); } else { const b = (this.sd + i * 5) % 3 * 0.07; _c.copy(this.pos).addScaledVector(F, 0.46 + b).addScaledVector(L, s * 0.15); _c.y = (this.act?.fy ?? w.H(_c.x, _c.z)) + 0.1; _e.copy(F).addScaledVector(L, s * 0.2).addScaledVector(UP, 0.7); ik2(hip, _c, 0.46 * k, 0.46 * k, _e, kn, an); } limbMat(this.rig.mats[9 + i], hip, kn, F, k, k); limbMat(this.rig.mats[11 + i], kn, an, F, k, k); _d.copy(an); _d.y -= 0.1; limbMat(this.rig.mats[13 + i], an, _d, F, k, k); } }
   draw() { super.draw(); if (this.dead || this.inPod || !this.g.gfx.cull(this.pos.x, this.pos.y + 1, this.pos.z, 2.6) || this.cd > 45) return; const rig = this.rig; const l = this.cd > 14 ? 1 : 0; const at = (h, i) => { const [n, row, s = 1, d, off = 0] = h; const e = rig.mats[i].elements; const w = i === 8 ? rig.J.wR : rig.J.wL, el_ = i === 8 ? rig.J.eR : rig.J.eL; _a.subVectors(w, el_).normalize().multiplyScalar(0.07).add(w); void e; if (d) { if (n === 'cHammer') { _q.setFromUnitVectors(ZF, d); } else _q.setFromUnitVectors(UP, d); _a.addScaledVector(d, off); } else _q.identity(); _m.compose(_a, _q, _s.set(s, s, s)); M[n].draw(_m.elements, l, row, 0, 0, 0); }; if (this.holdL) at(this.holdL, 7); if (this.holdR) at(this.holdR, 8); if (this.holdC) { const [n, row, s] = this.holdC; _m.makeRotationY(this.yaw).scale(_s.set(s, s, s)).setPosition(_a.copy(this.pos).addScaledVector(this.dir, 0.42).setY(this.pos.y + 1.0)); M[n].draw(_m.elements, l, row, 0, 0, 0); } if (this.spear) drawSpear(rig.J.wR, this.spear, l, this.fs?.band); }
 }
