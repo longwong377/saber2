@@ -48,7 +48,7 @@ export class Voice {
   cost(id) { return VOICES[id].c * (this.rk(id) >= 1 ? 0.85 : 1); }
   cd(id) { return VOICES[id].cd * (this.rk(id) >= 2 ? 0.8 : 1) * this.p.m.cd; }
   top(id) { return this.rk(id) >= 3; }
-  used(id, n = 1) { const a = this.rk(id); this.use[id] = (this.use[id] || 0) + n; const b = this.rk(id); if (b > a && mine(this.p)) { this.g.hud?.note(VOICES[id].n.toUpperCase() + ' ' + 'I'.repeat(b)); this.g.au.play('perfect', this.p.pos); } }
+  used(id, n = 1) { this.last = id; const a = this.rk(id); this.use[id] = (this.use[id] || 0) + n; const b = this.rk(id); if (b > a && mine(this.p)) { this.g.hud?.note(VOICES[id].n.toUpperCase() + ' ' + 'I'.repeat(b)); this.g.au.play('perfect', this.p.pos); } }
 
   update(dt, I, ok) {
     const p = this.p, g = this.g;
