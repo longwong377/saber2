@@ -1,0 +1,53 @@
+// A crowd that keeps time. Every blow lands on the drums of the land you are in, so you can hear it coming.
+// The guns aim together, speak together on the first beat and then have to load; the blades come in one after another between.
+// The deeper the hunt, the more of the drums they play.
+import { v3, hex, clamp, smooth, rnd, UP } from './util.js';
+import { rhythm, PIECES } from './pieces.js';
+const HOT = hex(0xffe2a8).multiplyScalar(3.4), RED = hex(0xff5a30).multiplyScalar(3.4), _a = v3(), _b = v3();
+export const FLY = 34, AIM = 0.85; // how fast a shot travels, and how long they hold their aim
+export class Crowd {
+  constructor(g) { this.g = g; this.t = 3; this.v = null; this.n = 0; this.now = 0; this.pos = 0; this.dp = 0; this.R = null; this.inc = []; }
+  // ---- the beat. The music leads; with no music the field counts for itself
+  tick(dt) { const g = this.g, c = g.au?.place?.(), k = c?.k || (PIECES[g.w.key] ? g.w.key : 'theme'), s = g.mode?.stage ?? 0; const key = k + s + g.players.length; if (this.key !== key) { this.key = key; this.R = rhythm(k, this.every(s)); } const R = this.R, N = R.n * 2; let now, pos; if (c) { now = c.t; pos = c.i; } else { now = g.time; pos = (g.time / R.st) % N; } let d = pos - this.pos; if (d < -N / 2) d += N; this.dp = d > 0 && d < 1 ? d : Math.min(1, dt / R.st); this.pos = pos; this.now = now; this.src = c ? 1 : 0;
+    // every blow on its way to somebody. The edge is heard before it falls
+    if (this.inc.length) this.inc = this.inc.filter(b => { const l = b.land - now; if (b.f.dead || b.a && b.f.atk !== b.a || !b.a && b.f.stagT > 0 || l < -0.12) return false; if (!b.gl && l < this.ting) { b.gl = 1; g.au.play('glint', b.f.pos, 1); } return true; }); }
+  // it has begun
+  call(f, wait) { const g = this.g, b = { f, p: f.tgt, a: f.atk || null, t0: this.now, land: this.now + wait, gl: 0 }; if (b.p?.isPlayer) { this.inc.push(b); g.telegraph(f, wait); } return b.land; }
+  // seconds from one blow to the next, on the whole
+  every(s) { const g = this.g; return Math.max(0.55, 2.3 * Math.pow(0.895, s) / Math.pow(g.mod.aggr ?? 1, 0.8) / (1 + 0.3 * (g.players.length - 1))); }
+  // the edge is heard one beat ahead of the blow, or two where the beat is quick
+  get ting() { const st = this.R?.st ?? 0.36; return st * Math.ceil(0.33 / st) + 0.012; }
+  // does a drum fall exactly this many seconds from now? set: blows, all or big
+  on(wait, set = 'blows') { const R = this.R; if (!R) return true; if (this.g.mute) return Math.random() < 0.02; const q = this.pos + wait / R.st, s = Math.floor(q); return q - s < Math.max(0.02, this.dp * 1.5) && R[set].has(s % (R.n * 2)); }
+  // seconds until the first drum at least this far off
+  next(wait, set = 'blows') { const R = this.R; if (!R) return wait; const N = R.n * 2; for (let s = Math.ceil(this.pos + wait / R.st), q = 0; q <= N; s++, q++) if (R[set].has(s % N)) return (s - this.pos) * R.st; return wait; }
+  // who fights by the drums: the many. The few who can fight alone keep their own time
+  led(f) { const g = this.g; return f.team === 1 && !!f.tgt?.isPlayer && !g.war && !g.big && !f.T.duel && !f.T.boss && !f.isRival && !g.net?.client; }
+  // seconds to the next of the even beats, m steps apart, for those who drum
+  even(m, wait = 0.3) { const st = this.R?.st ?? 0.31; let s = Math.ceil((this.pos + wait / st) / m) * m; return (s - this.pos) * st; }
+  // may this one begin a blow that takes `wait` to land? One drum, one blow
+  may(f, wait, near) { const g = this.g, p = f.tgt; if (!this.on(wait, near ? 'all' : 'blows')) return false; const at = this.now + wait; if (Math.abs(at - (p.landAt ?? -9)) < 0.3 || this.v && this.v.p === p && Math.abs(at - this.v.land) < 0.42) return false; p.landAt = at; g.tok.add(f); return true; }
+  // time lost to a blow that stopped the world is made up again, so that it still lands on the drum
+  keep(a, left, dt) { const r = a.land - this.now; return this.g.slow < 0.85 || this.g.stop > 0 || r > 3 || r < -1 ? dt : dt * clamp(left / Math.max(0.02, r), 0.72, 1.45); }
+  // whose gun waits for the word. Great wars keep their own time
+  leads(f) { return f.team === 1 && f.T.gun === 'needler' && !this.g.war && !this.g.big && !this.g.net?.client; }
+  // is a volley about to land on this one?
+  due(p) { const v = this.v; return !!v && v.p === p && v.at - this.g.time < 0.8; }
+  update(dt) {
+    const g = this.g; this.tick(dt); if (g.war || g.big || g.net?.client) { this.v = null; return; } const v = this.v; if (v && !v.gone) v.at = g.time + Math.max(0, v.land - this.now);
+    if (v) { v.l = v.l.filter(f => !f.dead && f.vol === v && !(f.stagT > 0) && !f.held); if (v.p.dead || v.p.away) { for (const f of v.l) this.free(f, 0.4); this.v = null; this.t = 2; return; }
+      if (!v.rang && v.p.isPlayer && v.l.length && g.time > v.at - 0.42) { v.rang = 1; g.fx.ring(_a.copy(v.p.pos).setY(v.p.pos.y + 1.1), UP, 3.4, 0.55, 0.12, 0.42, HOT, 0.8); }
+      if (!v.l.length || g.time > v.at + 0.5) { this.v = null; const alone = !g.fighters.some(f => f.team === 1 && !f.dead && !f.T.gun && f.T.reach && f.pos.distanceToSquared(v.p.pos) < 300); this.t = (alone ? rnd(2.2, 3) : rnd(3.6, 5)) / Math.max(0.6, g.mod.aggr ?? 1); } return; }
+    this.t -= dt; if (this.t > 0) return; this.t = 0.4; const by = new Map(); for (const f of g.fighters) { const p = f.tgt; if (f.dead || !p || p.dead || f.rel > 0 || f.noGun || f.stagT > 0 || f.held || f.rise > 0 || !(f.grounded || f.T.fly) || !this.leads(f)) continue; if (f.pos.distanceToSquared(p.pos) > (f.T.range + 3) ** 2) continue; let l = by.get(p); if (!l) by.set(p, l = []); l.push(f); }
+    let p = null, best = 0; for (const [q, l] of by) { const k = l.length * (q.isPlayer ? 3 : 1) * rnd(0.6, 1); if (k > best) { best = k; p = q; } } if (!p) { this.w = 0; return; } if (by.get(p).length < 3 && (this.w = (this.w || 0) + 0.4) < 2.4) return; if (p.isPlayer && g.crossed(p)) { this.t = 0.12; return; } this.w = 0;
+    // they fire from one side, whichever you are most likely to be looking at
+    const F = p.F, away = (f) => { const x = f.pos.x - p.pos.x, z = f.pos.z - p.pos.z; return Math.atan2(x, z); }, off = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b))); let l = by.get(p); const look = F ? Math.atan2(F.x, F.z) : rnd(0, 6.28), lead = l.slice().sort((a, b) => off(away(a), look) - off(away(b), look))[Math.random() < 0.75 ? 0 : Math.random() * l.length | 0], A = away(lead);
+    l = l.filter(f => off(away(f), A) < 1.15).sort((a, b) => a.pos.distanceToSquared(p.pos) - b.pos.distanceToSquared(p.pos)).slice(0, Math.round((g.mod.guns ?? 3) * 1.4 + 1)); const far = Math.max(...l.map(f => f.pos.distanceTo(p.pos))); const w = this.next(AIM + far / FLY, 'big'); this.v = { p, l, at: g.time + w, land: this.now + w, t0: g.time, n: l.length, id: ++this.n, back: 0 };
+    const c = v3(); for (const f of l) { f.vol = this.v; f.tele = 1; f.volJ = rnd(-0.02, 0.02); c.add(f.pos); } c.divideScalar(l.length); g.au.play('warn', c); if (p.isPlayer) g.telegraph(lead); }
+  free(f, load = rnd(1.9, 2.7)) { f.vol = null; f.tele = 0; f.rel = load / Math.max(0.7, this.g.mod.aggr ?? 1); }
+  // one gun: wait, take aim with the others, fire so that every shot lands at once, load
+  gun(f, dt, d) {
+    const g = this.g, t = f.tgt; t.center ? t.center(_b) : _b.copy(t.pos); f.aimP.lerp(_b, 1 - Math.exp(-9 * dt)); f.fireT = 1; const v = f.vol; if (f.rel > 0) { f.rel -= dt; f.hold = !f.T.fly; f.tele = 0; if (Math.random() < dt * 5) g.fx.p(1, f.pos.x, f.pos.y + (f.T.fly ? -0.2 : 1), f.pos.z, rnd(-0.4, 0.4), 1.4, rnd(-0.4, 0.4), 0.1, 0.7, RED); return; }
+    if (!v) { f.hold = false; f.tele = 0; return; } if (this.v !== v) { this.free(f, 0.5); return; } f.hold = true; const k = clamp((g.time - v.t0) / Math.max(0.1, v.at - d / FLY - v.t0)), m = f.muzzle(v3()); g.fx.glow(m, k > 0.75 ? HOT : RED, 0.12 + 0.34 * k * k, 0.05, 0.5 + k); if (k < 0.98) g.fx.line([m, _a.copy(m).lerp(f.aimP, smooth(0, 0.7, k) * 0.92).clone()], 0.006 + 0.01 * k, RED, 0.16 + 0.3 * k);
+    if (g.time < v.at + f.volJ - d / FLY) return; v.gone = 1; _b.copy(f.aimP); if (t.vel) _b.addScaledVector(t.vel, d / FLY * 0.5); const sp = (g.mod.spread ?? 1) * g.w.murk() * d * 0.012; _b.x += rnd(-sp, sp); _b.y += rnd(-sp, sp) * 0.5; _b.z += rnd(-sp, sp); const b = g.fire(m, _b.sub(m).normalize(), { sp: FLY, dmg: f.dmg * 1.35, team: f.team, src: f }); b.vol = v; f.recoil = 1; this.free(f); }
+}

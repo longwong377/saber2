@@ -40,6 +40,8 @@ export class Audio {
   tune(r, sc) { this.root = r; this.scale = sc; }
   music(k, full = 0) { if (this.score && k) this.score.play(k, full); }
   sting(k) { this.score?.sting(k); }
+  place() { return this.on && this.c.state === 'running' ? this.score?.place() ?? null : null; }
+  sing(i) { if (this.on) this.score?.sing(i); }
   // the Camp's own hands, on the same instruments
   _pluck(f, t, g, i) { const m = 69 + 12 * Math.log2(f / 440); this.score?.note(this.score.hand, i || (m < 50 ? 'bass' : 'saz'), m, t, 0.5, Math.min(0.9, g * 7)); }
   _drum(t, g, lo) { this.score?.note(this.score.hand, lo ? 'dum' : 'tek', -1, t, 1, Math.min(1, g * 2.4)); }
@@ -115,6 +117,8 @@ const SFX = {
   swap: { g: 0.4, d: 0.5, f: (a, o, t) => { a.osc(o, 'triangle', a.note(7, 0), a.note(0, 0), t, 0.02, 0.25, 0.6); a.osc(o, 'sine', a.note(0, 1), a.note(0, 1) * 0.98, t + 0.05, 0.03, 0.3, 0.35); } },
   shell: { g: 0.6, d: 0.9, f: (a, o, t) => { [0, 4, 7].forEach(n => a.osc(o, 'triangle', a.note(n, 0), a.note(n, 0) * 1.01, t, 0.06, 0.3, 0.7)); } },
   parry: { g: 0.9, d: 1.4, f: (a, o, t) => { const f = a.note(0, 1); for (const [m, g] of [[1, 0.6], [1.5, 0.4], [2.76, 0.3], [5.4, 0.18]]) a.osc(o, 'sine', f * m, f * m * 0.995, t, 0.001, g, 1.1 / m + 0.2); a.noise(o, 'highpass', 5000, 2000, 1, t, 0.001, 0.7, 0.07); a.osc(o, 'sine', 210, 42, t, 0.001, 0.9, 0.25); } },
+  // light along an edge, the moment before it falls
+  glint: { g: 0.34, d: 0.4, f: (a, o, t, k) => { const f = a.note(4, 2); a.osc(o, 'sine', f, f, t, 0.002, 0.5 * k, 0.3); a.osc(o, 'sine', f * 2.01, f * 2, t, 0.001, 0.3 * k, 0.16); a.noise(o, 'highpass', 8000, 6000, 1, t, 0.001, 0.22 * k, 0.03); } },
   warn: { g: 0.4, d: 0.4, f: (a, o, t) => { a.osc(o, 'sine', 1900, 2500, t, 0.09, 0.4, 0.2); } },
   ui: { g: 0.28, d: 0.15, f: (a, o, t) => { a.osc(o, 'triangle', a.note(4, 1), a.note(4, 1), t, 0.002, 0.4, 0.07); } }, uiGo: { g: 0.5, d: 0.8, f: (a, o, t) => { [0, 2, 4, 6].forEach((n, i) => a.osc(o, 'triangle', a.note(n, 1), a.note(n, 1), t + i * 0.045, 0.002, 0.35, 0.5)); a.osc(o, 'sine', 120, 40, t, 0.002, 0.6, 0.4); } },
   bite: { g: 1.12, d: 0.4, f: (a, o, t) => { a.noise(o, 'bandpass', 420, 160, 2.4, t, 0.03, 1, 0.2); a.osc(o, 'sawtooth', 92, 60, t, 0.02, 0.5, 0.22); } }, heal: { g: 0.4, d: 1, f: (a, o, t) => [0, 2, 4, 7].forEach((n, i) => a.osc(o, 'sine', a.note(n, 1), a.note(n, 1), t + i * 0.07, 0.03, 0.3, 0.5)) },

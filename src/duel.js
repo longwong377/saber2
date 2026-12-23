@@ -26,6 +26,7 @@ export function meet(p, f, at, d) {
   // swinging without pause is no defence against one who knows how to fight
   if (master(f) && (!a?.solo || f.atk?.ans)) return false;
   if (a?.k === 'slash' && a.t < a.dur * 0.62) { const c = s ? Math.cos(a.ang) * -s[0] + Math.sin(a.ang) * s[1] : 0.6;
+    if (!(a.gap > 0.42) && !f.T.duel) return false; // a cut thrown on time turns the blow. One of many that happened to be in the air does not
     if (c > 0.35 || !f.T.duel) { counter(p, f, at); return true; }
     if (!p.lock_ && f.T.duel && !g.net?.client && !(p.lockCd > p.t)) { p.lock_ = new Lock(g, p, f); g.actors.push(p.lock_); return true; }
     g.fx.sparks(at, p.F, 22, C.hot, 10); g.au.play('clash', at); p.recoil(0.8); p.strike(0.8, at); g.shake(0.25); return true; }

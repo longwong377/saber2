@@ -8,6 +8,7 @@ import { Chart } from './minimap.js';
 import { drawRigs } from './machines.js';
 const BONE = '#f6ecd8', INK = '#1b1114', EMBER = '#ff8f3e', GOLD = '#f0bd55', VIO = '#c08bff';
 const _p = v3(), _q = v3();
+const STARS = [[0.04, 1], [0.13, 0.7], [0.2, 0.46], [0.08, 0.2], [0.34, 0.3], [0.5, 0.24], [0.67, 0.12], [0.86, 0], [0.7, 0.3], [0.94, 0.2], [0.68, 0.54], [0.6, 1]];
 const D = "'Reem Kufi',sans-serif", B = "'Alegreya Sans',sans-serif";
 let BLOOD = '#d23a30', WARN = '#ff3020', HOT = '#ff7a4a', SOON = '#ffb050';
 // the colour that means harm, for eyes that do not see red
@@ -28,6 +29,11 @@ export class Hud {
   // the loud things, in words, with the side they came from
   hear(n, p) { const t = HEARD[n]; if (!t) return; const l = this.heard ||= [], e = this.app.au.ear; let s = ''; if (p) { const x = (p.x - e.x) * e.rx + (p.z - e.z) * e.rz, d = Math.hypot(p.x - e.x, p.z - e.z); if (d > 70) return; s = d < 3 || Math.abs(x) < d * 0.35 ? '' : x > 0 ? ' \u25b6' : '\u25c0 '; } const w = s[0] === '\u25c0' ? s + t : t + s, q = l.find(o => o.w === w); if (q) q.t = 0; else { l.push({ w, t: 0 }); if (l.length > 3) l.shift(); } }
   words(k, dt) { const l = this.heard; if (!l?.length) return; l.forEach((q, i) => { q.t += dt; this.txt(q.w, this.w / 2, this.h - (112 + i * 25) * k, 19 * k, B, BONE, 'center', smooth(1.9, 1.5, q.t), 0.28); }); this.heard = l.filter(q => q.t < 1.9); }
+  // the tune so far: twelve stars in the shape of a wolf with its head back
+  stars(p, x, y, k, dt) { const S = p.wsong, c = this.x; if (!S) return; const g = p.g, W = 78 * k, H = 62 * k, n = S.n, done = clamp(1 - (g.time - S.full - 0.9) / 0.8) * (g.time - S.full < 3 ? 1 : 0); S.lit = Math.max(0, S.lit - dt * 2.2); this.stA = damp(this.stA ?? 0, n || done || g.combat > 0.2 ? 1 : 0.35, 3, dt); const at = (i) => [x + STARS[i][0] * W, y + STARS[i][1] * H], upto = done ? 12 : n; c.save(); c.globalAlpha = this.stA; c.lineCap = 'round';
+    if (upto > 1) { c.beginPath(); c.moveTo(...at(0)); for (let i = 1; i < upto; i++) c.lineTo(...at(i)); c.lineWidth = 4.5 * k; c.strokeStyle = INK; c.stroke(); c.lineWidth = (done ? 2.6 : 1.7) * k; c.strokeStyle = done ? '#fff3d0' : GOLD; c.stroke(); }
+    for (let i = 0; i < 12; i++) { const [a, b] = at(i), on = i < upto, new_ = on && i === n - 1 && !done ? S.lit : 0, r = (on ? 3 + 5 * new_ : 1.7) * k; c.beginPath(); c.arc(a, b, r + 1.8 * k, 0, TAU); c.fillStyle = INK; c.fill(); c.beginPath(); c.arc(a, b, r, 0, TAU); c.fillStyle = on ? new_ > 0.3 || done ? '#fffdf0' : '#ffdf90' : 'rgba(246,236,216,.5)'; c.fill(); }
+    const f = g.time - (S.fallT ?? -9); if (f < 0.9 && S.fell) for (let i = 0; i < S.fell; i++) { const q = at(Math.min(11, n + i)); c.globalAlpha = this.stA * (1 - f / 0.9); c.beginPath(); c.arc(q[0] + (i - 1) * 6 * k * f, q[1] + 90 * k * f * f, 2.6 * k, 0, TAU); c.fillStyle = '#d98a5a'; c.fill(); } c.restore(); }
   // a hand-cut bar: slanted ends, ink edge
   bar(x, y, w, h, v, col, back, lag) { const c = this.x, s = h * 0.7; const shp = (a, b) => { c.beginPath(); c.moveTo(x + a + s, y); c.lineTo(x + b + s, y - 0.5); c.lineTo(x + b, y + h); c.lineTo(x + a, y + h + 0.5); c.closePath(); }; shp(-2, w + 2); c.lineWidth = h > 6 ? 5 : 4; c.strokeStyle = INK; c.stroke(); c.fillStyle = 'rgba(27,17,20,.62)'; c.fill(); if (lag > v) { shp(w * v, w * lag); c.fillStyle = back || BLOOD; c.fill(); } if (v > 0.004) { shp(0, w * v); c.fillStyle = col; c.fill(); } }
   proj(p, cam) { _p.copy(p).project(cam); return [(_p.x * 0.5 + 0.5) * this.w, (-_p.y * 0.5 + 0.5) * this.h, _p.z < 1]; }
@@ -41,6 +47,7 @@ export class Hud {
     { const rk = p.rank(), hx = x0 + 6 * k, hy = y0 - 21 * k; for (let i = 0; i < 4; i++) { const v = clamp(p.harm / 25 - i); this.bar(hx + i * 47 * k, hy, 39 * k, 5 * k, p.rage > 0 ? 1 : v, p.rage > 0 ? '#ffe9b0' : v >= 1 ? GOLD : '#b98a4a', GOLD, 0); } if (tc && p.rage <= 0) { /* it is a button there */ } else if (p.harm >= 99.5 && p.rage <= 0) { const s = 1 + 0.06 * Math.sin(g.app.now * 8); this.txt(cue(g.input.keys?.howl || 'KeyG') + '  HOWL', hx + 2 * k, hy - 22 * k, 24 * k * s, D, GOLD, 'left'); } else if (p.rage > 0) this.txt('HOWLING ' + Math.ceil(p.rage), hx, hy - 22 * k, 22 * k, D, '#ffe9b0', 'left'); void rk; }
     if (g.wolves.length) { const wf = g.wolves.find(q => q.owner === p); if (wf && (wf.dead || wf.hp < wf.maxhp * 0.98)) { this.bar(x0 + 220 * k, y0 - 21 * k, 80 * k, 5 * k, wf.dead ? 1 - wf.down / 14 : wf.hp / wf.maxhp, wf.dead ? '#8a7a6a' : '#e07a52', BLOOD, 0); } }
     this.beasts(p, g, cam, cx, cy, x0, y0 + (tc ? 124 * k : 0), k); drawRigs(this, p, g, cam, k);
+    this.stars(p, x0 + 352 * k * Math.min(1.35, Math.max(1, p.maxhp / 100)), y0 - (tc ? 6 : 34) * k, k, dt);
     // ---- the voice, right side
     if (!tc) this.icons(p, g, w - 44 * k, h - 52 * k, k); if (p.hearT > 0) this.bones(g, p, cam); this.duel(p, g, cam, cx, cy, k); if (p.aimC) mark(c, p.aimC, cx, cy + 74 * k, 16 * k, GOLD, INK);
     // ---- the task
@@ -55,7 +62,7 @@ export class Hud {
     if (t && !t.T.boss && !t.isRival && t.pos.distanceTo(p.pos) < 40) { t.center(_q); _q.y = t.pos.y + (t.h || 1) + 0.45; const [sx, sy, ok] = this.proj(_q, cam); if (ok && t.hp < t.maxhp) { this.bar(sx - 22 * k, sy, 44 * k, 4 * k, clamp(t.hp / t.maxhp), '#ff7a5a', '#fff', 0); if (t.T.duel || t.T.shield) this.bar(sx - 22 * k, sy + 8 * k, 44 * k, 3 * k, clamp(t.T.shield && t.shieldHp > 0 ? t.shieldHp / (t.T.guard ?? 110) : t.poise / t.poiseMax), GOLD, GOLD, 0); } }
     // ---- danger: who is swinging, who hit you
     const arc = (dx, dz, col, a, R, wd) => { const f = dx * p.FF.x + dz * p.FF.z, s = dx * p.Rt.x + dz * p.Rt.z; const an = Math.atan2(-f, s); c.globalAlpha = a; for (const [cl, l] of [[INK, wd + 4], [col, wd]]) { c.strokeStyle = cl; c.lineWidth = l; c.beginPath(); c.arc(cx, cy, R, an - 0.2, an + 0.2); c.stroke(); } c.globalAlpha = 1; };
-    for (const a of g.arrows) { const dx = a.f.pos.x - p.pos.x, dz = a.f.pos.z - p.pos.z, l = Math.hypot(dx, dz) || 1; if (l < 16) arc(dx / l, dz / l, a.f.T.shield || a.f.T.boss ? WARN : SOON, smooth(0, 0.15, a.t), 74 * k * (1 + a.t * 0.35), 4 * k); }
+    for (const a of g.arrows) { const dx = a.f.pos.x - p.pos.x, dz = a.f.pos.z - p.pos.z, l = Math.hypot(dx, dz) || 1; if (l < 16) arc(dx / l, dz / l, a.f.T.shield || a.f.T.boss ? WARN : SOON, smooth(0, 0.12, a.t) * smooth(1.3, 0.8, a.t), 74 * k * (1 + a.t * 0.5), 4 * k); }
     for (const q of this.hits) { q.t += dt; arc(-q.x, -q.z, WARN, clamp(1.1 - q.t), 130 * k, 7 * k); } this.hits = this.hits.filter(q => q.t < 1.1);
     // ---- words
     this.notes.forEach((n, i) => { n.t += dt; const e = 1 - (1 - clamp(n.t / 0.18)) ** 3; this.txt(n.s, cx, cy + 92 * k + i * 27 * k + (1 - e) * 10, 23 * k * lerp(1.3, 1, e), D, GOLD, 'center', smooth(1.25, 0.85, n.t), 0.2, 2 * k); }); this.notes = this.notes.filter(n => n.t < 1.25);

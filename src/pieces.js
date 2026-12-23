@@ -41,6 +41,18 @@ export const PIECES = {
 };
 export const KEYS = Object.keys(PIECES);
 
+// how hard the drums fall on each step of one bar
+const LOUD = { dum: 1, tai: 1, stp: 1, tom: 0.95, tek: 0.9, stk: 0.9, anv: 0.9, clp: 0.8 };
+const pulse = (p) => p.pulse_ ||= (() => { const o = Array(p.n).fill(0); for (const d in p.dr || {}) { if (!LOUD[d]) continue; const q = p.dr[d], w = q.length <= p.n ? 1 : p.n / q.length; for (let i = 0; i < q.length; i++) if (q[i] !== '.' && Number.isInteger(i * w)) o[i * w] = Math.max(o[i * w], +q[i] * LOUD[d]); } return o; })();
+// Where, in two bars of it, a crowd strikes: as many of its own drums as come to one blow every T seconds, the loudest first
+export function rhythm(k, T) {
+  const p = PIECES[k] || PIECES.theme, n = p.n, st = 60 / p.e, o = pulse(p), lv = [...new Set(o)].filter(Boolean).sort((a, b) => b - a), at = (th, m = 0) => o.map((x, i) => x >= th ? i + m : -1).filter(i => i >= 0);
+  const opts = [[0]]; for (let a = 0; a < lv.length; a++) for (let b = a; b < Math.min(lv.length, a + 2); b++) opts.push([...at(lv[a]), ...at(lv[b], n)]);
+  let best = opts[0], m = 9; for (const q of opts) { const w = Math.abs(Math.log(2 * n * st / q.length / T)); if (w < m) { m = w; best = q; } }
+  return { n, st, blows: new Set(best), all: new Set([...at(3.9), ...at(3.9, n)]), big: new Set([...at(lv[0] - 2), ...at(lv[0] - 2, n)]) }; }
+// the wolf's tune in this piece's own key, as notes in a row
+export function tune(k) { const p = PIECES[k] || PIECES.theme, sc = M[p.mode]; return [WOLF_A, WOLF_B].flatMap(l => line(l, 8).map(([, d, i, b, o]) => [p.root + 24 + deg(sc, i) + (k === 'theme' ? b : 0) + 12 * o, d])); }
+
 const tok = (t) => { const m = /^(\d)([#b]?)(['|,]*)$/.exec(t); if (!m) throw new Error('note ' + t); let o = 0; for (const c of m[3]) o += c === "'" ? 1 : -1; return [+m[1] - 1, m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0, o]; };
 // a line of the notation to [start, length, step of the scale, bend, octave]
 export function line(s, n) { const out = []; let at = 0; s.split('|').forEach((b, i) => { const l = b.trim().split(/\s+/); if (l.length !== n) throw new Error('bar ' + (i + 1) + ' has ' + l.length); for (const t of l) { if (t === '_') { if (out.length) out[out.length - 1][1]++; } else if (t !== '.') out.push([at, 1, ...tok(t)]); else if (out.length) out[out.length - 1].shut = 1; at++; } }); return out; }
