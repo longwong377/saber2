@@ -147,7 +147,7 @@ void main(){ oV=vec4(vV,1.);
 #ifdef INST
  { float e=min(vC0,vC1); if(e<.022&&uKiln>-.5) c+=vec3(3.,1.1,.25)*vP.y*vP.y*smoothstep(.022,.0,e); }
 #endif
- float fl=vP.z; c=mix(c,vec3(2.2,1.9,1.6),clamp(fl,0.,1.)*.75);
+ float fl=clamp(vP.z,0.,1.); { float rm=1.-max(dot(n,V),0.); c=mix(c,c*1.12+vec3(2.3,1.8,1.3)*(.05+1.2*rm*rm),fl*.85); }
  float under=smoothstep(uWater+.05,uWater-.3,vW.y); c=mix(c,uFogC*.5,under*.6);
  oC=vec4(c,emi>0.?.25:1.); oN=vec4(n,vD); }`;
 const DEPTH_FS = /*glsl*/`precision highp float; in float vC0,vC1; flat in vec4 vP;
@@ -274,7 +274,7 @@ void main(){ vec2 uv=uv0,bu=uv; float bz=1e9; for(int i=0;i<5;i++){ vec2 u=uv+(i
  cur/=ws; m/=9.; vec3 sg=sqrt(max(q/9.-m*m,0.)); vec3 lo=max(mn,m-1.15*sg),hi=min(mx,m+1.15*sg); if(uK>.5||hu.x<0.||hu.x>1.||hu.y<0.||hu.y>1.){o=vec4(fy(cur),1.);return;}
  vec3 h=ty(hist(hu)); vec3 ce=.5*(lo+hi),ex=.5*(hi-lo)+1e-4,v=h-ce,av=abs(v/ex); float k=max(av.x,max(av.y,av.z)); float out1=clamp(k-1.,0.,1.); if(k>1.)h=ce+v/k; float sp=length(d/uPx); float al=mix(.075,.2,clamp(sp*.06,0.,1.)); al=mix(al,.3,out1*.5); vec3 c=fy(mix(h,cur,al)); if(!(c.r+c.g+c.b<1e5))c=fy(cur); o=vec4(c,1.); }`;
 // how far every point slid across the picture: mostly what things did themselves, a little of what the eye did
-const VELF = REPRO + /*glsl*/`void main(){ vec4 n=texture(tN,uv0); float z=n.w<=0.?3800.:n.w; vec3 p=at(uv0,z); vec2 now=uv0+uJ*.5,a=was(p),b=was(p-texture(tV,uv0).xyz); vec2 ob=(a-b)/uPx; vec2 v=(now-b)*mix(.36,1.,smoothstep(.4,2.5,length(ob)))*uK; float l=length(v*vec2(uPx.y/uPx.x,1.)),mx=.028; if(l>mx)v*=mx/l; if(a.x<-8.||b.x<-8.)v=vec2(0.); o=vec4(v,z,1.); }`;
+const VELF = REPRO + /*glsl*/`void main(){ vec4 n=texture(tN,uv0); float z=n.w<=0.?3800.:n.w; vec3 p=at(uv0,z); vec2 now=uv0+uJ*.5,a=was(p),b=was(p-texture(tV,uv0).xyz); vec2 ob=(a-b)/uPx; vec2 v=(now-b)*mix(.14,1.,smoothstep(.4,2.5,length(ob)))*uK; float l=length(v*vec2(uPx.y/uPx.x,1.)),mx=.028; if(l>mx)v*=mx/l; if(a.x<-8.||b.x<-8.)v=vec2(0.); o=vec4(v,z,1.); }`;
 const TILEF = REPRO + /*glsl*/`void main(){ vec2 b=vec2(0.); float m=0.; for(int y=0;y<8;y++)for(int x=0;x<8;x++){ vec2 v=texture(tT,uv0+(vec2(x,y)-3.5)*6.5*uPx).xy; vec2 e=v/uPx; float l=dot(e,e); if(l>m){m=l;b=v;} } o=vec4(b,0.,1.); }`;
 const BLURF = REPRO + /*glsl*/`void main(){ vec3 c=texture(tC,uv0).rgb; vec2 vm=texture(tH,uv0).xy; float L=length(vm/uPx); if(L<.9){o=vec4(c,1.);return;} vec4 s0=texture(tT,uv0); float j=fract(52.9829189*fract(dot(gl_FragCoord.xy+uFr*5.588238,vec2(.06711056,.00583715)))),l0=length(s0.xy/uPx); vec3 a=c; float w=1.;
  for(int i=0;i<10;i++){ float t=(float(i)+j)/10.-.5; vec2 u=uv0+vm*t; vec4 s=texture(tT,u); float dd=abs(t)*L,lq=length(s.xy/uPx); float f=clamp((s0.z-s.z)/(.02*s0.z+.05)+.5,0.,1.); float k=f*step(dd,lq*.5+.7)+(1.-f)*step(dd,l0*.5+.7); vec3 q=min(texture(tC,u).rgb,vec3(14.)); a+=q*k; w+=k; } o=vec4(a/w,1.); }`;

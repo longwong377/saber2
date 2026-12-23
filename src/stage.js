@@ -4,7 +4,7 @@ import { C } from './battle.js';
 
 const _a = v3(), _b = v3();
 // how far off, how low, where the look starts and ends, seconds
-const SHOT = { giant: [27, 1.4, 5, 13, 3.4], bore: [25, 1.6, 1, 5, 4.3], king: [21, 1.2, 1, 11, 3.4], organG: [29, 1.6, 3, 12, 3.4], queen: [21, 1.6, 3, 11, 3.6], conductor: [8.6, 0.9, 1, 3.5, 3], rival: [3.6, 1.0, 0.5, 1.5, 2.4] };
+const SHOT = { giant: [27, 1.4, 5, 13, 3.4], bore: [25, 1.6, 1, 5, 4.3], king: [31, 1.2, 3, 12.5, 3.4], organG: [29, 1.6, 3, 12, 3.4], queen: [21, 1.6, 3, 11, 3.6], conductor: [7.4, 0.9, 1, 2.9, 3], rival: [3.6, 1.0, 0.5, 1.5, 2.4] };
 const local = (g) => g.players.filter(p => !p.remote && !p.dead);
 const skip = (g) => { const h = g.app?.input?.hit; return h && (h.has('attack') || h.has('jump') || h.has('dash')); };
 
