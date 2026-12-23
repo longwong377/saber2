@@ -10,9 +10,11 @@ export class Crowd {
   // ---- the beat. The music leads; with no music the field counts for itself
   tick(dt) { const g = this.g, c = g.au?.place?.(), k = c?.k || (PIECES[g.w.key] ? g.w.key : 'theme'), s = g.mode?.stage ?? 0; const key = k + s + g.players.length; if (this.key !== key) { this.key = key; this.R = rhythm(k, this.every(s)); } const R = this.R, N = R.n * 2; let now, pos; if (c) { now = c.t; pos = c.i; } else { now = g.time; pos = (g.time / R.st) % N; } let d = pos - this.pos; if (d < -N / 2) d += N; this.dp = d > 0 && d < 1 ? d : Math.min(1, dt / R.st); this.pos = pos; this.now = now; this.src = c ? 1 : 0;
     // every blow on its way to somebody. The edge is heard before it falls
-    if (this.inc.length) this.inc = this.inc.filter(b => { const l = b.land - now; if (b.f.dead || b.a && b.f.atk !== b.a || !b.a && b.f.stagT > 0 || l < -0.12) return false; if (!b.gl && l < this.ting) { b.gl = 1; g.au.play('glint', b.f.pos, 1); } return true; }); }
+    if (this.inc.length) this.inc = this.inc.filter(b => { const l = b.land - now; if (b.f.dead || b.a && b.f.atk !== b.a || !b.a && b.f.stagT > 0 || l < -0.12) return false; if (!b.gl && l < this.ting + (c?.lat || 0)) { b.gl = 1; g.au.play('glint', b.f.pos, 1); } return true; }); }
   // it has begun
-  call(f, wait) { const g = this.g, b = { f, p: f.tgt, a: f.atk || null, t0: this.now, land: this.now + wait, gl: 0 }; if (b.p?.isPlayer) { this.inc.push(b); g.telegraph(f, wait); } return b.land; }
+  call(f, wait) { const g = this.g, b = f.inc_ = { f, p: f.tgt, a: f.atk || null, t0: this.now, land: this.now + wait, gl: 0 }; if (b.p?.isPlayer) { this.inc.push(b); g.telegraph(f, wait); } return b.land; }
+  // is that drum still free on this one's account? Then it is taken
+  book(p, wait) { const at = this.now + wait; if (Math.abs(at - (p.landAt ?? -9)) < 0.3 || this.v && this.v.p === p && Math.abs(at - this.v.land) < 0.42) return false; p.landAt = at; return true; }
   // seconds from one blow to the next, on the whole
   every(s) { const g = this.g; return Math.max(0.55, 2.3 * Math.pow(0.895, s) / Math.pow(g.mod.aggr ?? 1, 0.8) / (1 + 0.3 * (g.players.length - 1))); }
   // the edge is heard one beat ahead of the blow, or two where the beat is quick
@@ -26,7 +28,7 @@ export class Crowd {
   // seconds to the next of the even beats, m steps apart, for those who drum
   even(m, wait = 0.3) { const st = this.R?.st ?? 0.31; let s = Math.ceil((this.pos + wait / st) / m) * m; return (s - this.pos) * st; }
   // may this one begin a blow that takes `wait` to land? One drum, one blow
-  may(f, wait, near) { const g = this.g, p = f.tgt; if (!this.on(wait, near ? 'all' : 'blows')) return false; const at = this.now + wait; if (Math.abs(at - (p.landAt ?? -9)) < 0.3 || this.v && this.v.p === p && Math.abs(at - this.v.land) < 0.42) return false; p.landAt = at; g.tok.add(f); return true; }
+  may(f, wait, near) { const g = this.g, p = f.tgt; if (!this.on(wait, near ? 'all' : 'blows')) return false; if (!this.book(p, wait)) return false; g.tok.add(f); return true; }
   // time lost to a blow that stopped the world is made up again, so that it still lands on the drum
   keep(a, left, dt) { const r = a.land - this.now; return this.g.slow < 0.85 || this.g.stop > 0 || r > 3 || r < -1 ? dt : dt * clamp(left / Math.max(0.02, r), 0.72, 1.45); }
   // whose gun waits for the word. Great wars keep their own time
