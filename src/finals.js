@@ -12,7 +12,7 @@ export const FINALS = {
 };
 export const FIN_K = Object.keys(FINALS);
 // two of the five to choose from, and one you have not seen while there is one
-export function finalsFor(rng, seen = {}) { const l = rng.shuffle([...FIN_K]).sort((a, b) => (seen[a] || 0) - (seen[b] || 0)); return Object.keys(seen).length ? [l[0], l[1]] : ['baton', l.find(k => k !== 'baton')]; }
+export function finalsFor(rng, seen = {}, act = 3) { const l = rng.shuffle(FIN_K.filter(k => act > 2 || k !== 'mirror')).sort((a, b) => (seen[a] || 0) - (seen[b] || 0)); return Object.keys(seen).length ? [l[0], l[1]] : ['baton', l.find(k => k !== 'baton')]; }
 
 const ahead = (g, d) => { const p = g.P, a = p.ay; const q = v3(p.pos.x + Math.sin(a) * d, 0, p.pos.z + Math.cos(a) * d), r = Math.hypot(q.x, q.z); if (r > 135) q.multiplyScalar(135 / r); return q; };
 const many = (g) => 1 + 0.6 * (g.players.length - 1);

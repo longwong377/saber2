@@ -4,7 +4,7 @@ import { v3, Q4, M4, clamp, lerp, damp, dampA, smooth, rnd, segSeg, segOut, segP
 import { TYPES, Fighter, shatter } from './fighters.js';
 import { limbMat, ik2, BODY } from './rig.js';
 import { M } from './models.js';
-import { pal } from './gfx.js';
+import { pal, palette } from './gfx.js';
 import { R } from './physics.js';
 import { C } from './battle.js';
 const _a = v3(), _b = v3(), _c = v3(), _d = v3(), _e = v3(), _m = new M4(), _m2 = new M4(), _q = new Q4(), _s = v3();
@@ -232,3 +232,8 @@ export const KINDS = [...BASE, ...ROSTER.map(r => r[0])];
 // each field has its own cast, so no two feel alike and none is soup
 export function castFor(rng, stage) { const ok = ROSTER.filter(r => r[1] <= stage + 0.5); const n = Math.min(ok.length, 2 + Math.floor(stage / 2.6)); const out = []; const l = [...ok]; const fresh = ok.filter(r => stage - r[1] < 2); if (fresh.length) { const f = rng.pick(fresh); out.push(f); l.splice(l.indexOf(f), 1); } while (out.length < Math.min(n, 7) && l.length) { let tot = 0; for (const r of l) tot += r[2]; let x = rng.f() * tot, i = 0; while (i < l.length - 1 && (x -= l[i][2]) > 0) i++; out.push(l.splice(i, 1)[0]); } const sup = out.filter(r => TYPES[r[0]].support); while (sup.length > 2) out.splice(out.indexOf(sup.pop()), 1); return [['pike', 0, 10], ['gunner', 0, 9], ...out]; }
 void shatter;
+
+// ---- dressed for it
+import { WEAR, CLOTH } from './guise.js';
+for (const k in CLOTH) palette('cos_' + k, CLOTH[k]);
+for (const k in WEAR) if (TYPES[k]) TYPES[k].skirt = WEAR[k][0].some(q => q[0] === 'gRobe' || q[0] === 'gKilt'), TYPES[k].wear = [WEAR[k][0], 'cos_' + WEAR[k][1], WEAR[k][2]];

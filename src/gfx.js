@@ -111,7 +111,7 @@ void main(){ oV=vec4(vV,1.);
  
 #ifdef INST
  if(uKiln>.5&&uSee.w>.5){ // uSee is where you stand: what crowds the eye melts away in front of you
-  vec3 e=uSee.xyz-uCam,q=vW-uCam; float L=length(e),t=dot(q,e)/max(L,.01); if(t<L-1.){ if(!gl_FrontFacing&&vC0>.999&&vC1>.999&&t<3.) discard; float r=length(q-e*(t/max(L,.01))); float k=max(smoothstep(.35+t*.34,.1+t*.22,r),smoothstep(1.1,.55,length(q))); if(k>.02&&fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))<k*.97) discard; } }
+  vec3 e=uSee.xyz-uCam,q=vW-uCam; float L=length(e),t=dot(q,e)/max(L,.01); if(t<L-1.){ if(!gl_FrontFacing&&vC0>.999&&vC1>.999&&t<3.) discard; float r=length(q-e*(t/max(L,.01))); float k=max(smoothstep(.35+t*.34,.1+t*.22,r),smoothstep(2.5,1.3,length(q))); if(k>.02&&fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))<k*.97) discard; } }
 #endif
  vec3 n=normalize(vN),V=normalize(uCam-vW); float row=(floor(vP.x)+.5)/${ROWS}.;
  int s=0; float m=vS.x; if(vS.y>m){m=vS.y;s=1;} if(vS.z>m){m=vS.z;s=2;} if(vS.w>m){m=vS.w;s=3;}

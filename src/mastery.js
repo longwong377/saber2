@@ -10,7 +10,7 @@ export const MOVES3 = {
   jaw: [['Wheel', 'Dash, then strike'], ['Vault', 'Thrust, then strike'], ['Petals', 'Hold the third strike']],
   maul: [['Shoulder', 'Dash, then strike'], ['Long Drive', 'Thrust, then strike'], ['Fault', 'Hold the third strike']],
 };
-export const NEED3 = [60, 220, 520];
+export const NEED3 = [25, 140, 420];
 export const mastOf = (s) => (s.mast ||= {});
 export const learnt = (n) => NEED3.filter(q => (n || 0) >= q).length;
 const foes = (p, r) => p.g.fighters.filter(f => f.team === 1 && !f.dead && f.pos.distanceTo(p.pos) < r + f.r);

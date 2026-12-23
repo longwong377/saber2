@@ -6,7 +6,7 @@ Read `CLAUDE.md` first: it says how to talk to the player and how to ship.
 
 - Wolfnote is live. Every feature on the old game's list is built, except the
   space station, which is left out on purpose. `REPORT.md` has the comparison.
-- Nothing is running or unmerged. The game has known faults: `GAMEPLAN.md`, step 1.
+- Nothing is running or unmerged. What is left is in `GAMEPLAN.md`, steps 6 to 9.
 - **No person has played it.** Scripts have. Treat all feel, sound, difficulty
   and price numbers as first guesses, and believe the player over the code.
 
@@ -56,6 +56,10 @@ are told to refresh.
   anti-aliasing, motion blur, eye adaptation). `BUILDS` in `fighters.js` gives body shapes,
   `jolt` in `rig.js` makes a body give from the side it is hit.
 - Landmarks: `landkit.js` (the shapes), `landmarks.js` (climb, strike, bring down).
+- First hunt: `firsthunt.js` (a new save is taught by playing). After a giant: `rest.js`.
+- What each enemy wears: `guise.js`. Shell walls thinner than one cell come out full of holes.
+- Lock-on is `sight()` and `locking()` in `player.js`. Rapid guard taps are punished on purpose (`parW`).
+- Close-up when somebody talks: `closeUp()` in `camp.js`.
 - Reasons to come back: `mastery.js` (three moves per blade), `vows.js` (eight builds that
   change the rules), `winters.js` (ladder after the first win, and field grades),
   `things.js` + `landgoals.js` (two goals per land), `roads.js` (meetings on the road),
