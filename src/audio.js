@@ -44,10 +44,30 @@ export class Audio {
 }
 // some throats carry further than they should
 const LOUD = { moth: 0.42, owl: 0.4, mant: 0.5, doe: 0.5, stoat: 0.7, geck: 0.7 };
-const GAP = { shoot: 0.035, cut: 0.03, deflect: 0.03, step: 0.07, shard: 0.05, hit: 0.05, whoosh: 0.06, clash: 0.05, zap: 0.09, boom: 0.08, struck: 0.05 };
+const GAP = { fall: 0.07, shoot: 0.035, cut: 0.03, deflect: 0.03, step: 0.07, shard: 0.05, hit: 0.05, whoosh: 0.06, clash: 0.05, zap: 0.09, boom: 0.08, struck: 0.05 };
+const LEVEL = { wood: 1.5, stone: 0.62, metal: 0.6, cloth: 1.1, reed: 2.3, heavy: 0.5 };
+const SLICE = {
+  // a dry crack, then the grain letting go
+  wood: (a, o, t, k, v) => { a.noise(o, 'bandpass', [720, 940, 580][v], 260, 2.2, t, 0.001, 1.1, 0.07); a.osc(o, 'triangle', [310, 380, 250][v], 120, t, 0.001, 0.7, 0.06); const n = 3 + v; for (let i = 0; i < n; i++) a.noise(o, 'bandpass', rnd(900, 2600), 500, 5, t + 0.03 + i * rnd(0.02, 0.045), 0.001, 0.75 - i * 0.1, 0.022); a.noise(o, 'highpass', 2600, 1200, 0.8, t, 0.001, 0.25, 0.08); },
+  // a heavy knock with grit running out of it
+  stone: (a, o, t, k, v) => { a.osc(o, 'sine', [150, 124, 178][v], 44, t, 0.001, 1.1, 0.15); a.noise(o, 'bandpass', [1900, 1500, 2400][v], 600, 1.1, t, 0.001, 1, 0.06); a.noise(o, 'lowpass', 900, 160, 0.8, t + 0.02, 0.01, 0.75, 0.3); for (let i = 0; i < 6; i++) a.noise(o, 'bandpass', rnd(2200, 5200), 1500, 6, t + rnd(0.05, 0.34), 0.001, 0.34, 0.018); },
+  // it rings, out of tune with itself, and goes on ringing
+  metal: (a, o, t, k, v) => { const f = a.note([0, 2, 4][v], 0) * 1.5; for (const [m, g, d] of [[1, 0.36, 0.9], [2.76, 0.3, 0.55], [5.4, 0.2, 0.3], [8.93, 0.12, 0.16]]) a.osc(o, 'sine', f * m, f * m * 0.996, t, 0.001, g, d); a.noise(o, 'bandpass', 5200, 1800, 1.4, t, 0.001, 0.9, 0.06); a.osc(o, 'sawtooth', 2300, 700, t, 0.001, 0.14, 0.07); a.osc(o, 'sine', 170, 70, t, 0.001, 0.6, 0.1); },
+  // one long rip
+  cloth: (a, o, t, k, v) => { a.noise(o, 'bandpass', [2600, 3300, 2000][v], [900, 1300, 700][v], 0.9, t, 0.02, 1, [0.13, 0.09, 0.17][v]); for (let i = 0; i < 5; i++) a.noise(o, 'highpass', 3800, 2400, 1, t + i * 0.021, 0.001, 0.42, 0.012); a.osc(o, 'sine', 130, 60, t, 0.002, 0.4, 0.08); },
+  // stems
+  reed: (a, o, t, k, v) => { for (let i = 0; i < 4 + v; i++) a.noise(o, 'bandpass', rnd(2400, 5600), 1600, 3, t + i * 0.012, 0.001, 0.6, 0.02); a.noise(o, 'bandpass', 1300, 500, 1.4, t, 0.002, 0.6, 0.07); },
+  // thick fired clay: lower and slower to break than the thin ones
+  heavy: (a, o, t, k, v) => { a.osc(o, 'sine', [118, 98, 136][v], 36, t, 0.001, 1.2, 0.22); a.noise(o, 'bandpass', [820, 640, 1000][v], 240, 1.3, t, 0.001, 1, 0.12); a.osc(o, 'triangle', a.note(v * 2, -1), a.note(v * 2, -1) * 0.985, t, 0.002, 0.4, 0.4); for (let i = 0; i < 4; i++) a.osc(o, 'sine', rnd(900, 2100), rnd(800, 1900), t + rnd(0.09), 0.001, 0.22, rnd(0.08, 0.2)); a.noise(o, 'highpass', 3000, 1400, 0.8, t, 0.001, 0.3, 0.06); } };
+// what a thing is made of, by the name of its shape
+const STUFF = [[/bell|needler|mblade|lance|pipe|^o?Buoy|lamp|cage|gong|vane/i, 'metal'], [/banner|flag|sail|tent|cape|awning/i, 'cloth'], [/reed|wheat|bush|grass|fan/i, 'reed'], [/trunk|pine|root|post|fence|crate|cart|mill|crow|pole|groyne|frame|lant|tree|mast|barrel|table|deck|shed|dove/i, 'wood'], [/^bul|^car|shield|urn|jar|pod/i, 'heavy'], [/^husk|^can|^kite|face|mask|shard|hand2/i, ''], [/./, 'stone']];
+const made = new Map(); export const stuff = (n) => { let m = made.get(n); if (m === undefined) { m = (STUFF.find(q => q[0].test(n)) || [0, ''])[1]; made.set(n, m); } return m; };
 const SFX = {
+  // the last blow: the bottom drops out, and a breath of nothing before it rings
+  fall: { g: 1.25, d: 1.2, f: (a, o, t, k) => { a.osc(o, 'sine', 112, 27, t, 0.001, 1.1 * k, 0.42); a.noise(o, 'lowpass', 2600, 200, 0.9, t, 0.001, 0.8, 0.13); const n = a.cv ?? 0; for (const [i, m] of [0, 2, 4].entries()) { const f = a.note([0, 4, 2][n] + m, 1); a.osc(o, 'sine', f, f * 0.998, t + 0.035 + i * 0.02, 0.002, 0.17, 0.75); } for (let i = 0; i < 7; i++) a.osc(o, 'sine', rnd(1700, 5200), rnd(1500, 4800), t + 0.02 + rnd(0.2), 0.001, 0.13, rnd(0.05, 0.22)); } },
   whoosh: { g: 1.5, d: 0.3, f: (a, o, t, k) => a.noise(o, 'bandpass', 500 + 500 * k, 1900 + 900 * k, 1.4, t, 0.05, 0.55 * k, 0.17) },
-  cut: { g: 1.4, d: 0.6, f: (a, o, t, k) => { a.noise(o, 'highpass', 3200, 900, 0.8, t, 0.001, 0.75, 0.11); a.noise(o, 'bandpass', 240, 90, 1.2, t, 0.002, 0.8, 0.13); for (let i = 0; i < 4; i++) a.osc(o, 'sine', rnd(1500, 4600), rnd(1400, 4200), t + rnd(0.05), 0.001, 0.16, rnd(0.08, 0.35)); a.osc(o, 'sine', a.note(rnd(7) | 0, 1), a.note(0, 1), t, 0.002, 0.22 * k, 0.3); } },
+  // every stuff parts in its own way, and never twice the same
+  cut: { g: 1.4, d: 0.6, f: (a, o, t, k, x) => { const v = a.cv = ((a.cv ?? 0) + 1 + (rnd(2) | 0)) % 3; if (x && SLICE[x]) { const q = a.c.createGain(); q.gain.value = LEVEL[x]; q.connect(o); return SLICE[x](a, q, t, k, v); } a.noise(o, 'bandpass', [1500, 2300, 1100][v], [420, 700, 300][v], 1.6, t, 0.001, 0.5, [0.05, 0.035, 0.07][v]); a.noise(o, 'highpass', 3200, 900, 0.8, t, 0.001, 0.75, 0.11); a.noise(o, 'bandpass', 240, 90, 1.2, t, 0.002, 0.8, 0.13); for (let i = 0; i < 4; i++) a.osc(o, 'sine', rnd(1500, 4600), rnd(1400, 4200), t + rnd(0.05), 0.001, 0.16, rnd(0.08, 0.35)); a.osc(o, 'sine', a.note(rnd(7) | 0, 1), a.note(0, 1), t, 0.002, 0.22 * k, 0.3); } },
   // a fork struck once: a clean note that hangs in the air. Blows in a row climb the scale
   rib: { g: 0.8, d: 3, f: (a, o, t, k, x) => { const f = a.note([0, 2, 4, 5, 7, 9][x] ?? x, 0); for (const [m, g, d] of [[1, 0.55, 2.4], [2, 0.3, 1.5], [3.01, 0.16, 0.9], [5.4, 0.08, 0.4]]) a.osc(o, 'sine', f * m, f * m * 0.999, t, 0.002, g * Math.min(1, k), d); a.noise(o, 'bandpass', 1800, 600, 2, t, 0.001, 0.3, 0.04); } },
   struck: { g: 0.42, d: 1.3, f: (a, o, t, k, x) => { a.stk = t - (a.stT ?? -9) < 1.6 ? (a.stk + 1) % 10 : 0; a.stT = t; const f = a.note([0, 2, 4, 5, 7, 8, 9, 11, 12, 14][a.stk], 0) * Math.pow(2, x / 12); a.osc(o, 'sine', f, f, t, 0.002, 0.42 * k, 1.1 * k); a.osc(o, 'sine', f * 1.006, f * 1.006, t, 0.002, 0.24 * k, 1.1 * k); a.osc(o, 'sine', f * 6.27, f * 6.27, t, 0.001, 0.11 * k, 0.16); a.osc(o, 'triangle', f * 2, f * 2, t, 0.002, 0.08 * k, 0.4); } },

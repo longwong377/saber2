@@ -1,6 +1,8 @@
 // Small maths kit shared by everything.
 import * as THREE from '../vendor/three/three.module.js'; // by path, so a helper thread can load it too
 export const V3 = THREE.Vector3, Q4 = THREE.Quaternion, M4 = THREE.Matrix4;
+// the built-in one makes a list out of its arguments every time it is asked
+Math.hypot = (a, b = 0, c = 0, d = 0) => Math.sqrt(a * a + b * b + c * c + d * d);
 export const v3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 export const TAU = Math.PI * 2;
 export const clamp = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x;
