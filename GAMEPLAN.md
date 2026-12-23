@@ -81,7 +81,7 @@ The strongest part. Now it needs finish.
 ## 7. Things that break (mostly done)
 
 - Done: blasts and giants bring buildings, rocks and landmarks down in pieces that stay and can be thrown.
-- Left: fire, water and lightning affect each other everywhere, not only in some lands.
+- Done: fire spreads from body to body and through dry grass, water puts it out, wet ground carries thunder.
 
 ## 8. Menus (done)
 
@@ -92,7 +92,7 @@ The strongest part. Now it needs finish.
 ## 9. Runs well everywhere
 
 - The game code is about 4 ms a frame, and makes less than half the garbage it did.
-- Drawing is still the risk: about 3.5 million triangles a frame.
+- Drawing: about 1.5 to 1.9 million triangles a frame (the old figure of 3.5 counted two frames). Speed on a real graphics card is still not measured.
 - Test on a real laptop, a real phone, a real gamepad and between two houses.
 
 ## Order, and why
