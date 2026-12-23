@@ -1,5 +1,5 @@
 // Small maths kit shared by everything.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three/three.module.js'; // by path, so a helper thread can load it too
 export const V3 = THREE.Vector3, Q4 = THREE.Quaternion, M4 = THREE.Matrix4;
 export const v3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 export const TAU = Math.PI * 2;

@@ -1,6 +1,6 @@
 // Sculptor. Models are signed distance fields, meshed at load with surface nets.
 // Every vertex gets baked occlusion, an edge-wear term, and paint weights for 4 slots.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three/three.module.js'; // by path, so a helper thread can load it too
 import { noise3 } from './util.js';
 
 const len3 = (x, y, z) => Math.sqrt(x * x + y * y + z * z);

@@ -1,5 +1,5 @@
 // The sculpture a wolf-sworn is made of: heads, hair, masks, clothes, plate, hilts. Nothing here is built until somebody wears it.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three/three.module.js'; // by path, so a helper thread can load it too
 import { Sculpt } from './sdf.js';
 import { noise3, hashStr } from './util.js';
 export { randomLook } from './look.js';
