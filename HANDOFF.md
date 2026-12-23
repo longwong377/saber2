@@ -6,11 +6,13 @@ Read `CLAUDE.md` first: it says how to talk to the player and how to ship.
 
 - Wolfnote is live. Every feature on the old game's list is built, except the
   space station, which is left out on purpose. `REPORT.md` has the comparison.
-- Nothing is half done, nothing is running, nothing is unmerged.
+- Nothing is running or unmerged. The game has known faults: `GAMEPLAN.md`, step 1.
 - **No person has played it.** Scripts have. Treat all feel, sound, difficulty
   and price numbers as first guesses, and believe the player over the code.
 
 ## What to do next
+
+`GAMEPLAN.md` is the full list, in order. Start there.
 
 1. Get the player's notes from playing, and fix those before anything else.
 2. If there are none yet, check what is unproven:
