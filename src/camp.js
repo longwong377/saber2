@@ -8,6 +8,7 @@ import { Wolf } from './beasts.js';
 import { G, pal } from './gfx.js';
 import { M } from './models.js';
 import { keyName } from './input.js';
+import { teacher } from './lessons.js';
 import { newMan, rankOf, RANKS, fullName, PACK_MAX } from './pack.js';
 import { Rng } from './util.js';
 import { Place } from './campbuild.js';
@@ -32,7 +33,7 @@ export class Camp {
     const P = this.P = new Player(g, { ...s.look }, { id: app.net ? app.net.me : 0, name: s.name || 'Wolf', x: 0.4, z: 8, yaw: Math.PI }); g.players.push(P); const W = new Wolf(g, P); this.tameWolf(W); g.wolves.push(W); P.god = true; P.armed = false; const pu = P.update.bind(P); P.update = (a, b) => { this.pre(a); pu(a, b); this.post(a); };
     this.setHour(c.hr ?? 2); this.place = new Place(this); this.folk = []; this.busy = new Set(); this.lull = new Lull(g, SPOT.land[0], SPOT.land[1], 2.35); this.lull.onBeat = () => { this.snd.play('wing', this.lull.pos); this.lull.gust(0.8); }; this.pen = new Pen(this);
     const gd = g.dispose.bind(g); g.dispose = () => { this.dispose(); gd(); }; this.husks = this.place.husks.map(h => ({ ...h, f: null, t: 0 })); for (const h of this.husks) this.raise(h);
-    this.keepers = {}; for (const k in KEEP) { const at = this.keeperAt(k); const f = this.keepers[k] = new Folk(this, KEEP[k], at.x, at.z, { keeper: k }); this.folk.push(f); } this.crowdUp(true); this.beds = [...this.place.beds, ...this.place.cots]; this.wireSpots(); this.ui(); this.news(); g.actors.push(this.actor = { update: (dt) => { this.tick(dt); return !this.dead; }, draw: (dt) => this.drawAll(dt) });
+    this.keepers = {}; for (const k in KEEP) { const at = this.keeperAt(k); const f = this.keepers[k] = new Folk(this, KEEP[k], at.x, at.z, { keeper: k }); this.folk.push(f); } this.crowdUp(true); this.beds = [...this.place.beds, ...this.place.cots]; this.wireSpots(); teacher(this, SPOT); this.ui(); this.news(); g.actors.push(this.actor = { update: (dt) => { this.tick(dt); return !this.dead; }, draw: (dt) => this.drawAll(dt) });
     if (app.net) this.tog = new Together(this, app.net);
     if (o.from === 'hunt') this.flyIn(o); else if (o.from === 'map') this.atMap(); else if (o.from === 'bed') this.stepTo(this.place.bed.x + 1.3, this.place.bed.z + 0.9, 0); else this.wake(); }
   stepTo(x, z, yaw) { const P = this.P; if (this.sat) this.stand(); P.pos.set(x, this.g.w.H(x, z) + 0.05, z); P.vel.set(0, 0, 0); P.yaw = P.ay = yaw; P.ap = -0.1; P.lvl = P.pos.y; P.grounded = true; P.body.setTranslation({ x, y: P.pos.y + 0.9, z }, false); P.mantle.reset(); P.rig.first = true; const W = this.g.wolves[0]; if (W) { W.pos.set(x + 1.6, this.g.w.H(x + 1.6, z - 1), z - 1); W.lieT = undefined; } }
