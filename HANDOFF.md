@@ -58,6 +58,11 @@ are told to refresh.
 - Lock-on is `sight()` and `locking()` in `player.js`. Rapid guard taps are punished on purpose (`parW`).
 - Power cards are painted by `cardart.js`. A pad in menus is `padmenu.js`; show key names with `cue()`, never `keyName()`.
 - What each land sounds like: `airs.js`. Footsteps: `tread()` in `audio.js`.
+- Steel, stone, wood and feet are modelled in `foley.js`, a few takes each, made while the game runs.
+- One purse: notes and howls pay for the calls. A voice grows with the verses of its school (`FED` in `powers.js`).
+- One sign for a blow on its way: `threat.js`. Co-op between two who cannot connect directly: `relay.js`.
+- The second man in the paired last fight: `second.js`.
+- The daily and the weekly hunt give everybody the same written song (`given()` in `song.js`, `weekly()` in `main.js`).
 - Frame rate is kept by `_pace()` in `gfx.js`. A broken frame is caught by `safe()` in `main.js`.
 - Saves: the last good one is kept beside the live one (`save.js`).
 - Close-up when somebody talks: `closeUp()` in `camp.js`.
