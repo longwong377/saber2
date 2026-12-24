@@ -5,6 +5,7 @@ import { v3, clamp, Rng, hex, damp } from './util.js';
 export const NL = 8, ROWS = 1400;
 const T = () => ({ value: null });
 export const G = { // shared uniforms
+  uDep: { value: new THREE.Vector2(4000 / (4000 - 0.08), 4000 * 0.08 / (4000 - 0.08)) },
   uTime: { value: 0 }, uSun: { value: v3(0.5, 0.6, 0.3).normalize() }, uSunC: { value: new THREE.Color(1, 1, 1) }, uSkyC: { value: new THREE.Color() }, uGndC: { value: new THREE.Color() },
   uFogC: { value: new THREE.Color() }, uFogS: { value: new THREE.Color() }, uFog: { value: new THREE.Vector4(0.004, 0.02, 0, 0.5) }, // density, height falloff, base height, layering
   uCam: { value: v3() }, uSM0: { value: new THREE.Matrix4() }, uSM1: { value: new THREE.Matrix4() }, uS0: T(), uS1: T(), uShadow: { value: 1 },
@@ -95,15 +96,59 @@ vec3 oc(float f){ float a=floor(f/4096.),b=f-a*4096.; vec2 e=vec2(a,b)/2047.5-1.
 void main(){
 #ifdef INST
  mat4 M=mat4(iM0.x,iM1.x,iM2.x,0.,iM0.y,iM1.y,iM2.y,0.,iM0.z,iM1.z,iM2.z,0.,iM0.w,iM1.w,iM2.w,1.); vP=iP; vV=iV.xyz; vC=vec4(1e6); vK=vec4(1.); vQ=vec3(0.);
- if(iC0.y<1e5){ mat3 A=mat3(M); vQ=(uCam-M[3].xyz)*A/max(dot(A[0],A[0]),1e-6); vec3 a=oc(iC0.x),b=oc(iC0.z),c=oc(iC1.x),d=oc(iC1.z); vec4 W=vec4(iC0.y,iC0.w,iC1.y,iC1.w); vC=vec4(dot(a,position),dot(b,position),dot(c,position),dot(d,position))+W; vK=vec4(dot(a,vQ),dot(b,vQ),dot(c,vQ),dot(d,vQ))+W; }
+ if(iC0.y<1e5){ mat3 A=mat3(M); vQ=(uCam-M[3].xyz)*A/max(dot(A[0],A[0]),1e-6); vec3 a=oc(iC0.x),b=oc(iC0.z),c=oc(iC1.x),d=oc(iC1.z); vec4 W=vec4(iC0.y,iC0.w,iC1.y,iC1.w); vC=vec4(0.); if(iV.w<.5) vC=vec4(dot(a,position),dot(b,position),dot(c,position),dot(d,position))+W; else { int b_=int(iV.w+.5); vec3 q_=position; if((b_&1)==1) q_-=a*min(0.,dot(a,q_)+W.x)*.9; if((b_&2)==2) q_-=b*min(0.,dot(b,q_)+W.y)*.9; if((b_&4)==4) q_-=c*min(0.,dot(c,q_)+W.z)*.9; if((b_&8)==8) q_-=d*min(0.,dot(d,q_)+W.w)*.9; vC=vec4(dot(a,q_),dot(b,q_),dot(c,q_),dot(d,q_))+W; } vK=vec4(dot(a,vQ),dot(b,vQ),dot(c,vQ),dot(d,vQ))+W; }
 #else
  mat4 M=modelMatrix; vP=uP; vV=vec3(0.); vC=vec4(1e6);vK=vec4(1.);vQ=vec3(0.);
 #endif
- vec4 w=M*vec4(position,1.); vL=position; vN=normalize(mat3(M)*normal);
+ vec3 P0=position,N0=normal;
+#ifdef INST
+ if(iV.w>.5){ int b=int(iV.w+.5); vec4 dW=vec4(iC0.y,iC0.w,iC1.y,iC1.w),dF=vec4(iC0.x,iC0.z,iC1.x,iC1.z); for(int i=0;i<4;i++) if((b>>i&1)==1){ vec3 a=oc(dF[i]); float d=dot(a,P0)+dW[i]; float r=(texture(uNoise,P0.xy*.31+P0.z*.23).x-.5)*.22; if(d<r){ float k=smoothstep(r,r-.12,d); P0-=a*(d-r)*.9; N0=normalize(mix(N0,(dot(N0,a)<0.?-a:a)+(texture(uNoise,P0.zy*.45+P0.x*.3).xyz-.5)*.9,k*.8)); } vC[i]=1e6*(1.+smoothstep(r+.05,r-.22,d)); vK[i]=1.; } }
+#endif
+ vec4 w=M*vec4(P0,1.); vL=P0; vN=normalize(mat3(M)*N0);
 #ifdef LEAF
  vUv=luv; float s=texture(uNoise,w.xz*.012+uWind.xy*uTime*.03).x-.35; w.xyz+=vec3(uWind.x,-.25,uWind.y)*s*uWind.z*.5; w.y+=sin(uTime*5.+position.x*9.+position.z*7.)*.03*uWind.z;
 #endif
  vW=w.xyz; vS=slotW; vA=ao; vec4 v=viewMatrix*w; vD=-v.z; gl_Position=projectionMatrix*v; }`;
+// What is inside. A cut goes through the thing where it stands, so the drawing is made in its own metres: the courses of a wall and the rings of a tree run on from one piece to the next
+const CUT = /*glsl*/`
+vec3 cutCol=vec3(0.),cutN=vec3(0.); float cutRo=.9,cutEm=0.,cutMe=0.,cutAo=1.;
+vec3 cell3(vec3 p){ return vec3(h21(p.xy+p.z*7.1),h21(p.yz+p.x*3.7),h21(p.zx+p.y*5.3)); }
+void boards(vec2 q,float w,vec3 a,vec3 b){ float r=q.x/w,i=floor(r),f=abs(fract(r)-.5); float g=nl(vec2(q.x*1.9+i*.37,q.y*.12+i*.61)).x; cutCol=mix(a,b,h21(vec2(i,floor(q.y*.45+h21(vec2(i,4.))*3.))))*(.74+.5*g)*(1.-.75*smoothstep(.44,.49,f)); }
+void bricks(vec3 lp,vec3 ln,vec3 a){ vec3 n=abs(ln); bool top=n.y>.75; vec2 q=top?lp.xz:vec2(n.x>n.z?lp.z:lp.x,lp.y); float h=top?.24:.185,l=.46,r=floor(q.y/h); vec2 c=vec2(q.x/l+.5*mod(r,2.),q.y/h),f=abs(fract(c)-.5),id=vec2(floor(c.x),r); float v=h21(id+.7),k=max(smoothstep(.43,.475,f.x),smoothstep(.36,.45,f.y)),g=nz(q*.9).x; vec3 b=mix(vec3(.33,.105,.055),vec3(.50,.20,.10),v)*(.72+.55*g); b=mix(b,mix(b,a,.6),step(.86,h21(id+3.))); cutCol=mix(b,mix(a,vec3(.60,.54,.46),.5)*.92,k); float out_=step(.80,h21(id+9.)); cutCol*=1.-.55*out_*(1.-k); cutAo=.95-.4*out_*(1.-k); vec2 e=(fract(c)-.5)*(1.-k); cutN=(vec3(h21(id+1.),h21(id+2.),h21(id+5.))-.5)*.5*(1.-k); }
+void cutface(float K,vec3 lp,vec3 ln,vec3 a){ vec3 an=abs(ln); vec2 pq=an.y>an.x&&an.y>an.z?lp.xz:an.x>an.z?lp.zy:lp.xy; float g1=nz(pq*.37+dot(ln,lp)*.1).x,g2=nz(pq*1.3+.3).y,g3=nz(pq*.75+.6).z; vec3 rough=vec3(g2,g1,g3)-.5;
+ if(K<1.5){ // stone: beds laid one on another, broken off in steps
+  float y=lp.y*1.5+g1*1.5+(lp.x+lp.z)*.14,i=floor(y),f=fract(y); vec3 c=floor(lp*1.9+rough*1.6); vec3 fc=cell3(c)-.5; cutCol=a*(.70+.34*h21(vec2(i,2.)))*(.84+.34*step(.5,g2))+.02; cutCol*=1.-.5*smoothstep(.09,.0,min(f,1.-f)); cutCol=mix(cutCol,cutCol*1.7+.05,smoothstep(.012,.0,abs(g3-.5))*.6); cutN=fc*.95+rough*.35; return; }
+ if(K<2.5){ bricks(lp,ln,a); return; }
+ if(K<3.5){ // mud brick, with the straw still in it
+  float r=floor(lp.y/.3); vec2 c=vec2((abs(ln.x)>abs(ln.z)?lp.z:lp.x)/.62+.5*mod(r,2.),lp.y/.3),f=abs(fract(c)-.5); cutCol=a*vec3(.66,.55,.46)*(.72+.5*g1)*(.9+.2*h21(vec2(floor(c.x),r))); cutCol*=1.-.45*max(smoothstep(.44,.49,f.x),smoothstep(.40,.47,f.y)); float st=nz(vec2(lp.x*4.+lp.y*1.3,lp.z*4.-lp.y*.9)).x; cutCol=mix(cutCol,vec3(.78,.58,.28),step(.66,st)*step(.5,g2)); cutN=rough*.9; return; }
+ if(K<5.5){ // wood: rings round the heart. The same rings, cut along the grain, are the grain
+  float wet=step(4.5,K); vec2 q=lp.xz+(vec2(g1,g3)-.5)*.22; float r=length(q),y=r*7.5+(g1-.5)*1.6,f=fract(y),end=smoothstep(.45,.8,abs(ln.y)); vec3 pale=mix(mix(a,vec3(.70,.44,.21),.68),vec3(.66,.60,.40),wet*.7); float fib=nl(vec2((lp.x-lp.z)*6.,lp.y*.22+floor(y)*.17)).x; cutCol=pale*(.60+.42*smoothstep(.0,.75,f))*(.72+.55*mix(fib,g2,end)); cutCol*=mix(1.,.62,smoothstep(.35,.0,r)); float ray=smoothstep(.02,.0,abs(fract(atan(q.y,q.x)*1.9+g1*.3)-.5)-.012*0.)*step(.12,r)*end; cutCol*=1.-.45*ray; float jag=nl(vec2((lp.x+lp.z)*5.,.3)).y; cutN=mix(vec3((fib-.5)*1.5,0.,(nl(vec2((lp.x-lp.z)*11.,lp.y*.3)).z-.5)*1.5),rough*.5,end); cutRo=mix(.85,.4,wet); cutAo=.8+.2*fib; return; }
+ if(K<7.5){ // glass breaks in shells round the blow; ice is laid down winter by winter
+  float ice=step(6.5,K); vec3 o=lp-vec3(.6,1.1,.4); float d=length(o+rough*.35),sh=fract(d*3.1+g1*.6); vec3 cl=mix(a,vec3(.42,.82,.98),.62); cutCol=cl*(.50+.62*smoothstep(0.,1.,sh)); float ln_=smoothstep(.07,.0,min(sh,1.-sh)); cutCol=mix(cutCol,vec3(.95,1.,1.),ln_*.55); float y=lp.y*3.1+g1*.5+g3*.15,yk=h21(vec2(floor(y),3.)); vec3 bed=mix(vec3(.36,.66,.86),vec3(.90,.96,1.),yk)*(.80+.25*fract(y))*(.9+.2*g2); bed=mix(bed,vec3(1.),smoothstep(.06,.0,abs(g3-.5))*.35); cutCol=mix(cutCol,bed,ice*.92); cutN=normalize(o+.001)*(sh-.5)*.7+rough*.25; cutRo=mix(.05,.35,ice); cutEm=.22+.4*(1.-abs(dot(ln,normalize(o+.001)))); return; }
+ if(K<8.5){ // metal tears bright, with the drag of it showing
+  float l=nl(vec2((lp.x+lp.y*.3)*4.5,(lp.z-lp.y*.5)*.4)).x; cutCol=mix(a,vec3(.86,.78,.66),.45)*(.55+.8*l); cutMe=.85; cutRo=.35; cutN=vec3(l-.5,g1-.5,g2-.5)*.7; return; }
+ if(K<9.5||K>9.5&&K<10.5){ // bone is a hard rind on a sponge, coral is holes all the way
+  float co=step(9.5,K),s=mix(7.,5.,co); vec3 q=lp*s,i=floor(q); vec3 j=(cell3(i)-.5)*.5; float d=length(fract(q)-.5-j),core=mix(smoothstep(.40,.60,nz(lp.xy*.23+lp.z*.17).x+.12),1.,co); float hole=smoothstep(.40,.26,d)*core; cutCol=mix(mix(a,vec3(.95,.84,.66),.4)*(.8+.3*g2),mix(vec3(.30,.12,.09),a*.35,co),hole*.85); cutAo=1.-.6*hole; cutN=rough*.5; return; }
+ if(K<11.5){ // salt: little cubes, every face its own way to the light
+  vec3 q=lp*7.+rough*.6,i=floor(q),r=cell3(i); vec3 f=abs(fract(q)-.5); cutCol=mix(a,vec3(.97),.72)*(.80+.26*r.x); cutCol*=1.-.28*smoothstep(.42,.5,max(f.x,max(f.y,f.z))); cutN=(r-.5)*.8; cutRo=.25; cutEm=.08; cutCol=mix(cutCol,vec3(.95,.62,.55),smoothstep(.55,.7,g1)*.35); return; }
+ if(K<12.5){ // clinker, not yet cold
+  vec3 q=lp*2.7,i=floor(q); float d=length(fract(q)-.5-(cell3(i)-.5)*.5),b=smoothstep(.34,.22,d); cutCol=a*.42*(.7+.6*g2)*(1.-.6*b); cutN=rough*1.1; float v=abs(nz(pq*.21+dot(ln,lp)*.07).x-.5)+abs(nz(pq*.8+.4).y-.5)*.22,h=smoothstep(.07,.0,v); cutCol=mix(cutCol,vec3(1.,.28,.05),h); cutEm=h*(1.7+.5*sin(uTime*1.7+lp.x*3.+lp.y*2.)); cutRo=.5; return; }
+ if(K<13.5){ // the flesh of a mushroom pulls apart in threads
+  float r=length(lp.xz),f=nl(vec2(atan(lp.z,lp.x)*4.,lp.y*.5)).x,h=nl(vec2((lp.x-lp.z)*5.,lp.y*.25)).y; cutCol=mix(a,vec3(.97,.86,.72),.72)*(.72+.45*mix(h,f,.5)); cutCol=mix(cutCol,vec3(.86,.46,.42),smoothstep(.5,.75,g1)*.35); cutN=vec3(h-.5,0.,f-.5)*.9; cutRo=.5; return; }
+ // straw, on end and lying down
+ { vec2 q=abs(ln.y)>.6?lp.xz*3.1:vec2((lp.x-lp.z)*3.4,lp.y*.9+(lp.x+lp.z)*.6); float s=nl(q).x,t=nl(q*2.3+.3).y; cutCol=mix(a,vec3(.90,.66,.30),.4)*(.40+.95*smoothstep(.3,.7,s))*(.75+.5*t); cutN=vec3(s-.5,.2,t-.5)*1.3; cutAo=.5+.5*smoothstep(.35,.6,s); } }
+// the room behind a broken wall. From where the eye comes in it goes on until it meets a wall, a floor or the beams overhead. Gives how far that is, or nothing if this is the wall itself (or the edge of a floor), and then it has drawn that
+float room(inout vec3 lp,vec3 rd){ vec3 o=lp-vec3(uRoomB.x,uRoomB.z,uRoomB.y); float H=uRoomB.w-uRoomB.z,st=uFace.y,k=(uRoomA.w-1.)/H; if(o.y<0.||o.y>H) return 0.; float rag=(nz(lp.xz*.5+lp.y*.37).x-.5)*.22; float T=1.+k*o.y; bool rnd=uRoomA.x<1.5;
+ float in_=rnd?length(o.xz)-uRoomA.y*T:max(abs(o.x)-uRoomA.y*T,abs(o.z)-uRoomA.z*T); if(in_>rag) return 0.; float yf=mod(o.y,st); const vec3 W1=vec3(.36,.20,.10),W2=vec3(.50,.31,.16);
+ if(yf<.13&&o.y>.4){ boards(o.zx+1.,.27,W2*1.1,W1*1.3); cutCol*=1.15; return -1.; } if(yf>st-.24&&o.y<H-.1){ float b=fract(o.x/.78+.5); if(abs(b-.5)<.17){ float r=length(vec2((b-.5)*.78,yf-st+.12)); cutCol=W2*1.25*(.6+.5*fract(r*26.)); return -1.; } }
+ float t0=0.; for(int n=0;n<3;n++){ float tw=99.; vec3 nr=vec3(0.); T=1.+k*o.y; if(rnd){ float R=uRoomA.y,kk=R*k*rd.y,A=dot(rd.xz,rd.xz)-kk*kk,B=dot(o.xz,rd.xz)-R*T*kk,C=dot(o.xz,o.xz)-R*R*T*T; tw=(-B+sqrt(max(B*B-A*C,0.)))/max(A,1e-4); vec3 h=o+rd*tw; nr=normalize(vec3(-h.x,0.,-h.z)); } else { for(int i=0;i<2;i++){ float R=i==0?uRoomA.y:uRoomA.z,oo=i==0?o.x:o.z,dd=i==0?rd.x:rd.z,s=dd-sign(dd)*k*R*rd.y>0.&&dd>0.?1.:-1.,t=(s*R*T-oo)/(dd-s*R*k*rd.y); if(t>1e-3&&t<tw){ tw=t; nr=i==0?vec3(-s,0.,0.):vec3(0.,0.,-s); } } }
+  float fi=floor(o.y/st),tf=99.; if(rd.y<-1e-3) tf=(fi*st+.13-o.y)/rd.y; else if(rd.y>1e-3) tf=((fi+1.)*st-.13-o.y)/rd.y; if(tf<0.) tf=0.; bool fl=tf<tw; float t=min(tw,tf); vec3 h=o+rd*t; float dist=t0+t;
+  if(fl&&n<2){ float up=rd.y>0.?1.:0.,id=fi+up; if(id>.5&&id<floor(H/st+.01)&&nz(h.xz*.17+id*.37).x+.16*nz(h.xz*.9).y>.60){ float go=t+.27/max(abs(rd.y),.05); vec3 p=o+rd*go; float T2=1.+k*p.y; float ins=rnd?length(p.xz)-uRoomA.y*T2:max(abs(p.x)-uRoomA.y*T2,abs(p.z)-uRoomA.z*T2); if(ins<0.&&p.y>0.&&p.y<H){ o=p; t0+=go; continue; } } } // a hole in the boards
+  float cor; if(fl){ nr=vec3(0.,rd.y<0.?1.:-1.,0.); boards(h.zx+1.,.27,W2,W1*1.2); if(rd.y>0.){ cutCol*=.55; float b=abs(fract(h.x/.78+.5)-.5); if(b<.17){ cutCol=W1*(.7+.5*nl(vec2(h.x*3.,h.z*.3)).x); cutN=vec3(0.); } } cor=rnd?uRoomA.y*(1.+k*h.y)-length(h.xz):min(uRoomA.y*(1.+k*h.y)-abs(h.x),uRoomA.z*(1.+k*h.y)-abs(h.z)); }
+  else { float u=rnd?atan(h.z,h.x)*uRoomA.y:abs(nr.x)>.5?h.z:h.x,yy=mod(h.y,st),pl=nz(vec2(u*.33,h.y*.3)).x+.2*nz(vec2(u,h.y)*1.3).y; vec3 keep=vec3(0.); if(uFace.x>3.5) boards(vec2(u,h.y),.3,W2,W1); else { bricks(vec3(u,h.y,0.),vec3(0.,0.,1.),vec3(.5,.42,.34)); keep=cutN; cutCol=mix(cutCol,vec3(.66,.55,.42)*(.72+.4*pl),smoothstep(.70,.55,pl)); cutN=keep*.0; } if(abs(fract(u/1.35+.3)-.5)<.065||yy>st-.42&&yy<st-.2) cutCol=W1*(.6+.6*nl(vec2(u*4.,h.y*.3)).x); cor=min(yy,st-yy); }
+  cutAo=(.30+.70*smoothstep(0.,.7,cor))*exp(-dist*.22); cutCol*=.35+.65*exp(-dist*.28); vec3 nn=nr; lp=h+vec3(uRoomB.x,uRoomB.z,uRoomB.y); cutN=nn; return max(dist,.002); }
+ cutCol=vec3(.02); cutN=-rd; return max(t0,.002); }
+`;
 const SOLID_FS = COMMON + LIGHT + /*glsl*/`
 in vec3 vW,vN,vL; in vec4 vS; in vec2 vA; flat in vec4 vP; flat in vec3 vV; in float vD; in vec4 vC; flat in vec4 vK; flat in vec3 vQ;
 #ifdef LEAF
@@ -111,11 +156,21 @@ in vec2 vUv;
 #endif
 #ifdef INST
 uniform float uKiln; uniform vec4 uSee;
+uniform vec4 uRoomA,uRoomB; uniform vec2 uFace; // what it is made of, how far from floor to floor; and the hollow in the middle of a house
+${CUT}
 #endif
 uniform float uHush; uniform vec3 uHarm;
 layout(location=0) out vec4 oC; layout(location=1) out vec4 oN; layout(location=2) out vec4 oV;
-void main(){ oV=vec4(vV,1.);
+#ifdef CAPS
+uniform highp sampler3D uVox; uniform vec3 uVoxA,uVoxB; uniform vec2 uDep;
+#endif
+void main(){ oV=vec4(vV,1.); float uX=2.;
+#ifdef CAPS
+ // a lump cut on both sides: the eye goes in by one cut and out by another, and never meets its skin. The plain pass sees nothing there. This one asks the shape itself whether it is solid where the eye goes in
+ { vec4 e=vec4(0.); for(int i=0;i<4;i++){ if(vK[i]<0.){ if(vC[i]<=vK[i])discard; e[i]=vK[i]/(vK[i]-vC[i]); } else if(vC[i]<0.) uX=min(uX,vK[i]/(vK[i]-vC[i])); } float a=max(max(e.x,e.y),max(e.z,e.w)); if(a<=.001||uX>1.||a>=uX) discard; vec3 q=vQ+(vL-vQ)*a; if(texture(uVox,(q-uVoxA)*uVoxB).r<.42) discard; gl_FragDepth=uDep.x-uDep.y*gl_FragCoord.w/a; }
+#else
  if(any(lessThan(vC,vec4(0.)))) discard;
+#endif
  
 #ifdef INST
  if(uKiln>.5&&uSee.w>.5){ // uSee is where you stand: what crowds the eye melts away in front of you
@@ -154,10 +209,14 @@ void main(){ oV=vec4(vV,1.);
  if(inside&&uKiln>-.5){ // a cut face: molten in porcelain, bright grain in stone and wood
   float g=nz(vL.xz*2.3+vL.y*1.7).x; float hot=vP.y; vec3 core=mix(vec3(.16,.055,.03),mix(vec3(1.5,.32,.05),vec3(4.2,2.3,.8),smoothstep(.3,.95,hot+g*.25-.1)),smoothstep(.02,.3,hot+(g-.45)*.35));
   if(uKiln<.5&&hot<.98){ // stone and wood are solid: where the eye goes in through the cut, that is where the face of it is
-   vec4 u4=mix(vec4(0.),vK/(vK-vC),vec4(lessThan(vK,vec4(0.)))); float u=max(max(u4.x,u4.y),max(u4.z,u4.w)); if(u>.001&&u<=1.){ vec3 cp=uCam+(vW-uCam)*u,lp=vQ+(vL-vQ)*u,cn=normalize(cross(dFdx(cp),dFdy(cp))); if(dot(cn,V)<0.)cn=-cn; float g1=nz(lp.xy*.42+lp.z*.31).x,g2=nz(lp.zy*1.7+lp.x*1.1).y; vec4 p0=texture(uPal,vec2(.5/8.,row)); vec3 a2=((p0.a>.6?alb*.4:p0.rgb)*.9+.03)*(.72+.42*g1)*(.86+.3*step(.52,g2)); cn=normalize(cn+(vec3(g2,g1,nz(lp.xz*1.3).z)-.5)*.5); vec3 c=shade(cp,cn,a2,.9,0.,V,vD*u); float e=min(min(vC.x,vC.y),min(vC.z,vC.w)); c=mix(c,vec3(1.7,.42,.08)*(.4+g1),smoothstep(.35,1.,hot+(g-.5)*.5)*.8); oC=vec4(c,.6); oN=vec4(cn,vD*u); return; } }
+   vec4 u4=mix(vec4(0.),vK/(vK-vC),vec4(lessThan(vK,vec4(0.)))); float u=max(max(u4.x,u4.y),max(u4.z,u4.w)); if(u>.001&&u<=1.){ vec3 ray=vW-uCam,cp=uCam+ray*u,lp=vQ+(vL-vQ)*u,cn=normalize(cross(dFdx(cp),dFdy(cp))),ln=normalize(cross(dFdx(lp),dFdy(lp))); if(dot(cn,V)<0.)cn=-cn; vec4 p0=texture(uPal,vec2(.5/8.,row)); vec3 a0=p0.a>.6?alb*.4:p0.rgb; cutCol=a0; cutN=vec3(0.); cutRo=.9; cutEm=0.; cutMe=0.; cutAo=.95; float fl=.6;
+    if(uRoomA.x>.5){ float L=length(vL-vQ),t=room(lp,(vL-vQ)/L); if(t>0.){ if(u+t/L>uX)discard; u=min(u+t/L,1.); cp=uCam+ray*u; cn=cutN; cutN=vec3(0.); fl=.3; } else if(t>-.5) cutface(uFace.x,lp,ln,a0); } else cutface(uFace.x,lp,ln,a0);
+    cn=normalize(cn+cutN); if(dot(cn,V)<0.)cn=normalize(cn-V*dot(cn,V)*1.2); gM=vec4(cutRo,0.,0.,0.); vec3 c=shade(cp,cn,cutCol,cutAo,cutMe,V,vD*u); c+=cutCol*cutEm; float gl=uFace.x>5.5&&uFace.x<7.5?0.:1.; c=mix(c,vec3(1.7,.42,.08)*(.4+g),smoothstep(.35,1.,hot+(g-.5)*.5)*.8*gl); oC=vec4(c,fl); oN=vec4(cn,vD*u); return; } }
   if(uKiln<.5) core=mix(alb*.85*(uSkyC+.35*uSunC)*(.8+.4*g),core,smoothstep(.12,.55,hot)*.95); 
   oC=vec4(core,.25); oN=vec4(-n,vD); return; }
  if(inside)n=-n;
+ if(uFace.x>7.5&&uFace.x<8.5&&vP.x>-1.){ vec4 b=clamp(vC*1e-6-1.,0.,1.)*vec4(equal(vK,vec4(1.))); float k=max(max(b.x,b.y),max(b.z,b.w)); if(k>.001){ float l=nl(vec2((vL.x+vL.y*.6)*3.1,(vL.z-vL.y*.4)*.5)).x,m=nz(vL.xy*.7+vL.z*.4).y; alb=mix(alb,alb*1.5+vec3(.10,.09,.07),k*smoothstep(.42,.62,l)*.8); alb*=1.-.6*smoothstep(.0,.35,k)*smoothstep(.75,.4,k)-.3*k*smoothstep(.55,.4,m); } } // beaten metal: bright where it was scraped, dark in the crease
+ if(uRoomA.x>.5&&vK.x!=1.&&vL.y<uRoomB.z-.03){ vec3 ln=normalize(cross(dFdx(vL),dFdy(vL))); if(abs(ln.y)>.9){ cutface(uFace.x,vL,ln,alb); alb=cutCol*.8; } } // the underside of a house, once it lies on its side
  { float e=min(min(vC.x,vC.y),min(vC.z,vC.w)); if(e<.05&&uKiln>-.5&&vP.y>.02){ alb=mix(alb,vec3(.05,.03,.03),smoothstep(.05,.0,e)*.8); emi+=0.; } }
 #endif
  if(uHush>.5&&emi>0.){ vec4 hk=texture(uMark,vW.xz*uMarkB.z+.5); emi*=1.-.94*clamp(hk.a*1.4,0.,1.); emi=max(emi,.02); }
@@ -196,10 +255,16 @@ void main(){ if(any(lessThan(vC,vec4(0.))))discard;
 
 const pick = (...k) => Object.fromEntries(k.map(n => [n, G[n]]));
 const uni = () => { const { _light, ...u } = G; return u; }; export const LU = uni;
-export function solidMat({ inst = true, cloth = false, leaf = false, kiln = 1, row = 0 } = {}) {
-  const defines = {}; if (inst) defines.INST = 1; if (cloth) defines.CLOTH = 1; if (leaf) defines.LEAF = 1;
-  const uniforms = { ...LU(), uKiln: { value: kiln }, uP: { value: new THREE.Vector4(row, 0, 0, 0) } };
-  const m = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: SOLID_VS, fragmentShader: SOLID_FS, uniforms, defines, side: THREE.DoubleSide });
+// how solid a shape is, room by room: a box of numbers made from its plain mesh the first time one of its lumps is cut twice
+const VOX = new WeakMap();
+export function voxOf(g) { let o = VOX.get(g); if (o) return o; if (!g.boundingBox) g.computeBoundingBox(); const b = g.boundingBox, P = g.attributes.position.array, I = g.index.array, L = Math.max(b.max.x - b.min.x, b.max.y - b.min.y, b.max.z - b.min.z), h = L / 42, D = ['x', 'y', 'z'].map(k => Math.max(3, Math.ceil((b.max[k] - b.min[k]) / h) + 2)), [nx, ny, nz] = D, x0 = b.min.x - h, y0 = b.min.y - h, z0 = b.min.z - h, cr = Array.from({ length: nx * nz }, () => []);
+  for (let i = 0; i < I.length; i += 3) { const a = I[i] * 3, c = I[i + 1] * 3, d = I[i + 2] * 3, ax = (P[a] - x0) / h - 0.5, az = (P[a + 2] - z0) / h - 0.5013, bx = (P[c] - x0) / h - 0.5, bz = (P[c + 2] - z0) / h - 0.5013, cx = (P[d] - x0) / h - 0.5, cz = (P[d + 2] - z0) / h - 0.5013, q = (bx - ax) * (cz - az) - (cx - ax) * (bz - az); if (Math.abs(q) < 1e-9) continue; for (let z = Math.max(0, Math.ceil(Math.min(az, bz, cz))); z <= Math.min(nz - 1, Math.max(az, bz, cz)); z++) for (let x = Math.max(0, Math.ceil(Math.min(ax, bx, cx))); x <= Math.min(nx - 1, Math.max(ax, bx, cx)); x++) { const u = ((x - ax) * (cz - az) - (cx - ax) * (z - az)) / q, v = ((bx - ax) * (z - az) - (x - ax) * (bz - az)) / q; if (u < 0 || v < 0 || u + v >= 1) continue; cr[x + nx * z].push((P[a + 1] + (P[c + 1] - P[a + 1]) * u + (P[d + 1] - P[a + 1]) * v - y0) / h - 0.5); } }
+  const data = new Uint8Array(nx * ny * nz); for (let z = 0; z < nz; z++) for (let x = 0; x < nx; x++) { const l = cr[x + nx * z].sort((a, b) => a - b); for (let k = 0; k + 1 < l.length; k += 2) for (let y = Math.max(0, Math.floor(l[k])); y <= Math.min(ny - 1, Math.ceil(l[k + 1])); y++) { const f = Math.min(1, Math.max(0, y - l[k] + 0.5)) * Math.min(1, Math.max(0, l[k + 1] - y + 0.5)), j = x + nx * (y + ny * z); data[j] = Math.max(data[j], f * 255); } }
+  const t = new THREE.Data3DTexture(data, nx, ny, nz); t.format = THREE.RedFormat; t.minFilter = t.magFilter = THREE.LinearFilter; t.unpackAlignment = 1; t.needsUpdate = true; VOX.set(g, o = { t, a: v3(x0, y0, z0), b: v3(1 / (nx * h), 1 / (ny * h), 1 / (nz * h)) }); return o; }
+export function solidMat({ inst = true, cloth = false, leaf = false, kiln = 1, row = 0, face = 1, room = null, vox = null } = {}) {
+  const defines = {}; if (inst) defines.INST = 1; if (cloth) defines.CLOTH = 1; if (leaf) defines.LEAF = 1; if (vox) defines.CAPS = 1;
+  const uniforms = { ...LU(), uKiln: { value: kiln }, uFace: { value: new THREE.Vector2(face, room?.[8] ?? 2.5) }, uRoomA: { value: new THREE.Vector4(room?.[0] ?? 0, room?.[1] ?? 0, room?.[2] ?? 0, room?.[3] ?? 1) }, uRoomB: { value: new THREE.Vector4(room?.[4] ?? 0, room?.[5] ?? 0, room?.[6] ?? 0, room?.[7] ?? 1) }, uP: { value: new THREE.Vector4(row, 0, 0, 0) } }; if (vox) Object.assign(uniforms, { uVox: { value: vox.t }, uVoxA: { value: vox.a }, uVoxB: { value: vox.b } });
+  const m = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: SOLID_VS, fragmentShader: SOLID_FS, uniforms, defines, side: vox ? THREE.BackSide : THREE.DoubleSide });
   m.depth = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: SOLID_VS, fragmentShader: DEPTH_FS, uniforms, defines, side: THREE.DoubleSide, colorWrite: false }); return m;
 }
 
@@ -208,7 +273,7 @@ const palData = new Float32Array(8 * ROWS * 4); let palNext = 0; const palIdx = 
 export const palTex = new THREE.DataTexture(palData, 8, ROWS, THREE.RGBAFormat, THREE.FloatType); palTex.needsUpdate = true; G.uPal.value = palTex;
 const KIND = { plain: [0.75, 0, 0, 0], cloth: [0.92, 1, 0.8, 0.35], skin: [0.74, 2, 0.3, 0.06], porc: [0.26, 3, 0.35, 0], stone: [0.93, 4, 0.9, 0], wood: [0.72, 5, 0.9, 0], metal: [0.32, 6, 0.8, 0], fur: [0.85, 7, 1, 0.35], hide: [0.55, 8, 0.8, 0.05], leaf: [0.6, 9, 0, 0] };
 // what each colour row is made of, by its name. Anything with a metal code is metal, whatever the name says.
-const MADE = [[/^(t_leaf|th_leaf|tilel_|cFlow|kbloom)/, 'leaf leaf leaf leaf'], [/^(t_stone|t_mound|t_herd|th_crust|th_mound|tilep_|cStoneR|cFireR|cForgeR|gr\d|mkEarth|gRock|cPotR)/, 'stone stone stone stone'], [/^(t_wood|t_rope|th_bark|th_cart|th_boat|th_hull|cWoodR|cGoods|cWag|gBoard|lullD|cTusk)/, 'wood cloth wood cloth'],
+const MADE = [[/^(t_leaf|th_leaf|tilel_|cFlow|kbloom)/, 'leaf leaf leaf leaf'], [/^(t_stone|t_mound|t_herd|th_crust|th_mound|tilep_|cStoneR|cFireR|cForgeR|gr\d|mkEarth|gRock|cPotR)/, 'stone stone stone stone'], [/^(t_wood|t_rope|th_bark|th_cart|th_boat|th_hull|cWoodR|cGoods|cWag|cBark|gBoard|lullD|cTusk)/, 'wood cloth wood cloth'],
   [/^(cHide|cYurtR|cBedR|cCotR|cSackR|ban\d|awn\d|ru\d|canopy|gMatR|t_banner|t_maskp)/, 'cloth cloth wood cloth'], [/^(kin|t_small|dollwolf|wolf|lull|white_doe|gWolfR)/, 'fur fur hide fur'], [/^m[E\d]+b$/, 'cloth metal hide hide'], [/^m[E\d]+c$/, 'cloth metal cloth cloth'], [/^m[E\d]+s$/, 'porc metal hide cloth'],
   [/^(husk|huskElite|gunner|lancer|bul|cantor|cantorB|kite|kiteEye|podP|pod|car|white|ally|ghost|bell|urn|el\d)/, 'porc metal hide cloth'], [/^gh\d/, 'porc metal porc porc'], [/^(th_glass|th_ice)/, 'porc porc porc porc'], [/^(t_jar|cGlass)/, 'porc metal porc porc']];
 export const madeOf = (n) => { for (const [re, l] of MADE) if (re.test(n)) return l.split(' '); return null; };
@@ -246,11 +311,11 @@ export class Batch {
   // only what the light can see from here casts into this map
   // `kin` are the lists that throw the same shape: near, far and the ones that never move. They go in one call
   cast(m, ext, cut = 0) { const K = this.kin; let N_ = this.n; if (K) for (const b of K) N_ += b.n; if (!N_) { this.sh.visible = false; return; } if (this.sa.length < N_ * STRIDE) this._shbuf(N_); const s = this.sa; let k = this._cast(this, m, ext, cut, s, 0); if (K) for (const b of K) if (b.n) k = this._cast(b, m, ext, cut, s, k); this.sg.instanceCount = k; this.sh.visible = k > 0; if (k) { this.sb.clearUpdateRanges(); this.sb.addUpdateRange(0, k * STRIDE); this.sb.needsUpdate = true; } }
-  _cast(b, m, ext, cut, s, k) { const N = ext > 30 && NEAR.on ? NEAR.m : null, a = b.arr, n = b.n, rad = this.rad, { x: ox, y: oy, z: oz } = this.o, m0 = m[0], m4 = m[4], m8 = m[8], m12 = m[12], m1 = m[1], m5 = m[5], m9 = m[9], m13 = m[13]; for (let i = 0, q = 0; i < n; i++, q += STRIDE) { const a0 = a[q], a1 = a[q + 1], a2 = a[q + 2], a4 = a[q + 4], a5 = a[q + 5], a6 = a[q + 6], a8 = a[q + 8], a9 = a[q + 9], a10 = a[q + 10]; const g = Math.max(Math.abs(a0) + Math.abs(a4) + Math.abs(a8), Math.abs(a1) + Math.abs(a5) + Math.abs(a9), Math.abs(a2) + Math.abs(a6) + Math.abs(a10)), r = rad * g; if (r < cut) continue; const R = r + ext + 1, x = a0 * ox + a1 * oy + a2 * oz + a[q + 3], y = a4 * ox + a5 * oy + a6 * oz + a[q + 7], z = a8 * ox + a9 * oy + a10 * oz + a[q + 11]; if (Math.abs(m0 * x + m4 * y + m8 * z + m12) > R || Math.abs(m1 * x + m5 * y + m9 * z + m13) > R) continue; if (N && Math.abs(N[0] * x + N[4] * y + N[8] * z + N[12]) < NEAR.r - r && Math.abs(N[1] * x + N[5] * y + N[9] * z + N[13]) < NEAR.r - r) continue; const o = k++ * STRIDE; for (let j = 0; j < 24; j++) s[o + j] = a[q + j]; } return k; }
+  _cast(b, m, ext, cut, s, k) { const N = ext > 30 && NEAR.on ? NEAR.m : null, a = b.arr, n = b.n, rad = this.rad, { x: ox, y: oy, z: oz } = this.o, m0 = m[0], m4 = m[4], m8 = m[8], m12 = m[12], m1 = m[1], m5 = m[5], m9 = m[9], m13 = m[13]; for (let i = 0, q = 0; i < n; i++, q += STRIDE) { const a0 = a[q], a1 = a[q + 1], a2 = a[q + 2], a4 = a[q + 4], a5 = a[q + 5], a6 = a[q + 6], a8 = a[q + 8], a9 = a[q + 9], a10 = a[q + 10]; const g = Math.max(Math.abs(a0) + Math.abs(a4) + Math.abs(a8), Math.abs(a1) + Math.abs(a5) + Math.abs(a9), Math.abs(a2) + Math.abs(a6) + Math.abs(a10)), r = rad * g; if (r < cut) continue; const R = r + ext + 1, x = a0 * ox + a1 * oy + a2 * oz + a[q + 3], y = a4 * ox + a5 * oy + a6 * oz + a[q + 7], z = a8 * ox + a9 * oy + a10 * oz + a[q + 11]; if (Math.abs(m0 * x + m4 * y + m8 * z + m12) > R || Math.abs(m1 * x + m5 * y + m9 * z + m13) > R) continue; if (N && Math.abs(N[0] * x + N[4] * y + N[8] * z + N[12]) < NEAR.r - r && Math.abs(N[1] * x + N[5] * y + N[9] * z + N[13]) < NEAR.r - r) continue; const o = k++ * STRIDE; for (let j = 0; j < 24; j++) s[o + j] = a[q + j]; s[o + 27] = a[q + 27]; } return k; }
   begin() { this.n = 0; }
   push(e, row, heat = 0, flash = 0, dis = 0, c0 = null, c1 = null, c2 = null, c3 = null) { if (!c0) { c0 = c1; c1 = null; } if (this.n >= this.cap) this._alloc(this.cap * 2); const a = this.arr; let o = this.n++ * STRIDE;
     a[o] = e[0]; a[o + 1] = e[4]; a[o + 2] = e[8]; a[o + 3] = e[12]; a[o + 4] = e[1]; a[o + 5] = e[5]; a[o + 6] = e[9]; a[o + 7] = e[13]; a[o + 8] = e[2]; a[o + 9] = e[6]; a[o + 10] = e[10]; a[o + 11] = e[14];
-    a[o + 12] = row; a[o + 13] = heat; a[o + 14] = flash; a[o + 15] = dis; if (c0) { fold(a, o + 16, c0); fold(a, o + 18, c1); fold(a, o + 20, c2); fold(a, o + 22, c3); } else a[o + 17] = 1e6; a[o + 24] = 0; a[o + 25] = 0; a[o + 26] = 0; }
+    a[o + 12] = row; a[o + 13] = heat; a[o + 14] = flash; a[o + 15] = dis; if (c0) { fold(a, o + 16, c0); fold(a, o + 18, c1); fold(a, o + 20, c2); fold(a, o + 22, c3); } else a[o + 17] = 1e6; a[o + 24] = 0; a[o + 25] = 0; a[o + 26] = 0; a[o + 27] = c0 ? (c0[4] ? 1 : 0) + (c1?.[4] ? 2 : 0) + (c2?.[4] ? 4 : 0) + (c3?.[4] ? 8 : 0) : 0; }
   // how far each piece moved since the last picture. Lists shift when things come and go, so look a little to each side
   _vel() { const { n, arr: a, o } = this, k = this.pn, old = this.pc, now = this.pq && this.pq.length >= n * 4 ? this.pq : new Float32Array(this.cap * 4), d = n - k;
     for (let i = 0; i < n; i++) { const q = i * STRIDE, x = a[q] * o.x + a[q + 1] * o.y + a[q + 2] * o.z + a[q + 3], y = a[q + 4] * o.x + a[q + 5] * o.y + a[q + 6] * o.z + a[q + 7], z = a[q + 8] * o.x + a[q + 9] * o.y + a[q + 10] * o.z + a[q + 11], w = a[q + 12]; now[i * 4] = x; now[i * 4 + 1] = y; now[i * 4 + 2] = z; now[i * 4 + 3] = w; let b = 6, vx = 0, vy = 0, vz = 0;
@@ -445,7 +510,7 @@ export class Gfx {
   _sky(dt) { this.envT -= dt; if (!this.envNew && this.envT > 0) return; const r = this.r; if (this.envNew || !this.envS) { this.envT = this.envNew ? 0.4 : 5; this.pEnv.draw(r, this.env); this.envS = 1; this.envNew = false; } else { this.envS = 0; this.pIrr.draw(r, this.irr); return; } if (!G.uIrr.value) this.pIrr.draw(r, this.irr); G.uEnv.value = this.env.texture; G.uIrr.value = this.irr.texture; G.uEnvK.value = 1; }
   // the card takes a moment to learn each new way of painting, so it learns them behind the curtain. One of each is kept for good, or it would forget them with every field and learn them again in the middle of a fight
   heat(more = []) { try { const r = this.r, H = this.held ||= { m: new Set(), s: new THREE.Scene(), g: new THREE.PlaneGeometry() }, l = [...more]; for (const s of [this.scene, this.shadowScene, this.fx]) s.traverse(o => { if (o.material?.isShaderMaterial) l.push(o.material); }); let n = 0; for (const m of l) { const k = [m.vertexShader, m.fragmentShader, JSON.stringify(m.defines || 0), m.side, m.blending, m.transparent, m.forceSinglePass].join('|'); if (H.m.has(k)) continue; H.m.add(k); n++; const c = new THREE.ShaderMaterial({ glslVersion: m.glslVersion, vertexShader: m.vertexShader, fragmentShader: m.fragmentShader, side: m.side, blending: m.blending, transparent: m.transparent, forceSinglePass: m.forceSinglePass, uniforms: {} }); c.defines = { ...m.defines }; H.s.add(new THREE.Mesh(H.g, c)); } if (n) { const o = r.getRenderTarget(); r.setRenderTarget(this.main); r.compile(H.s, this.cam); r.setRenderTarget(o); } } catch (e) { console.warn('heat', e); } }
-  warmUp() { const l = [solidMat(), solidMat({ inst: false, cloth: true }), solidMat({ inst: false }), solidMat({ leaf: true })]; this.heat([...l, ...l.map(m => m.depth), ...Object.values(this).filter(p => p instanceof Pass).map(p => p.m)]); }
+  warmUp() { const l = [solidMat(), solidMat({ inst: false, cloth: true }), solidMat({ inst: false }), solidMat({ leaf: true })]; this.heat([solidMat({ kiln: 0, vox: { t: null } }), ...l, ...l.map(m => m.depth), ...Object.values(this).filter(p => p instanceof Pass).map(p => p.m)]); }
   render(dt) { if (this.dark) return; if ((this.calm ?? 1) < 1) { const F = this.fin; F.uInkF.value.w = 0; F.uKick.value *= this.calm; G.uFlash.value *= this.calm * 0.5; }
     const r = this.r, cam = this.cam; r.info.reset(); G.uCam.value.setFromMatrixPosition(cam.matrixWorld);
     { const n = ++this.jn % 8, h = (i, b) => { let f = 1, q = 0; while (i > 0) { f /= b; q += f * (i % b); i = (i / b) | 0; } return q; }; const j = this.pComp.u.uJ.value; G.uFr.value = this.taa ? this.frameN % 64 : 0; this.pvU.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); if (this.taa) j.set((h(n + 1, 2) - 0.5) * 2 / this.W, (h(n + 1, 3) - 0.5) * 2 / this.H); else j.set(0, 0); }

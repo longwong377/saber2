@@ -42,7 +42,7 @@ export function stamp(g, v, at, k = 1, T = 0.6) { const P = strokes(v.id), n = P
   g.actors.push({ blow() {}, update(dt) { t += dt; return t < T; }, draw() { const e = g.gfx.cam.matrixWorld.elements, u = t / T, a = smooth(1, 0.55, u), s = z * (1 + 0.12 * u), far = clamp(o.distanceTo(g.gfx.cam.position) / 9, 0.8, 2.2), S = s * far; let left = Math.ceil(n * smooth(0, 0.3, u)); for (const l of P) { if (left < 2) break; const q = l.slice(0, left).map(([x, y]) => v3(o.x + (e[0] * x - e[4] * y) * S, o.y + (e[1] * x - e[5] * y) * S + u * 0.3, o.z + (e[2] * x - e[6] * y) * S)); left -= l.length; if (q.length < 2) continue; g.fx.line(q, 0.12 * S, C.dark, 0.85 * a); g.fx.line(q, 0.055 * S, col, a); } } }); }
 
 // what a verse that is awake may listen for
-const HEAR = ['swing', 'hit', 'kill', 'deflect', 'hurt', 'shout', 'draw', 'still', 'shell', 'drill', 'voice', 'dash', 'ghost', 'plunge', 'fist', 'bite', 'matekill', 'kinkill', 'death', 'tick'];
+const HEAR = ['swing', 'hit', 'kill', 'deflect', 'hurt', 'shout', 'draw', 'still', 'shell', 'drill', 'voice', 'dash', 'ghost', 'plunge', 'fist', 'bite', 'matekill', 'kinkill', 'death', 'tick', 'begin', 'block', 'throw'];
 export class Song {
   constructor(p) { this.p = p; this.s = blank(); this.len = 4; this.k = loud(this.s); this.n = 0; this.at = -9; this.lit = 0; this.fell = 0; this.fallT = -9; this.full = -9; this.big = 1; this.up = new Map(); this.hw = null; this.pre = 0; this.hot = []; this.howls = 0;
     for (const n of ['parry', 'ghost', 'volley', 'leap']) p.on(n, (_, f) => { this.note(f); if (n === 'parry' && p.exact && !p.g.finale) { p.exact = 0; this.more(f); } if (n === 'ghost' && p.ghX && !p.g.finale) { p.ghX = 0; this.more(f); } }); p.on('whole', (_, f) => this.more(f)); p.on('kill', (_, f) => { const t = p.g.time; if (f.open > 0 && t - (this.kt ?? -9) > 4 && !p.g.finale) { this.kt = t; this.more(f, 0.05); } }); for (const n of HEAR) p.on(n, (_, ...a) => this.hear(n, a)); p.on('hurt', (_, d, o) => { if (d > 3 && o?.src && o.src !== p && (o.src.team ?? 1) !== (p.team || 0)) this.miss(); }); }
@@ -53,10 +53,10 @@ export class Song {
   of(k) { let n = 0; for (const q of this.s) if (q && V[q.id].k === k) n++; return n; }
   // how many bars are behind you
   get bars() { return this.n >= LINE ? 4 : ENDS.filter(e => e <= this.n).length; }
-  write(s, open) { const n = this.n; this.to(0); this.s = blank(); s.forEach((q, i) => { if (q && i < LINE) this.s[i] = { ...q }; }); s = this.s; this.len = open; this.k = loud(s, open); this.to(Math.min(n, open)); }
+  write(s, open) { const n = this.n; this.wr = 1; this.to(0); this.wr = 0; this.s = blank(); s.forEach((q, i) => { if (q && i < LINE) this.s[i] = { ...q }; }); s = this.s; this.len = open; this.k = loud(s, open); this.to(Math.min(n, open)); }
 
   // ---- what is awake. Everything written before this note is, and nothing after it
-  to(n) { this.n = n; for (const i of [...this.up.keys()]) if (i >= n) this.sleep(i); for (let i = 0; i < n; i++) if (!this.up.has(i) && this.s[i] && V[this.s[i].id].held) this.wake(i); }
+  to(n) { this.n = n; for (const i of [...this.up.keys()]) if (i >= n && !(this.s[i] && V[this.s[i].id].way && !this.wr)) this.sleep(i); /* a way of fighting does not come and go with the song */ for (let i = 0; i < LINE; i++) if (!this.up.has(i) && this.s[i] && (i < n && V[this.s[i].id].held || V[this.s[i].id].way && !this.wr)) this.wake(i); }
   wake(i) { const p = this.p, v = V[this.s[i].id], k = this.k[i], m = { i, v, k, x: v.q(k), l: {}, a: {} }; if (v.mul) { const o = v.mul(m.x); for (const q in o) lean(p, m, q, o[q]); } if (v.plus) { const o = v.plus(m.x); for (const q in o) { p.m[q] = (p.m[q] || 0) + o[q]; m.a[q] = o[q]; } } v.wake?.(p, m); this.up.set(i, m); }
   sleep(i) { const p = this.p, m = this.up.get(i); this.up.delete(i); for (const q in m.l) p.m[q] /= m.l[q]; for (const q in m.a) p.m[q] -= m.a[q]; m.v.sleep?.(p, m); }
   hear(n, a) { if (!this.up.size) return false; let r = false; for (const m of [...this.up.values()]) { const f = m.v.on?.[n]; if (f && f(this.p, m.k, m, ...a) === true) r = true; } return r; }

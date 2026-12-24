@@ -1,4 +1,5 @@
 // All sound is made here: ceramic, bells, voices, and a score that follows the fight.
+import { OF, MATTER } from './matter.js';
 import { clamp, rnd, smooth } from './util.js';
 import { Score, HAND, CHOIR } from './score.js';
 import { Airs, WALLS } from './airs.js';
@@ -109,7 +110,7 @@ const SLICE = {
   heavy: (a, o, t, k, v) => { a.osc(o, 'sine', [118, 98, 136][v], 36, t, 0.001, 1.2, 0.22); a.noise(o, 'bandpass', [820, 640, 1000][v], 240, 1.3, t, 0.001, 1, 0.12); a.osc(o, 'triangle', a.note(v * 2, -1), a.note(v * 2, -1) * 0.985, t, 0.002, 0.4, 0.4); for (let i = 0; i < 4; i++) a.osc(o, 'sine', rnd(900, 2100), rnd(800, 1900), t + rnd(0.09), 0.001, 0.22, rnd(0.08, 0.2)); a.noise(o, 'highpass', 3000, 1400, 0.8, t, 0.001, 0.3, 0.06); } };
 // what a thing is made of, by the name of its shape
 const STUFF = [[/bell|needler|mblade|lance|pipe|^o?Buoy|lamp|cage|gong|vane/i, 'metal'], [/banner|flag|sail|tent|cape|awning/i, 'cloth'], [/reed|wheat|bush|grass|fan/i, 'reed'], [/trunk|pine|root|post|fence|crate|cart|mill|crow|pole|groyne|frame|lant|tree|mast|barrel|table|deck|shed|dove|rack$|^fi[GLWSP]|pew|keel|tally|^onet|glship/i, 'wood'], [/^bul|^car|shield|urn|jar|pod/i, 'heavy'], [/^husk|^can|^kite|face|mask|shard|hand2/i, ''], [/./, 'stone']];
-const made = new Map(); export const stuff = (n) => { let m = made.get(n); if (m === undefined) { m = (STUFF.find(q => q[0].test(n)) || [0, ''])[1]; made.set(n, m); } return m; };
+const made = new Map(); export const stuff = (n) => { let m = made.get(n); if (m === undefined) { m = OF[n] ? MATTER[OF[n]].snd : (STUFF.find(q => q[0].test(n)) || [0, ''])[1]; made.set(n, m); } return m; };
 const SFX = {
   // the last blow: the bottom drops out, and a breath of nothing before it rings
   fall: { g: 1.25, d: 1.2, f: (a, o, t, k) => { a.osc(o, 'sine', 112, 27, t, 0.001, 1.1 * k, 0.42); a.noise(o, 'lowpass', 2600, 200, 0.9, t, 0.001, 0.8, 0.13); const n = a.cv ?? 0; for (const [i, m] of [0, 2, 4].entries()) { const f = a.note([0, 4, 2][n] + m, 1); a.osc(o, 'sine', f, f * 0.998, t + 0.035 + i * 0.02, 0.002, 0.17, 0.75); } for (let i = 0; i < 7; i++) a.osc(o, 'sine', rnd(1700, 5200), rnd(1500, 4800), t + 0.02 + rnd(0.2), 0.001, 0.13, rnd(0.05, 0.22)); } },

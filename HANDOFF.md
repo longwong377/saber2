@@ -108,6 +108,11 @@ are told to refresh.
 - `whispers.js`: what the road says, by land and by how far you have been. Nothing repeats
   while there is something new.
 - `midway()` in `modes.js` now runs in every task but the quiet ones. `TURNS` says which.
+- Verses marked `way: 1` in `verses.js` change what a button does (Held Beat, Kept Blow, Shouted Down, Lightning Rod, Through Them, Set On). They are always awake once written, whatever the song is doing. `offer()` puts one in the hand early in a hunt.
+- In a duel the camera stands to one side (`orb` in `player.js`), so the other one is not behind your back. `aimO` is the eye the aim is taken from.
+- What a thing is made of, and so how it breaks: `src/matter.js`. The big buildings are hollow.
+- The Camp lies in a great wolf: `greatwolf.js` (what it does), `hushkit.js` (its shape), `hushpose.js` (how it lies). `wakeOf()` says how awake it is. It hums `tale.tune`, the song of your last hunt.
+- The hero's legs in a combo: `footwork.js`. The hero's coat: `herokit.js`.
 - Rivals have a second half (`second()` and `SETS2` in `rivals.js`).
 - `late.js` lists what each land is built from, so only that is cut before you enter.
 

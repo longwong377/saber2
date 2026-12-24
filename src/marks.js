@@ -35,7 +35,7 @@ export function edgeFx(g, a, b, k, act = 0) {
 }
 
 // ---------------------------------------------------------------- what stands there. P: the Place
-const AT = { giant: [-33, -15], bore: [29.5, -22], king: [35, 45], organG: [-43, 27], queen: [-1, -32] };
+const AT = { giant: [-33, -15], bore: [29.5, -22], king: [35, 45], organG: [-43, 27], queen: [31, -37] };
 export function raise(P, s) {
   const m = marksOf(s), H = (x, z) => P.y(x, z); P.kept = []; const keep = (k, x, z, r, h) => P.kept.push({ k, x, z, r, h });
   palette('mkBrass', [[0x9a7a44, 0.3], [0xe0b050, 0.5], 0x4a3828, 0x5a9484]); palette('mkIron', [0x6a5e66, 0xc8a070, 0x3a3038, [0xff8a40, 0.6]]); palette('mkEarth', [0x9a8876, 0xc8b89a, 0x5a4a40, 0x7a9a6a]); palette('mkWing', [0xe8dcc8, [0xd89a5a, 0.4], 0x6a4a40, [0xffd890, 0.6]]); palette('mkBaton', [0x2a2028, [0xffe0b0, 0.7], 0x18121a, [0xff5a48, 0.9]]); palette('mkMask', [0xe8dcc8, 0x4a3038, 0xa89880, [0xffb060, 0.6]]);

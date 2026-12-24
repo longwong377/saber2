@@ -15,6 +15,7 @@ import { BRUTEKIT } from './brutekit.js';
 import { KINKIT } from './kinkit.js';
 import { GREATKIT } from './greatkit.js';
 import { RVKIT } from './rvkit.js';
+import { HEROKIT } from './herokit.js';
 import { sculpt } from './sdf.js';
 import { noise3, noise2, Rng, v3 } from './util.js';
 const crack = (s, f, w, seed, slot = 1) => s.fn((x, y, z) => Math.abs(noise3(x * f + seed, y * f, z * f, seed)) - w, 0, { op: 'paint', slot });
@@ -35,17 +36,6 @@ S.heroHead = () => sculpt() // a face under half a wolf skull, wrapped at the ja
   .cap(0.045, 0.21, 0.06, 0.075, 0.29, -0.02, 0.028, 0.008, { slot: 0, k: 0.02 }).cap(-0.045, 0.21, 0.06, -0.075, 0.29, -0.02, 0.028, 0.008, { slot: 0, k: 0.02 })
   .ball(0.04, 0.145, 0.105, [0.024, 0.014, 0.03], { op: 's', slot: 2, k: 0.008 }).ball(-0.04, 0.145, 0.105, [0.024, 0.014, 0.03], { op: 's', slot: 2, k: 0.008 }).ball(0.038, 0.146, 0.088, 0.013, { slot: 1 }).ball(-0.038, 0.146, 0.088, 0.013, { slot: 1 })
   .cap(0.02, 0.085, 0.2, 0.021, 0.05, 0.205, 0.008, 0.002, { slot: 0 }).cap(-0.02, 0.085, 0.2, -0.021, 0.05, 0.205, 0.008, 0.002, { slot: 0 });
-S.heroChest = () => sculpt().ball(0, 0.17, -0.005, [0.175, 0.19, 0.125], { slot: 0 }).ball(0, -0.02, 0, [0.12, 0.14, 0.095], { slot: 0, k: 0.09 })
-  .fn((x, y, z) => { const d = Math.abs(x * 0.72 + (y - 0.16) * 0.7) - 0.026; const sh = Math.hypot(x / 1.35, (y - 0.15) / 1.45, z) - 0.136; return Math.max(d, Math.abs(sh) - 0.012); }, [-0.2, -0.1, -0.16, 0.2, 0.4, 0.16], { slot: 1 })
-  .ball(0.19, 0.27, 0, [0.095, 0.07, 0.1], { slot: 3, k: 0.02 }).box(0.215, 0.29, 0.0, 0.075, 0.018, 0.09, 0.016, { slot: 1, rot: [0, 0, -0.5] }).box(0.235, 0.245, 0.0, 0.07, 0.015, 0.082, 0.013, { slot: 1, rot: [0, 0, -0.75] })
-  .fn((x, y, z) => { const R = Math.hypot(x / 1.35, z + 0.01) - 0.13; const a = Math.atan2(x, z), q = y - 0.315 + z * 0.35; let d = 9; for (let i = 0; i < 3; i++) { const b = a * 2 + i * 2.0944 + 0.4 * Math.sin(a * 3 + i), u = R - 0.03 * Math.cos(b), v = q - 0.033 * Math.sin(b); d = Math.min(d, Math.hypot(u, v) - 0.036 - 0.0045 * Math.cos(Math.atan2(v, u) * 5 + a * 4 + i)); } return d * 0.85; }, [-0.26, 0.2, -0.24, 0.26, 0.44, 0.22], { slot: 2, k: 0.004 })
-  .ball(-0.18, 0.27, 0, [0.07, 0.06, 0.08], { slot: 0, k: 0.03 }).box(0, 0.05, 0.1, 0.06, 0.07, 0.02, 0.015, { slot: 3, k: 0.01 });
-S.heroPelvis = () => sculpt().ball(0, 0, 0, [0.14, 0.11, 0.11], { slot: 0 }).ring(0, 0.07, 0, 0.128, 0.028, { slot: 3, flat: 0.55 }).ring(0, 0.03, 0, 0.138, 0.018, { slot: 1, flat: 0.8 }).ball(0.04, 0.05, 0.135, [0.035, 0.035, 0.018], { slot: 1 }).box(-0.13, -0.04, 0.05, 0.035, 0.06, 0.05, 0.018, { slot: 1 }).box(0.145, -0.05, -0.03, 0.03, 0.05, 0.06, 0.018, { slot: 1 });
-S.heroUArm = () => sculpt().cap(0, 0, 0, 0, -0.29, 0, 0.062, 0.05, { slot: 0 }).ring(0, -0.2, 0, 0.052, 0.012, { slot: 1 }).ball(0, -0.3, 0, 0.047, { slot: 2 });
-S.heroFArm = () => { const s = sculpt().cap(0, -0.02, 0, 0, -0.27, 0, 0.05, 0.036, { slot: 3 }); for (let i = 0; i < 5; i++) s.ring(0, -0.06 - i * 0.045, 0, 0.048 - i * 0.0028, 0.011, { slot: 3, k: 0.006 }); return s.box(0, -0.13, 0.038, 0.028, 0.085, 0.014, 0.012, { slot: 1 }); };
-S.heroThigh = () => sculpt().cap(0, 0.02, 0, 0, -0.44, 0, 0.098, 0.068, { slot: 0 }).ball(0, -0.2, 0.0, [0.1, 0.18, 0.105], { slot: 0, k: 0.04 }).ring(0, -0.26, 0, 0.09, 0.012, { slot: 1 });
-S.heroShin = () => sculpt().cap(0, 0, 0, 0, -0.42, 0, 0.066, 0.05, { slot: 2 }).ball(0, -0.13, -0.022, [0.066, 0.13, 0.066], { slot: 2, k: 0.03 }).ball(0, -0.02, 0.045, [0.05, 0.07, 0.035], { slot: 1 }).box(0, -0.2, 0.052, 0.035, 0.11, 0.016, 0.014, { slot: 1 }).ring(0, -0.05, 0, 0.068, 0.013, { slot: 3 }).ring(0, -0.33, 0, 0.055, 0.011, { slot: 3 });
-S.heroFoot = () => sculpt().cap(0, 0, 0, 0, -0.05, -0.02, 0.05, 0.052, { slot: 2 }).cap(0, -0.05, -0.01, 0, -0.06, 0.14, 0.05, 0.036, { slot: 2, k: 0.03 }).box(0, -0.092, 0.05, 0.045, 0.01, 0.125, 0.009, { slot: 1, k: 0.01 });
 // weapons: a fork of black iron. The blade itself is light (fx.js)
 const tine = (s, x, L, lean, r = 0.011) => s.cap(x * 0.45, 0, 0.1, x, 0, 0.16, r * 1.4, r * 1.2, { slot: 0 }).cap(x, 0, 0.16, x * (1 + lean), 0, 0.16 + L, r * 1.2, r * 0.5, { slot: 0, k: 0.008 });
 S.fang = () => tine(tine(sculpt().cap(0, 0, -0.14, 0, 0, 0.1, 0.017, 0.019, { slot: 2 }).ball(0, 0, -0.16, [0.024, 0.02, 0.028], { slot: 1 }).ring(0, 0, 0.09, 0.02, 0.009, { slot: 1, axis: 'z' }).ring(0, 0, -0.02, 0.018, 0.006, { slot: 1, axis: 'z' }), 0.062, 0.3, 0.05), -0.062, 0.4, 0.02);
@@ -70,19 +60,29 @@ S.trunk = () => sculpt().fn((x, y, z) => { const a = Math.atan2(z, x); const r =
 S.coral = () => { const s = sculpt(), r = new Rng(17); const br = (x, y, z, dx, dy, dz, L, w, n) => { const X = x + dx * L, Y = y + dy * L, Z = z + dz * L; s.cap(x, y, z, X, Y, Z, w, w * 0.78, { k: 0.12, slot: n < 1 ? 1 : 0 }); if (n > 0) for (let i = 0; i < 2 + (n > 1 ? 1 : 0); i++) { const a = r.r(0, 6.28); const q = v3(dx + Math.cos(a) * 0.75, dy + 0.25, dz + Math.sin(a) * 0.75).normalize(); br(X, Y, Z, q.x, q.y, q.z, L * 0.72, w * 0.72, n - 1); } }; br(0, -0.2, 0, 0.05, 1, 0, 1.7, 0.36, 3); return s; };
 S.banner = () => sculpt().cap(0, 0, 0, 0, 5, 0, 0.055, 0.04, { slot: 2 }).cap(-0.7, 4.7, 0, 0.7, 4.7, 0, 0.035, 0.035, { slot: 2 }).fn((x, y, z) => Math.max(Math.abs(x) - 0.55, Math.abs(y - 3.2) - 1.45 + Math.abs(x) * 0.5, Math.abs(z - 0.09 * Math.sin(y * 2.4 + x * 1.4)) - 0.055) * 0.8, [-0.6, 1.7, -0.15, 0.6, 4.7, 0.15], { slot: 0 }).fn((x, y, z) => Math.abs(Math.hypot(x, y - 3.4) - 0.3) - 0.05, 0, { op: 'paint', slot: 1 }).ball(0, 5.1, 0, 0.1, { slot: 1 });
 S.pod = () => sculpt().lathe(0, 0, 0, [[0, 1.9], [0.4, 1.65], [1.8, 1.35], [3.2, 1.2], [4.0, 0.55]], { wall: 0.1 }).ring(0, 0.35, 0, 1.75, 0.1, { slot: 1 }).ring(0, 2.0, 0, 1.36, 0.07, { slot: 1 }).ring(0, 4.35, 0, 0.35, 0.1, { slot: 1, axis: 'z' }).ball(0, 3.95, 0, [0.6, 0.2, 0.6]).box(0, 1.5, 1.4, 0.55, 1.35, 0.6, 0.2, { op: 's', k: 0.05 }).box(0, 1.5, -1.4, 0.55, 1.35, 0.6, 0.2, { op: 's', k: 0.05 }).box(1.4, 1.5, 0, 0.6, 1.35, 0.55, 0.2, { op: 's', k: 0.05 }).box(-1.4, 1.5, 0, 0.6, 1.35, 0.55, 0.2, { op: 's', k: 0.05 }).cyl(0, 0.05, 0, 0.12, 1.7, 1.7, { slot: 2 });
+/* what comes out of a broken house, and what is left when a thing goes to bits */
+S.mtPlank = () => sculpt().fn((x, y, z) => Math.max(Math.abs(x) - 0.125, Math.abs(z) - 0.034, Math.abs(y) - 0.74 + 0.26 * Math.abs(((x * 9 + (y > 0 ? 0.3 : 0.8)) % 1 + 1) % 1 - 0.5) + (y > 0 ? x : -x) * 0.7) * 0.75, [-0.13, -0.8, -0.04, 0.13, 0.8, 0.04], { slot: 0 }).fn((x, y, z) => Math.abs(y) < 0.5 ? 1 : -1, 0, { op: 'paint', slot: 3 });
+S.mtBeam = () => sculpt().box(0, 0, 0, 0.13, 1.25, 0.12, 0.015, { slot: 1 }).box(0, 1.27, 0.06, 0.15, 0.14, 0.1, 0.01, { op: 's', slot: 3 }).box(0, -0.5, 0.12, 0.2, 0.09, 0.05, 0.01, { op: 's', slot: 3 }).fn((x, y, z) => -1.08 - y - x * 1.6 + 0.12 * Math.sin(z * 40), 0, { op: 's', slot: 3 });
+S.mtBrick = () => sculpt().box(0, 0, 0, 0.2, 0.085, 0.1, 0.012, { slot: 0 }).ball(0.2, 0.09, 0.08, 0.075, { op: 's', slot: 1 }).box(0, -0.09, 0, 0.19, 0.016, 0.09, 0.004, { slot: 2 });
+S.mtPane = () => sculpt().fn((x, y, z) => Math.max(Math.abs(z + 0.25 * x * x) - 0.02, x * 0.93 + y * 0.36 - 0.17, -x * 0.98 + y * 0.2 - 0.13, -y - 0.24 - x * 0.35, y - 0.42) * 0.9, [-0.24, -0.34, -0.05, 0.26, 0.44, 0.03], { slot: 0 }).fn((x, y, z) => 0.045 - Math.max(0, 0.17 - (x * 0.93 + y * 0.36)), 0, { op: 'paint', slot: 1 });
+S.mtTuft = () => { const s = sculpt(); for (let i = 0; i < 19; i++) { const a = i * 2.4, q = 0.05 + 0.2 * ((i * 0.37) % 1), l = 0.2 + 0.24 * ((i * 0.61) % 1); s.cap(-Math.cos(a) * q * 0.7, -l * 0.7, -Math.sin(a) * q * 0.7, Math.cos(a + 0.4) * q * 1.5, l, Math.sin(a + 0.4) * q * 1.5, 0.016, 0.008, { slot: i % 3 === 0 ? 1 : 0, k: 0.01 }); } return s; };
+S.mtChair = () => { const s = sculpt().box(0, 0.02, 0, 0.27, 0.035, 0.25, 0.01, { slot: 0 }); for (const a of [1, -1]) s.box(a * 0.23, -0.24, 0.2, 0.032, 0.25, 0.032, 0.006, { slot: 1 }).box(a * 0.23, 0.12, -0.21, 0.034, 0.62, 0.034, 0.006, { slot: 1 }); for (const y of [0.3, 0.52, 0.7]) s.box(0, y, -0.21, 0.24, 0.055, 0.022, 0.006, { slot: 0 }); return s; };
+S.mtTable = () => { const s = sculpt().box(0, 0.36, 0, 0.75, 0.045, 0.42, 0.01, { slot: 0 }); for (const a of [1, -1]) for (const b of [1, -1]) if (a + b < 2) s.box(a * 0.62, -0.02, b * 0.32, 0.05, 0.38, 0.05, 0.008, { slot: 1 }); return s.box(0, 0.24, 0.32, 0.6, 0.05, 0.02, 0.005, { slot: 1 }).box(0.8, 0.36, 0.45, 0.16, 0.1, 0.2, 0.02, { op: 's', slot: 3, rot: [0, 0.6, 0] }); };
+S.mtBarrel = () => sculpt().lathe(0, -0.45, 0, [[0, 0.27], [0.2, 0.33], [0.45, 0.36], [0.7, 0.33], [0.9, 0.27]], { wall: 0.045 }).cyl(0, -0.4, 0, 0.03, 0.27, 0.27, { slot: 1 }).ring(0, -0.24, 0, 0.345, 0.028, { slot: 2 }).ring(0, 0.24, 0, 0.345, 0.028, { slot: 2 });
+S.mtGear = () => { const s = sculpt().fn((x, y, z) => { const a = Math.atan2(y, x), r = Math.hypot(x, y); return Math.max(Math.abs(r - 0.92) - 0.13 - 0.1 * (Math.sin(a * 14) > 0.1 && r > 0.92 ? 1 : 0), Math.abs(z) - 0.1) * 0.8; }, [-1.2, -1.2, -0.12, 1.2, 1.2, 0.12], { slot: 0 }); return s.box(0, 0, 0, 0.92, 0.09, 0.07, 0.01, { slot: 1 }).box(0, 0, 0, 0.09, 0.92, 0.07, 0.01, { slot: 1 }).cyl(0, 0, 0, 0.16, 0.2, 0.2, { slot: 2, rot: [Math.PI / 2, 0, 0] }); };
 S.shard = () => sculpt().fn((x, y, z) => Math.max(Math.abs(z + x * x) - 0.03, x * 0.8 + y * 0.6 - 0.1, -x * 0.9 + y * 0.3 - 0.1, -y - 0.09), [-0.2, -0.1, -0.1, 0.2, 0.25, 0.05]);
 
 // name: [hi res, lo res, kiln] — kiln 1 molten inside, 0 solid stone/wood, -1 not cuttable
-const CHAR = [30, 11, 1], HERO = [44, 16, -1];
+const CHAR = [30, 11, 1];
 export const SPEC = {
   
   
   needler: [52, 20, 1], lance: [70, 26, 1], pike: [80, 30, 1], mblade: [30, 14, 1],
   
-  heroHead: [56, 20, -1], heroChest: [54, 20, -1], heroPelvis: HERO, heroUArm: HERO, heroFArm: HERO, heroThigh: HERO, heroShin: HERO, heroFoot: [30, 12, -1], fang: [64, 24, -1], jaw: [100, 40, -1], maul: [84, 30, -1],
-  rockA: [36, 13, 0], rockB: [40, 14, 0], rockC: [40, 14, 0], mesa: [58, 24, 0], pillar: [64, 22, 0], arch: [66, 28, 0], greatBell: [46, 22, 0], hand2: [62, 24, 0], face: [54, 22, 0], obelisk: [56, 20, 0], jar: [30, 11, 0], crate: [36, 12, 0], basalt: [50, 22, 0], pipe: [70, 30, 0], crystal: [66, 26, 0], trunk: [70, 28, 0], coral: [62, 24, 0], banner: [70, 26, 0], pod: [50, 26, 0], shard: [12, 6, 1],
+  heroHead: [56, 20, -1], fang: [64, 24, -1], jaw: [100, 40, -1], maul: [84, 30, -1],
+  rockA: [36, 13, 0], rockB: [40, 14, 0], rockC: [40, 14, 0], mesa: [58, 24, 0], pillar: [64, 22, 0], arch: [66, 28, 0], greatBell: [46, 22, 0], hand2: [62, 24, 0], face: [54, 22, 0], obelisk: [56, 20, 0], jar: [30, 11, 0], crate: [36, 12, 0], basalt: [50, 22, 0], pipe: [70, 30, 0], crystal: [66, 26, 0], trunk: [70, 28, 0], coral: [62, 24, 0], banner: [70, 26, 0], pod: [50, 26, 0], shard: [12, 6, 1], mtPlank: [22, 9, 0], mtBeam: [26, 10, 0], mtBrick: [12, 6, 0], mtPane: [16, 8, 0], mtTuft: [38, 17, 0], mtChair: [30, 14, 0], mtTable: [30, 14, 0], mtBarrel: [24, 11, 0], mtGear: [38, 18, 0],
 };
-for (const q of [KIT, FOEKIT, GUISE, CALLKIT, CRITKIT, GROUNDKIT, CAMPKIT, RELKIT, RIGKIT, WOLFKIT, MUTEKIT, BRUTEKIT, KINKIT, GREATKIT, RVKIT]) for (const k in q) { S[k] = q[k][0]; SPEC[k] = q[k].slice(1); }
+for (const q of [KIT, FOEKIT, GUISE, CALLKIT, CRITKIT, GROUNDKIT, CAMPKIT, RELKIT, RIGKIT, WOLFKIT, MUTEKIT, BRUTEKIT, KINKIT, GREATKIT, RVKIT, HEROKIT]) for (const k in q) { S[k] = q[k][0]; SPEC[k] = q[k].slice(1); }
 // how loosely a shape may be meshed: the big things in the field are drawn far off
-export const fat = (n) => n in GROUNDKIT && n !== 'cFin' && n !== 'bMount' ? 0.42 : 0;
+export const fat = (n) => n in GROUNDKIT && n !== 'cFin' && n !== 'bMount' || n.startsWith('mt') ? 0.42 : 0;
 export const lazy = (n) => n in GROUNDKIT;
