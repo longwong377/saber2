@@ -1,5 +1,6 @@
 // What you can do, as painted signs. Touch one to read one line about it.
-import { VOICES, SLOTS, okSlots, known, toNext } from './powers.js';
+import { VOICES, SLOTS, okSlots, FED, STEP, fed } from './powers.js';
+import { V, SCHOOLS } from './verses.js';
 import { CALLS, okCalls } from './calls.js';
 import { HANDS, handRank } from './fists.js';
 import { icon } from './glyphs.js';
@@ -13,7 +14,7 @@ export function sign(id, name, col, cls = '', px = 50) { const b = el('button', 
 const CALLED = { pack: 'wolf', bell: 'voice', storm: 'storm', lance: 'vow', hand: 'stone', hearth: 'vow', skein: 'wind', drums: 'stone', fog: 'wind', cache: 'vow', wall: 'stone', fence: 'edge', hush: 'voice', seeds: 'dark', maw: 'dark', hail: 'edge', star: 'vow', heron: 'wind', landing: 'stone', horn: 'voice', night: 'dark' };
 const PAGES = [['v', 'Voices', 'shout'], ['h', 'Open Hand', 'hand'], ['c', 'Calls', 'pack']];
 export function voicePage(ui, bk) {
-  const a = ui.app, s = a.save; s.slots = okSlots(s.slots); s.calls = okCalls(s.calls); s.voiceUse = s.voiceUse || {}; s.fistUse = s.fistUse || { n: 0 }; let pg = ui.vpg || 'v', sel = null;
+  const a = ui.app, s = a.save; s.slots = okSlots(s.slots); s.calls = okCalls(s.calls); s.fistUse = s.fistUse || { n: 0 }; let pg = ui.vpg || 'v', sel = null;
   const p = ui.page('voice', 'left deep' + (a.g?.mode ? ' dim' : '')); p.append(el('h1', '', 'The Voice')); const tabs = el('div', 'tabs'), line = el('p', 'vline'), box = el('div', 'vbox'); p.append(tabs, line, box);
   const tell = (n, t) => { line.replaceChildren(el('b', '', n), document.createTextNode(t || '')); };
   const keep = () => { a.saveNow(); const P = a.g?.P; if (P?.V && a.g.mode) { P.V.slots = okSlots(s.slots); P.V.map(); } };
@@ -24,7 +25,7 @@ export function voicePage(ui, bk) {
     tabs.replaceChildren(...PAGES.map(([k, n]) => el('button', pg === k ? 'sel' : '', n, () => { pg = ui.vpg = k; sel = null; a.sound('ui'); draw(); }))); box.replaceChildren(); const G = el('div', 'vgrid'); let q = Promise.resolve();
     if (pg === 'v') {
       tell(sel ? VOICES[sel].n : '', sel ? 'Now the key it should live under.' : 'Pick one, then the key it should live under.');
-      const rank = (id) => { const n = s.voiceUse[id] || 0; return pips(known(n), 3, toNext(n)); }, say = (id) => VOICES[id].s + (known(s.voiceUse[id] || 0) >= 3 ? ' ' + VOICES[id].up : ''), used = new Set(Object.values(s.slots));
+      const sung = (a.run?.song || []).filter(Boolean).map(q => V[q.id]?.k), num = (id) => sung.filter(k => k === FED[id]).length, rank = (id) => { const n = num(id), r = fed(n), d = pips(r, 3, r < 3 ? (n - STEP[r]) / (STEP[r + 1] - STEP[r]) : 0); d.style.setProperty('--p', SCHOOLS[FED[id]][1]); return d; }, say = (id) => `${VOICES[id].s} ${fed(num(id)) > 2 ? VOICES[id].up : SCHOOLS[FED[id]][0] + ' verses make it stronger.'}`, used = new Set(Object.values(s.slots));
       const L = el('div', 'vkeys'); for (const k of SLOTS) { const id = s.slots[k]; L.append(cell(id, VOICES[id].n, say(id), tintOf(id), () => { if (sel && sel !== id) { const o = SLOTS.find(q => s.slots[q] === sel); if (o) s.slots[o] = id; s.slots[k] = sel; sel = null; keep(); } else sel = sel === id ? null : id; draw(); }, sel === id ? 'sel' : sel ? 'open' : '', [el('em', '', cue(a.input.keys[k])), rank(id)])); } box.append(L);
       for (const id in VOICES) if (!used.has(id)) G.append(cell(id, VOICES[id].n, say(id), tintOf(id), () => { sel = sel === id ? null : id; draw(); }, sel === id ? 'sel' : 'rest', rank(id)));
     } else if (pg === 'h') { tell('', 'Put the blade away and fight. Each one comes with use.'); const n = s.fistUse.n || 0, hr = handRank(n); HANDS.forEach((h, i) => { const lo = i ? HANDS[i - 1][2] : 0; G.append(cell('hand', h[0], h[1], '#d98a4a', null, 'big' + (i < hr ? '' : ' dim'), pips(i < hr ? 1 : 0, 1, i === hr ? (n - lo) / (h[2] - lo) : 0), (im) => { q = q.then(() => im.isConnected && handArt(a, i, s.look)).then(c => put(im, c)).catch(e => console.warn('no hand', i, e)); })); });

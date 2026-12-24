@@ -1,6 +1,7 @@
 // The page your song is written on. Three cards above, twelve notes below. A verse goes on whichever note you give it.
 import { el } from './ui.js';
 import { V, SCHOOLS, says } from './verses.js';
+import { grows } from './powers.js';
 import { LINE, BARS, ENDS, STEPS, N8, DEG, PLACE, barOf, loud, rings, opens, jot, best as spot } from './song.js';
 import { mark } from './glyphs.js';
 import { strokes } from './signs.js';
@@ -58,8 +59,10 @@ export function songPage(ui, o) {
   const best = (v) => spot(run, v);
   const tell = (h, t, c, u) => { say.replaceChildren(); if (h) { const b = el('b', '', h); if (c) b.style.color = c; say.append(b); } if (t) say.append(el('span', '', t)); if (u) say.append(el('i', '', u)); };
   const RING = (s, i) => { const b = barOf(i), k = rings(s, b); return k && !rings(song, b) ? `The ${BAR[b]} bar is all ${SCHOOLS[k][0]} now. It rings: half as loud again.` : ''; };
+  // and the voice it feeds, if this verse is the one that makes it better
+  const FEED = (s, k) => { const n = (l) => l.filter(q => q && V[q.id].k === k).length; return grows(a.save.slots || {}, k, n(song), n(s)); };
   const about = (i) => { if (i < 0) return hand ? tell(hand.n, 'Now give it a note. Later notes are louder.', SCHOOLS[hand.k][1]) : o.pickNote ? tell('', o.sub || '') : put ? tell('', '') : cards ? tell(told ? 'Haro' : '', told || 'Choose a verse, then the note it goes on.', '#f0bd55') : tell('', o.edit ? 'Choose a note, then another, and they change places.' : ''); if (i >= run.open) return tell('', `The ${BAR[barOf(i)]} bar opens when every note before it is written.`); const q = song[i];
-    if (hand) { const { t } = cost(i, hand); if (q?.id === hand.id) return tell(hand.n, q.lv < hand.max ? t : 'It cannot go any deeper.', SCHOOLS[hand.k][1], q.lv < hand.max ? 'Deeper. ' + RING(sh.as(i), i) : ''); const e = q ? song.findIndex((x, j) => !x && j < run.open) : -1; return tell(hand.n, t, SCHOOLS[hand.k][1], (q ? e >= 0 ? `${V[q.id].n} moves to the ${ORD[e]} note. ` : `${V[q.id].n} is gone. ` : '') + RING(sh.as(i), i)); }
+    if (hand) { const { t } = cost(i, hand); if (q?.id === hand.id) return tell(hand.n, q.lv < hand.max ? t : 'It cannot go any deeper.', SCHOOLS[hand.k][1], q.lv < hand.max ? 'Deeper. ' + RING(sh.as(i), i) : ''); const e = q ? song.findIndex((x, j) => !x && j < run.open) : -1; return tell(hand.n, t, SCHOOLS[hand.k][1], (q ? e >= 0 ? `${V[q.id].n} moves to the ${ORD[e]} note. ` : `${V[q.id].n} is gone. ` : '') + (RING(sh.as(i), i) || FEED(sh.as(i), hand.k))); }
     if (!q) return tell('', held >= 0 ? `Put ${V[song[held].id].n} here.` : `The ${ORD[i]} note. It sounds, and nothing else.`); const v = V[q.id]; tell(v.n, says(v, sh.k0[i]), SCHOOLS[v.k][1], held >= 0 && held !== i ? 'They change places.' : o.pickNote === 'deeper' && q.lv < v.max ? 'Deeper: ' + says(v, sh.k0[i] * (q.lv < 2 ? 1.5 : 4 / 3)) : ''); };
   const sound = (i, w = 0) => { a.au.sing?.(i, song[i]?.t || run.land, sh.k0[i] || 1, undefined, V[song[i]?.id]?.k); sh.an[i].hit = 0; void w; };
   const free = (i) => i < run.open && (o.pickNote === 'deeper' ? song[i] && song[i].lv < V[song[i].id].max : o.pickNote === 'burn' ? song[i] && song.filter(Boolean).length > 1 : true);

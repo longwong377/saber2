@@ -49,6 +49,8 @@ export class Song {
   get g() { return this.p.g; } get mine() { return this.p === this.p.g.P || this.heard; }
   get ready() { return this.n > 0 && ENDS.includes(this.n) && !this.hw && !this.g.finale; }
   get whole() { return this.n >= this.len; }
+  // how many verses of a school are written on it
+  of(k) { let n = 0; for (const q of this.s) if (q && V[q.id].k === k) n++; return n; }
   // how many bars are behind you
   get bars() { return this.n >= LINE ? 4 : ENDS.filter(e => e <= this.n).length; }
   write(s, open) { const n = this.n; this.to(0); this.s = blank(); s.forEach((q, i) => { if (q && i < LINE) this.s[i] = { ...q }; }); s = this.s; this.len = open; this.k = loud(s, open); this.to(Math.min(n, open)); }

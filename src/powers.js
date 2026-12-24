@@ -1,5 +1,5 @@
 // The voice. Every power is a sound made on purpose. Six live under your keys, one more under the quick key,
-// and any of them can sit in any place. Using one often makes you better at it.
+// and any of them can sit in any place. Each grows with one school of verse: write storm, and Thunder is a better Thunder.
 import { v3, M4, clamp, lerp, smooth, rnd, UP, TAU } from './util.js';
 import { palette, pal } from './gfx.js';
 import { C } from './battle.js';
@@ -29,26 +29,29 @@ export const VOICES = {
 export const SLOTS = ['shout', 'draw', 'thunder', 'still', 'shell', 'drill', 'voice'];
 export const DEF_SLOTS = { shout: 'shout', draw: 'draw', thunder: 'thunder', still: 'still', shell: 'shell', drill: 'drill', voice: 'mend' };
 export const okSlots = (s) => { const o = { ...DEF_SLOTS }, seen = new Set(); for (const k of SLOTS) { const v = s?.[k]; if (VOICES[v]) o[k] = v; } for (const k of SLOTS) { if (seen.has(o[k])) o[k] = Object.keys(VOICES).find(v => !seen.has(v) && !Object.values(o).includes(v)) || o[k]; seen.add(o[k]); } return o; };
-const STEP = [0, 30, 120, 300];
-// how well you know a voice: 0 to 3
-export const known = (n) => (n >= STEP[3] ? 3 : n >= STEP[2] ? 2 : n >= STEP[1] ? 1 : 0);
-export const toNext = (n) => { const k = known(n); return k === 3 ? 1 : (n - STEP[k]) / (STEP[k + 1] - STEP[k]); };
+// which verses feed which voice, and how well they feed it: 0 to 3
+export const FED = { shout: 'voice', draw: 'wind', thunder: 'storm', still: 'sign', shell: 'stone', drill: 'edge', mend: 'voice', listen: 'voice', bind: 'sign', compel: 'dark', rend: 'edge', outcry: 'wolf', lend: 'stone', choir: 'wolf', echo: 'sign', raise: 'stone', spark: 'storm' };
+export const STEP = [0, 1, 2, 4];
+export const fed = (n) => (n >= STEP[3] ? 3 : n >= STEP[2] ? 2 : n >= STEP[1] ? 1 : 0);
+export const GROWN = ['', 'It costs less.', 'It comes back sooner.'];
+// what one more verse of a school does for the voices you carry
+export const grows = (slots, k, a, b) => { const x = fed(a), y = fed(b); if (y <= x) return ''; const id = SLOTS.map(s => slots[s] || DEF_SLOTS[s]).find(v => FED[v] === k); return id ? `${VOICES[id].n} grows. ${y === 3 ? VOICES[id].up : GROWN[y]}` : ''; };
 
 const mine = (p) => !p.remote, host = (g) => !g.net?.client;
 const row = () => { palette('ghost', [[0xffc070, 0.55], [0xffe0a0, 0.95], [0xff9a50, 0.4], [0xffd890, 0.6]]); return pal('ghost'); };
 
 export class Voice {
-  constructor(p, slots, use) { this.p = p; this.g = p.g; this.slots = okSlots(slots); this.use = use || {}; this.map(); this.ec = null; this.k = {}; }
+  constructor(p, slots) { this.p = p; this.g = p.g; this.slots = okSlots(slots); this.map(); this.ec = null; this.k = {}; }
   map() { this.at = {}; for (const s of SLOTS) this.at[this.slots[s]] = s; }
   has(id) { return this.at[id]; }
   // has the key under this voice been pressed, or is it held?
   tap(id, I) { const s = this.at[id]; return s && s !== 'voice' ? I.pressed(s) : s ? this.quick : false; }
   held(id, I) { const s = this.at[id]; return s ? s === 'voice' ? this.quickH : I.held(s) : false; }
-  rk(id) { return known(this.use[id] || 0); }
+  rk(id) { const S = this.p.wsong; return S ? fed(S.of(FED[id])) : 0; }
   cost(id) { return VOICES[id].c * (this.rk(id) >= 1 ? 0.85 : 1); }
   cd(id) { return VOICES[id].cd * (this.rk(id) >= 2 ? 0.8 : 1) * this.p.m.cd; }
   top(id) { return this.rk(id) >= 3; }
-  used(id, n = 1) { this.last = id; const a = this.rk(id); this.use[id] = (this.use[id] || 0) + n; const b = this.rk(id); if (b > a && mine(this.p)) { this.g.hud?.note(VOICES[id].n.toUpperCase() + ' ' + 'I'.repeat(b)); this.g.au.play('perfect', this.p.pos); } }
+  used(id) { this.last = id; }
 
   update(dt, I, ok) {
     const p = this.p, g = this.g;
