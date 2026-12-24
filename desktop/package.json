@@ -1,0 +1,26 @@
+{
+  "name": "wolfnote",
+  "productName": "Wolfnote",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Wolfnote. A physics blade fighter with a wolf at your side.",
+  "author": "Wolfnote",
+  "main": "main.cjs",
+  "scripts": {
+    "game": "node -e \"fs.mkdirSync('app',{recursive:true})\" && node ../tools/pack.mjs app/index.html",
+    "start": "npm run game && electron .",
+    "build": "npm run game && electron-builder --publish never"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "game.wolfnote",
+    "files": ["main.cjs", "preload.cjs", "icon.png", "app/**"],
+    "directories": { "output": "out" },
+    "win": { "target": "dir" },
+    "linux": { "target": "dir", "category": "Game" },
+    "mac": { "target": "dir", "category": "public.app-category.action-games" }
+  }
+}

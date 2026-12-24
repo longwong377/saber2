@@ -36,3 +36,8 @@ tools/_dbg*.mjs
 tools/_linewho.mjs
 .wf/
 .shots-orbit/
+
+# The desktop build: made from the packed game
+desktop/node_modules/
+desktop/app/
+desktop/out/
