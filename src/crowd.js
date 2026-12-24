@@ -56,7 +56,7 @@ export class Crowd {
     // they fire from one side, whichever you are most likely to be looking at
     const F = p.F, away = (f) => { const x = f.pos.x - p.pos.x, z = f.pos.z - p.pos.z; return Math.atan2(x, z); }, off = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b))); let l = by.get(p); const look = F ? Math.atan2(F.x, F.z) : rnd(0, 6.28), lead = l.slice().sort((a, b) => off(away(a), look) - off(away(b), look))[Math.random() < 0.75 ? 0 : Math.random() * l.length | 0], A = away(lead);
     l = l.filter(f => off(away(f), A) < 1.15).sort((a, b) => a.pos.distanceToSquared(p.pos) - b.pos.distanceToSquared(p.pos)).slice(0, Math.round((g.mod.guns ?? 3) * 1.4 + 1)); const far = Math.max(...l.map(f => f.pos.distanceTo(p.pos))); const w = this.next(AIM + far / FLY, 'big'); this.v = { p, l, at: g.time + w, land: this.now + w, t0: g.time, n: l.length, id: ++this.n, back: 0 };
-    const c = v3(); for (const f of l) { f.vol = this.v; f.tele = 1; f.volJ = rnd(-0.02, 0.02); c.add(f.pos); } c.divideScalar(l.length); g.au.play('warn', c); if (p.isPlayer) g.telegraph(lead); if (p.remote) g.net?.toPlayer(p.id, { k: 'vol', id: this.n, w: Math.round(w * 100) / 100, n: l.length, s: lead.id }); }
+    const c = v3(); for (const f of l) { f.vol = this.v; f.tele = 1; f.volJ = rnd(-0.02, 0.02); c.add(f.pos); } c.divideScalar(l.length); g.au.play('warn', c); if (p.isPlayer) g.telegraph(lead); if (p.remote) g.net?.toPlayer(p.id, { k: 'vol', id: this.n, w: g.net.at(w), t: g.net.at(0), n: l.length, s: lead.id }); }
   free(f, load = rnd(1.9, 2.7)) { f.vol = null; f.tele = 0; f.rel = load / Math.max(0.7, this.g.mod.aggr ?? 1); }
   // one gun: wait, take aim with the others, fire so that every shot lands at once, load
   gun(f, dt, d) {
