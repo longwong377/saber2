@@ -13,7 +13,7 @@ const STEPS = [
   { line: 'It cuts the way your hand moves', k: ['stir', 'attack'], on: ['kill'], need: 3, say: 'Watch my hand, not my face.' },
   { line: 'Raise it as the blow lands', k: ['guard'], on: ['parry', 'volley'], need: 2, say: 'Wait. Wait. Now.' },
   { line: 'Every blow you answer is a note', k: ['guard'], on: ['sung'], need: 2, say: 'Hear it? You are singing. The third note cuts.' },
-  { line: 'Or step out of the way as it lands', k: ['dash'], on: ['dash'], need: 2, say: 'Or do not be there. That is a note too.', do: (M) => M.I.press('dash') },
+  { line: 'Or step out of the way as it lands', k: ['dash'], on: ['ghost'], need: 1, say: 'Or do not be there. That is a note too.', do: (M) => M.I.press('dash') },
   { line: 'Sing it to the end, then howl', k: ['howl'], on: ['howl'], need: 1, say: 'Now all of it. Then howl, and they will hear it twice.', long: 1 },
   { line: 'Shout them off you', k: ['shout'], on: ['shout'], need: 1, say: 'You have a voice. Use it. They cannot.', do: (M) => M.I.press('shout') },
   { line: 'Look at one. The wolf goes', k: ['wolf'], on: ['bite'], need: 1, say: 'And you are not alone. Tell the wolf who.' },
@@ -43,7 +43,7 @@ export class FirstHunt {
 const near = (g, P, r, f = () => 1) => g.fighters.some(q => q.team === 1 && !q.dead && f(q) && q.pos.distanceTo(P.pos) < r);
 const TIPS = [
   { id: 'lock', line: 'Keep your eyes on one of them', k: ['lock'], now: (g) => ['rival', 'giant', 'duel'].includes(g.mode.obj), tick: (g, P) => !!P.lk },
-  { id: 'howl', line: 'Your song is whole. Howl', k: ['howl'], now: (g, P) => P.wsong.ready, when: () => 0, on: 'howl' },
+  { id: 'howl', line: 'That is a whole bar. Howl now, or sing on', k: ['howl'], now: (g, P) => P.wsong.ready, when: () => 0, on: 'howl' },
   { id: 'calls', line: 'Hold, choose, then strike where you look', k: ['hold', 'calls', 'attack'], now: (g) => g.mode.oath > 55, when: (g) => g.mode.oath > 45, tick: (g, P, o) => g.mode.oath < o - 14 },
   { id: 'ghost', line: 'Dash as the blow lands. That sings too', k: ['dash'], now: (g, P) => P.hp < P.maxhp * 0.55 && near(g, P, 9), on: 'ghost' },
   { id: 'free', line: 'Hold the cut, and stir', k: ['hold', 'attack', 'stir'], now: (g, P) => g.fighters.filter(q => q.team === 1 && !q.dead && q.pos.distanceTo(P.pos) < 8).length > 3, tick: (g, P) => P.free && P.act?.t > 0.5 || P.free },

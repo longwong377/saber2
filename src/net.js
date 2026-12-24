@@ -140,6 +140,8 @@ export class Net {
   src(s) { if (s === null || s === undefined) return null; if (typeof s === 'string') return this.g.players.find(p => 'p' + p.id === s) || null; return this.byId.get(s) || this.g.fighters.find(f => f.id === s) || null; }
   ev(k, d) { if (this.g?._rep) return; if (k === 'rd') this.wreck.push(d.id); this.evs.push({ k: 'x' + k, ...d }); }
   onFire(b, d, o) { if (this.g._rep || !this.owns(b.src)) return; this.ev('fi', { p: A3(b.p), d: [Math.round(d.x * 1e3) / 1e3, Math.round(d.y * 1e3) / 1e3, Math.round(d.z * 1e3) / 1e3], sp: r2(o.sp ?? 34), dm: r2(o.dmg), tm: this.tm(o.team), s: this.sid(b.src), bg: b.big ? 1 : 0, vo: o.vol?.p.remote ? [o.vol.p.id, o.vol.id, r2(o.vol.at - this.g.time)] : undefined }); }
+  // a guest sings: the field hears it where they stand
+  r_sg(d, from) { const p = this.who(from), m = this.g?.mode; if (this.client || !p || !m) return; if (d.h !== undefined) m.howled?.(p, clamp(d.h | 0, 0, 3)); else m.sang?.(p, clamp(d.i | 0, 0, 11)); }
   // how a bar of the last piece went for a guest
   finVote(v, ok) { this.evs.push({ k: 'fa', v, ok: ok ? 1 : 0 }); } r_fa(d, from) { if (!this.client) this.g?.finale?.vote(this.who(from), d.v, d.ok); }
   // the host says a volley is meant for you, and when

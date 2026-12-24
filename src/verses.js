@@ -130,7 +130,7 @@ export const RELICS = [
   ['soil', 'Grave Soil', '20 more life.', 60, p => { p.baseHp = 20; }], ['lung', 'Old Lung', '20 more breath.', 60, p => { p.baseBr = 20; }],
   ['tooth', 'Milk Tooth', 'Your wolf bites harder.', 90, p => { p.m.wolf *= 1.3; }], ['feather', 'Kite Feather', 'One more jump.', 120, p => { p.m.jumps++; }],
   ['tongue', 'Iron Tongue', 'Longer window to parry.', 120, p => { p.m.parry += 0.05; }], ['bell', 'Cracked Bell', 'Start each hunt with one more verse.', 160, null],
-  ['candle', 'Black Candle', 'Every field begins with the first bar already sung.', 160, p => { p.sung = 1; }], ['dice', 'Knucklebones', 'Two more chances to redraw.', 180, null],
+  ['candle', 'Black Candle', 'A hit costs your song one note, never a whole bar.', 160, p => { p.sung = 1; }], ['dice', 'Knucklebones', 'Two more chances to redraw.', 180, null],
   ['horn', 'Hollow Horn', 'Calls fill faster.', 200, null], ['heart', 'Second Heart', 'Rise once more on each hunt.', 260, null],
   ['ember', 'Ember Jar', 'Every tenth cut sets fire to a crowd.', 260, p => { let n = 0; p.on('hit', (q, f, at) => { if (++n % 10 === 0) { q.g.explode(at.clone(), 3, 20, 0, { src: q }); for (const e of q.g.near(at.x, at.z, 4)) if (e.team === 1) burn(q, e, 4); } }); }],
   ['string', 'Broken String', 'Start with a third step and less life.', 90, p => { p.m.jumps++; p.m.dmg *= 1.15; p.baseHp = (p.baseHp || 0) - 25; }],

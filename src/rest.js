@@ -4,14 +4,14 @@ import { M } from './models.js';
 import { palette } from './gfx.js';
 import { Pod } from './calls.js';
 import { V } from './verses.js';
-import { written } from './song.js';
+import { written, ENDS } from './song.js';
 import { fireside } from './tale.js';
 const _a = v3(), _m = new M4(), _q = new Q4(), _s = v3(), FIRE = hex(0xff7a28).multiplyScalar(2.6), HOT = hex(0xffc860).multiplyScalar(2.4), SMOKE = hex(0x6a5a58);
 let rows = null; const R = () => rows ||= { wood: palette('rs_wood', [0x6a4630, 0xb08050, 0x3a2820, 0x8a6444]), fire: palette('rs_fire', [0x8a7c70, 0x4a3028, [0xff7a28, 0.95], 0x5e5048]), pot: palette('rs_pot', [[0x4a4048, 0.4], 0x2a2428, 0xb06a38, 0xe0a860]), iron: palette('rs_iron', [[0x6a6470, 0.45], [0xb0a8b0, 0.5], 0x3a2c28, 0x8a5a38]), book: palette('rs_book', [0x8a3a34, [0xffd070, 0.7], 0x3a2420, 0xe8dcc4]), bed: palette('rs_bed', [0x9a3c30, 0xd8b88a, 0x5a3a30, 0xc89048]) };
 const put = (n, x, y, z, yaw, s, row, heat = 0, fl = 0) => { const o = M[n]; if (!o) return; _m.compose(_a.set(x, y, z), _q.setFromAxisAngle(UP, yaw), _s.set(s, s, s)); o.draw(_m.elements, 0, row, heat, fl, 0); };
 // what lies there: what it is called, what it does, whether there is any use in it for you
 const TAKE = [
-  { id: 'eat', n: 'EAT', s: 'Full life, a second wind, and the first bar already sung', m: [['cPot', 1, 'pot', 0]], y: 0.9, ok: () => 1, go: (f) => { const P = f.g.P; P.hp = P.maxhp; P.br = P.maxbr; f.run.sung = 1; f.run.wind++; f.g.au.play('heal', P.pos); } },
+  { id: 'eat', n: 'EAT', s: 'Full life, a second wind, and one more bar already sung', m: [['cPot', 1, 'pot', 0]], y: 0.9, ok: () => 1, go: (f) => { const P = f.g.P; P.hp = P.maxhp; P.br = P.maxbr; f.run.sung = ENDS.find(e => e > (f.run.sung || 0) && e <= f.run.open) || f.run.sung || 0; f.run.wind++; f.g.au.play('heal', P.pos); } },
   { id: 'hone', n: 'SHARPEN', s: 'A verse you know goes deeper', m: [['cAnvil', 1, 'iron', 0]], y: 1.0, ok: (f) => written(f.run).some(q => q.lv < V[q.id].max), go: (f) => f.g.app.restSong(f, 'deeper', 'Which one goes deeper', 'It will be louder for the rest of the hunt.', (i) => { f.run.song[i].lv++; }) },
   { id: 'burn', n: 'BURN ONE', s: 'Give up a verse. A rarer one waits on the road', m: [['cStool', 1.1, 'wood', 0], ['cBook', 1.1, 'book', 0.5]], y: 1.1, ok: (f) => written(f.run).length > 1, go: (f) => f.g.app.restSong(f, 'burn', 'Which one do you burn', 'Its note is empty again, and a rarer verse is waiting on the road.', (i) => { f.run.song[i] = null; f.run.gift = 'rare'; f.g.au.play('boom', f.hearth, 0.5); for (let i = 0; i < 30; i++) f.g.fx.p(3, f.hearth.x + rnd(-0.4, 0.4), f.hearth.y + 0.6, f.hearth.z + rnd(-0.4, 0.4), rnd(-1.4, 1.4), rnd(3, 9), rnd(-1.4, 1.4), 0.05, rnd(1, 2.4), HOT); }) },
 ];
