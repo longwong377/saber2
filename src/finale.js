@@ -193,7 +193,7 @@ export class Finale {
   fall() { const g = this.g, f = this.f; f.T.fly = false; f.grounded = false; f.vel.set(0, -18, 0); f.stagT = f.open = this.B - 0.9; this.cap = Math.max(this.mk[1], f.hp - this.top * 0.25); this.card('HE FALLS', 'Now', 0.77); g.freeze(0.12); if (!this.fol) for (const b of this.up()) b.hurt(1e6, { kind: 'end' }); }
 
   // ------------------------------------------------ the end of the song
-  win(T0) { const g = this.g, f = this.f, P = this.part; if (this.end) return; this.end = 1; this.cut(); g.stop = 0.16; f.atk = null; f.stagT = f.open = 9; this.fails = 0; const c = this.cur, T = T0 ?? c.T + (4 - c.b) * this.B, all = this.lands; this.nx = { k: 'rest', T, len: 9 }; this.tell(this.nx, 'win'); if (P) P.on = new Set(all);
+  win(T0) { const g = this.g, f = this.f, P = this.part; if (this.end) return; this.end = 1; this.cut(); g.stop = 0.16; f.atk = null; f.stagT = f.open = 9; this.fails = 0; const q = this.bl.filter(b => b.L === 4 && b.b === 3).pop(), T = T0 ?? (q ? q.land : this.now) + this.B, all = this.lands; this.nx = { k: 'rest', T, len: 9 }; this.tell(this.nx, 'win'); if (P) P.on = new Set(all);
     // every one of them, faster and faster, and the last of them just before the bar
     const n = all.length, span = Math.max(1.2, T - this.now - 1.05); all.forEach((k, i) => g.after(0.5 + span * (1 - (1 - i / n) ** 1.6), () => { const j = this.on.indexOf(k); if (j < 0) this.colour(k, 60 + i * 26); else this.ray[j].n = 0.8; this.sc?.enter(PLAYER[k], 0); this.strike(k, i, 0, 0.8 + i * 0.05); })); this.boom = T; }
   // and on the first beat of the second half, with everybody in
@@ -201,7 +201,7 @@ export class Finale {
 
   // ------------------------------------------------ his hand
   // where he is in a blow, read off the clock: it lands when it is due whatever else has happened
-  play(dt) { const f = this.f, now = this.now; if (this.end === 1 && now >= this.boom - 0.02) return this.over(); if (f.dead || this.end) return; let b = null; for (const q of this.bl) if (!q.shot && !q.oth && !q.wv && now > q.land - q.lead && now < q.land + q.fol) b = q;
+  play(dt) { const f = this.f, now = this.now; if (this.end === 1 && !(now < this.boom - 0.02)) return this.over(); if (f.dead || this.end) return; let b = null; for (const q of this.bl) if (!q.shot && !q.oth && !q.wv && now > q.land - q.lead && now < q.land + q.fol) b = q;
     // with nobody in reach of it, it only keeps time
     if (!b) { const t = this.taps.find(q => !q.off && now > q.at - 0.3 && now < q.at + 0.2) || (f.T.fly || this.waves) && this.bl.find(q => (q.shot || q.wv) && now > q.land - 1 && now < q.land - 0.5); if (t && !(f.stagT > 0)) { const a = f.atk?.tp === t ? f.atk : f.atk = { fin: 1, tp: t, amp: t.big ? 0.85 : 0.45, ang: -1.57, dur: 0.5, w: 0.5, h: 0.7, id: this.nid = (this.nid || 0) + 1, lunge: 0, track: 8 }; a.t = clamp(0.3 - ((t.at ?? t.land - 0.7) - now), 0, 0.5); } else if (f.atk?.fin) { f.atk.t += dt; if (f.atk.t > f.atk.dur) f.atk = null; } return; }
     f.stagT = 0; let a = f.atk; if (!a || a.fb !== b) { f.swing++; if (b.prev) b.ang = b.prev.bounce ? b.prev.ang : b.prev.ang + Math.PI; const dur = b.lead + b.fol; a = f.atk = { fin: 1, fb: b, ang: b.ang, thr: b.thr, red: b.red, back: b.back, dur, w: (b.lead - 0.1) / dur, h: (b.lead + 0.08) / dur, id: b.id, lunge: 0, track: 12, big: b.big }; } a.t = clamp(b.lead - (b.land - now), 0, a.dur); a.bounce = b.bounce ? clamp((now - b.at) / 0.1) : 0; }
