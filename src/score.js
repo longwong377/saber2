@@ -16,6 +16,8 @@ export const layers = (I) => { const f = smooth(0.2, 0.42, I), d = smooth(0.6, 0
 // so that every piece comes out as loud as the next
 export const TRIM = { theme: 0.97, saffron: 0.93, glass: 1.16, ashen: 1.11, firs: 0.9, nave: 1.08, tide: 0.82, canyon: 1.0, marsh: 1.02, ribs: 1.05, bells: 1.03, wheat: 0.86, coast: 1.0, giant: 1.06, bore: 1.13, king: 0.99, organG: 1.34, queen: 1.0, rival: 0.97, conductor: 0.94, voices: 1.1, silence: 1.0, last: 1.0 };
 
+// who sings the note you wrote in each land. All of them can hold a tune
+export const HAND = { saffron: 'saz', glass: 'glas', ashen: 'brass', firs: 'ney', nave: 'org', tide: 'fid', canyon: 'oud', marsh: 'sant', ribs: 'ah', bells: 'bell', wheat: 'harp', coast: 'horn' };
 export class Score {
   constructor(au) { this.au = au; this.c = au.c; const c = this.c; this.buf = new Map(); this.asked = new Set(); this.decks = []; this.heat = 0.1; this.live = 0; this.starts = 0; const n = (v) => { const g = c.createGain(); g.gain.value = v; return g; };
     this.out = n(1); this.glue = c.createDynamicsCompressor(); this.glue.threshold.value = -20; this.glue.ratio.value = 2.6; this.glue.attack.value = 0.012; this.glue.release.value = 0.22; this.out.connect(this.glue); const up = n(1.9); this.glue.connect(up); up.connect(au.mus);
@@ -48,7 +50,7 @@ export class Score {
   // where the music is as it reaches the ear, which is a little behind the machine: seconds, and the place in the bar pair. Null while nothing plays
   place() { const d = this.decks.find(q => !q.out); if (!d?.next) return null; const n = d.a.p.n * 2, C = this.c, lat = Math.min(0.3, C.outputLatency || C.baseLatency || 0), t = C.currentTime - lat; return { k: d.k, t, lat, i: (((d.i + (t - d.next) / d.a.step) % n) + n) % n }; }
   // one note of the wolf's tune, sung by the blade
-  sing(i) { const k = this.decks.find(d => !d.out)?.k || 'theme', l = (this.tunes ||= {})[k] ||= tune(k), [m, d] = l[i % l.length], t = this.c.currentTime, up = i % l.length >= 28; this.need(new Set(['harp', 'bell', 'horn', 'ah'])); this.note(this.hand, 'harp', m + 12, t, 1.2, 0.95); this.note(this.hand, 'bell', m, t, 2, 0.5); this.note(this.hand, 'horn', m - 12, t, 0.25 + d * 0.12, 0.35 + 0.4 * Math.min(1, i / 14)); if (i > 6) this.note(this.hand, 'ah', m, t, 0.5 + d * 0.12, 0.3 + 0.3 * up); }
+  sing(i, land, loud = 1, at) { const k = this.decks.find(d => !d.out)?.k || 'theme', l = (this.tunes ||= {})[k] ||= tune(k), [m, d] = l[i % l.length], t = Math.max(this.c.currentTime, at ?? 0), v = HAND[land], z = Math.min(1, 0.62 + 0.1 * loud), b = Math.min(1, i / 11); this.need(new Set(['harp', 'bell', 'horn', 'ah', ...(v ? [v] : [])])); this.note(this.hand, 'harp', m + 12, t, 1.2, v ? 0.6 : 0.95); this.note(this.hand, 'bell', m, t, 2, v ? 0.3 : 0.5); if (v) { const o = v === 'glas' || v === 'bell' ? 12 : 0; this.note(this.hand, v, m + o, t, 0.42 + d * 0.13, z); if (loud > 2) this.note(this.hand, v, m + o - 12, t, 0.42 + d * 0.13, z * 0.7); } this.note(this.hand, 'horn', m - 12, t, 0.25 + d * 0.12, 0.3 + 0.4 * b); if (i > 6) this.note(this.hand, 'ah', m, t, 0.5 + d * 0.12, 0.35 + 0.25 * b); }
   // the last piece is led from the field: who has come back, how much of everybody there is, and where it goes next
   lead(on) { this.part = on ? { on: new Set(), tune: 0, all: 0, duck: 0, h: 0, cue: null } : null; if (on) this.warm(); }
   // its players, called for early, so that they are all there when he is

@@ -1,6 +1,6 @@
 // All sound is made here: ceramic, bells, voices, and a score that follows the fight.
 import { clamp, rnd } from './util.js';
-import { Score } from './score.js';
+import { Score, HAND } from './score.js';
 import { Airs } from './airs.js';
 // these are never dropped, however loud the field is
 const MUST = new Set(['perfect', 'parry', 'warn', 'toll', 'incoming', 'bite', 'ui', 'horn']);
@@ -41,7 +41,9 @@ export class Audio {
   music(k, full = 0) { if (this.score && k) this.score.play(k, full); }
   sting(k) { this.score?.sting(k); }
   place() { return this.on && this.c.state === 'running' ? this.score?.place() ?? null : null; }
-  sing(i) { if (this.on) this.score?.sing(i); }
+  // a note of your song, played by the land you learnt it in. at: when, if it is to be on the beat
+  sing(i, land, k, at) { if (this.on) this.score?.sing(i, land, k, at); }
+  voices(l) { if (this.on) this.score?.need(new Set(['harp', 'bell', 'horn', 'ah', ...l.map(t => HAND[t]).filter(Boolean)])); }
   // the Camp's own hands, on the same instruments
   _pluck(f, t, g, i) { const m = 69 + 12 * Math.log2(f / 440); this.score?.note(this.score.hand, i || (m < 50 ? 'bass' : 'saz'), m, t, 0.5, Math.min(0.9, g * 7)); }
   _drum(t, g, lo) { this.score?.note(this.score.hand, lo ? 'dum' : 'tek', -1, t, 1, Math.min(1, g * 2.4)); }

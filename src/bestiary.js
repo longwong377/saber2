@@ -10,7 +10,7 @@ import { KIN, newKin } from './kin.js';
 import { rest } from './kinpage.js';
 import { hang } from './portrait.js';
 import { RIGS, RIG_K, showRig } from './machines.js';
-import { VERSES, FUSED, V, SCHOOLS } from './verses.js';
+import { V, SCHOOLS, says } from './verses.js';
 import { icon } from './glyphs.js';
 import { el } from './ui.js';
 const TAU = Math.PI * 2, _a = v3(), _b = v3();
@@ -38,11 +38,11 @@ class Show {
     const w = this.met && !f.isKin && !f.isRig_ && weakAt(f, _a); if (w) { const bk = w.distanceTo(c.position) > f.center(_b).distanceTo(c.position) + 0.14 && !f.great; w.project(c); const ok = w.z < 1; this.dot.style.opacity = ok ? bk ? 0.4 : 1 : 0; this.dot.style.transform = `translate(${((w.x * 0.5 + 0.5) * innerWidth).toFixed(1)}px,${((-w.y * 0.5 + 0.5) * innerHeight).toFixed(1)}px)`; } else this.dot.style.opacity = 0; }
   end() { this.clear(); const g = this.g; delete g.foesOf; delete g.explode; g.P.camOverride = this.over; this.dot.remove(); } }
 
-const GROUPS = { 'The Mute': () => KINDS, 'Large': () => [...Object.keys(GIANTS), 'conductor'], 'The Hollow': () => STYLES.map(s => 'rv:' + s), 'Beasts': () => Object.keys(KIN).map(k => 'kin:' + k), 'Machines': () => RIG_K.map(k => 'rig:' + k), 'Verses': () => [...VERSES, ...FUSED].map(v => 'v:' + v.id) };
+const GROUPS = { 'The Mute': () => KINDS, 'Large': () => [...Object.keys(GIANTS), 'conductor'], 'The Hollow': () => STYLES.map(s => 'rv:' + s), 'Beasts': () => Object.keys(KIN).map(k => 'kin:' + k), 'Machines': () => RIG_K.map(k => 'rig:' + k), 'Verses': () => Object.keys(V).map(k => 'v:' + k) };
 export const everything = () => Object.values(GROUPS).flatMap(f => f());
 export const metIn = (s, k) => k.startsWith('kin:') ? !!(s.kin?.met?.[k.slice(4)] || s.kin?.list?.some(m => m.k === k.slice(4))) : !!s.foes?.[k]?.m;
 export const nameOf = (k) => k.startsWith('rig:') ? RIGS[k.slice(4)].n : k.startsWith('v:') ? V[k.slice(2)].n : k.startsWith('kin:') ? KIN[k.slice(4)].n : k.startsWith('rv:') ? STYLE[k.slice(3)].n.replace(/^the /, 'The ') : GIANTS[k]?.[0] || TYPES[k].name;
-const lineOf = (k) => k.startsWith('rig:') ? RIGS[k.slice(4)].s : k.startsWith('v:') ? V[k.slice(2)].s : k.startsWith('kin:') ? KIN[k.slice(4)].job : k.startsWith('rv:') ? STYLE[k.slice(3)].line : HINT(k);
+const lineOf = (k) => k.startsWith('rig:') ? RIGS[k.slice(4)].s : k.startsWith('v:') ? says(V[k.slice(2)]) : k.startsWith('kin:') ? KIN[k.slice(4)].job : k.startsWith('rv:') ? STYLE[k.slice(3)].line : HINT(k);
 const CSS = `.page.bst{width:min(560px,46vw);max-width:none;gap:8px;overflow:visible}.bst .tb{max-height:calc(100vh - 250px);min-height:0;grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}.bst .toy{min-height:92px;font-size:15px}.bst .toy img{width:82px;height:82px}.bst .toy.no img{filter:brightness(0) opacity(.85);background:none}.bst .toy.no{background:radial-gradient(circle at 50% 50%,#d3b08c 0 40px,#1b0d12 40.5px 42.5px,rgba(27,13,18,0) 43px)}.bst .tabs{margin:0}.bst .top{gap:22px}
 .bs-c{position:fixed;right:clamp(20px,5vw,84px);bottom:clamp(20px,6vh,60px);text-align:right;display:grid;gap:4px;justify-items:end;pointer-events:none;text-shadow:0 0 4px var(--ink),0 0 7px var(--ink)}.bs-c h2{font-size:clamp(30px,5.6vh,52px)}.bs-c p{font-size:21px;max-width:24em}.bs-c em{font:700 21px 'Reem Kufi',sans-serif;color:var(--gold)}.bs-c button{pointer-events:auto;margin-top:6px}
 .bs-w{position:fixed;left:-17px;top:-17px;width:34px;height:34px;border:4px solid var(--ember);border-radius:47% 53% 50% 50%;box-shadow:0 0 0 2.5px var(--ink),inset 0 0 0 2.5px var(--ink);opacity:0;pointer-events:none;z-index:3}.bs-w::after{content:'';position:absolute;inset:-9px;border:2px solid var(--gold);border-radius:50%;animation:bsw 1.5s infinite ease-out}@keyframes bsw{from{transform:scale(.6);opacity:1}to{transform:scale(1.35);opacity:0}}

@@ -2,7 +2,7 @@
 //  1  after a dash.   2  after a thrust.   3  a third strike held to the end.
 import { v3, clamp, rnd, angDiff, UP, TAU } from './util.js';
 import { C } from './battle.js';
-import { crescent } from './verses.js';
+import { crescent } from './deeds.js';
 const _a = v3(), _b = v3();
 export const MOVES3 = {
   fang: [['Through Cut', 'Dash, then strike'], ['Rising Tooth', 'Thrust, then strike'], ['Moon Cut', 'Hold the third strike']],

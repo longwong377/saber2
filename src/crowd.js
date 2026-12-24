@@ -10,7 +10,7 @@ export class Crowd {
   // ---- the beat. The music leads; with no music the field counts for itself
   tick(dt) { const g = this.g, c = g.au?.place?.(), k = c?.k || (g.finale ? 'last' : PIECES[g.w.key] ? g.w.key : 'theme'), s = g.mode?.stage ?? 0; const key = k + s + g.players.length; if (this.key !== key) { this.key = key; this.R = rhythm(k, this.every(s)); } const R = this.R, N = R.n * 2; let now, pos; if (c) { now = c.t; pos = c.i; } else { now = g.time; pos = (g.time / R.st) % N; } let d = pos - this.pos; if (d < -N / 2) d += N; this.dp = d > 0 && d < 1 ? d : Math.min(1, dt / R.st); this.pos = pos;
     // another tune, or none: the clock jumps, and whatever is on its way jumps with it
-    const j = now - this.now - dt; this.now = now; if (Math.abs(j) > 0.25) { for (const b of this.inc) { b.land += j; b.t0 += j; } for (const f of g.fighters) if (f.atk?.land) f.atk.land += j; for (const p of g.players) if (p.landAt !== undefined) p.landAt += j; if (this.v) this.v.land += j; } this.src = c ? 1 : 0;
+    const j = now - this.now - dt; this.now = now; if (Math.abs(j) > 0.25) { for (const b of this.inc) { b.land += j; b.t0 += j; } for (const f of g.fighters) if (f.atk?.land) f.atk.land += j; for (const p of g.players) if (p.landAt !== undefined) p.landAt += j; if (this.v) this.v.land += j; if (this.quiet) this.quiet += j; } this.src = c ? 1 : 0;
     // every blow on its way to somebody. The edge is heard before it falls
     if (this.inc.length) this.inc = this.inc.filter(b => { const l = b.land - now; if (b.off || b.f.dead || b.a && b.f.atk !== b.a || !b.a && !b.fin && b.f.stagT > 0 || l < -0.12) return false; if (!b.gl && l < this.ting + (c?.lat || 0)) { b.gl = 1; g.au.play('glint', b.f.pos, 1); } return true; }); }
   // it has begun
@@ -28,12 +28,14 @@ export class Crowd {
   // a master's blow. It takes the drum it likes best, if that is not too long to wait for, and nobody else may have it
   duel(f, wait, set = 'all', most = 1.5) { const p = f.tgt; let L = this.next(wait, set); if (L > wait * most) L = this.next(wait, 'all'); if (L > wait * 2) L = this.even(1, wait); if (p) p.landAt = this.now + L; return this.call(f, L); }
   times(f) { const g = this.g; return f.team === 1 && !!f.tgt?.isPlayer && !g.war && !g.big && !g.net?.client; }
+  // a rest. Whatever was on its way is called off, and nobody begins until it is over
+  rest(s) { const g = this.g; this.quiet = Math.max(this.quiet ?? 0, this.now + s); if (this.v && !this.v.gone) { for (const f of this.v.l) this.free(f, s); this.v = null; } this.t = Math.max(this.t, s); if (g.net?.client) { for (const f of g.fighters) if (f.team === 1 && !f.dead && f.pos.distanceToSquared(g.P.pos) < 400) g.net.parried(f, 0.1); return; } for (const f of g.fighters) { if (f.team !== 1 || f.dead || f.T.boss && !f.T.duel || f.fin) continue; if (f.atk) { f.atk = null; f.tele = 0; g.dropToken(f); } f.cool = Math.max(f.cool || 0, s); if (f.T.gun) f.rel = Math.max(f.rel || 0, s); } }
   // who fights by the drums: the many. The few who can fight alone pick their own
   led(f) { const g = this.g; return f.team === 1 && !!f.tgt?.isPlayer && !g.war && !g.big && !f.T.duel && !f.T.boss && !f.isRival && !g.net?.client; }
   // seconds to the next of the even beats, m steps apart, for those who drum
   even(m, wait = 0.3) { const st = this.R?.st ?? 0.31; let s = Math.ceil((this.pos + wait / st) / m) * m; return (s - this.pos) * st; }
   // may this one begin a blow that takes `wait` to land? One drum, one blow
-  may(f, wait, near) { const g = this.g, p = f.tgt; if (!this.on(wait, near ? 'all' : 'blows')) return false; if (!this.book(p, wait)) return false; g.tok.add(f); return true; }
+  may(f, wait, near) { const g = this.g, p = f.tgt; if (this.now < (this.quiet ?? 0) || !this.on(wait, near ? 'all' : 'blows')) return false; if (!this.book(p, wait)) return false; g.tok.add(f); return true; }
   // time lost to a blow that stopped the world is made up again, so that it still lands on the drum
   keep(a, left, dt) { const r = a.land - this.now; return this.g.slow < 0.85 || this.g.stop > 0 || r > 3 || r < -1 ? dt : dt * clamp(left / Math.max(0.02, r), 0.72, 1.45); }
   // whose gun waits for the word. Great wars keep their own time

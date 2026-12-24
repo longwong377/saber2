@@ -14,7 +14,6 @@ const LASTLY = { l_cart: 'THEY WANT THE THREAD BACK', l_kite: 'THE LAST KITE HAS
 import { GIANTS } from './giants.js';
 import { pickRival, rivalsOf, rvName, grudge, RV_RANK, newRival } from './rivals.js';
 import { Pod, call, CALL } from './calls.js';
-import { learn } from './verses.js';
 import { T_KEYS, THEATRES } from './theatres.js';
 import { M } from './models.js';
 import { Kin, Cage, KIN, KINDS_K, KIN_MAX, newKin } from './kin.js';

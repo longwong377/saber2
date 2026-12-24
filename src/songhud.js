@@ -1,0 +1,22 @@
+// Your song while you fight: the notes you have, where you are in it, and what you have just lost.
+import { clamp, smooth, TAU } from './util.js';
+import { V, SCHOOLS } from './verses.js';
+import { mark } from './glyphs.js';
+import { cue } from './input.js';
+import { PLACE, DEG, ENDS } from './song.js';
+const INK = '#1b1114', BONE = '#f8efdd', GOLD = '#f0bd55', PALE = '#ffe9b0';
+const at = (H, S, k, i, tc) => { const u = Math.min(25 * k, (H.w - 60 * k) / 18), W = PLACE[S.len - 1] * u; return [H.w / 2 - W / 2 + PLACE[i] * u, (tc ? H.h - 34 * k : H.h - 44 * k) - (DEG[i] - 4) * 3.4 * k]; };
+export function songHud(H, p, g, k, tc) {
+  const S = p.wsong, c = H.x, now = g.app.now; if (!S || g.finale || g.pvp && !S.s.some(Boolean)) return; const L = S.len, h = S.hw, full = S.ready, fall = g.time - S.fallT, out = S.dim = S.dim === undefined ? 0.5 : S.dim + ((g.combat > 0.15 || S.n || h ? 1 : 0.5) - S.dim) * 0.06, beat = g.crowd_ ? Math.pow(1 - (((g.crowd_.pos % 2) + 2) % 2) / 2, 3) : 0; c.save(); c.lineCap = c.lineJoin = 'round'; c.globalAlpha = out;
+  // the line through them
+  for (const [w, col, n] of [[5, INK, L], [1.8, 'rgba(248,239,221,.45)', L], [3, GOLD, h ? h.i : S.n]]) { if (n < 2) continue; c.beginPath(); for (let i = 0; i < n; i++) { const [x, y] = at(H, S, k, i, tc); i ? c.lineTo(x, y) : c.moveTo(x, y); } c.strokeStyle = col; c.lineWidth = w * k; c.stroke(); }
+  for (const e of ENDS) if (e < L) { const a = at(H, S, k, e - 1, tc), b = at(H, S, k, e, tc), x = a[0] * 0.46 + b[0] * 0.54, y = (tc ? H.h - 34 * k : H.h - 44 * k); for (const [w, col] of [[4.5, INK], [1.6, 'rgba(248,239,221,.55)']]) { c.beginPath(); c.moveTo(x, y - 15 * k); c.lineTo(x, y + 15 * k); c.strokeStyle = col; c.lineWidth = w * k; c.stroke(); } }
+  for (let i = 0; i < L; i++) { const [x, y] = at(H, S, k, i, tc), q = S.s[i], v = q && V[q.id], col = v ? SCHOOLS[v.k][1] : BONE, on = h ? i < h.i : i < S.n, hot = clamp(S.hot[i] || 0, 0, 1.5), nx = i === S.n && !h, R = (v ? 8.6 + 1.15 * Math.log2(Math.max(1, S.k[i])) : 5.2) * k * (1 + 0.55 * hot) * (full ? 1 + 0.08 * beat : 1);
+    if (nx) { const z = R + (4 + 3 * beat) * k; c.globalAlpha = out * (0.55 + 0.45 * beat); for (const [w, cl] of [[5, INK], [2.2, PALE]]) { c.beginPath(); c.arc(x, y, z, 0, TAU); c.strokeStyle = cl; c.lineWidth = w * k; c.stroke(); } c.globalAlpha = out; }
+    c.beginPath(); c.arc(x, y, R, 0, TAU); c.strokeStyle = INK; c.lineWidth = 5 * k; c.stroke(); c.fillStyle = on ? (hot > 0.3 ? '#fffdf0' : col) : 'rgba(27,17,20,.82)'; c.fill(); c.strokeStyle = on ? (full ? PALE : col) : col; c.lineWidth = (on ? 1.4 : 1.9) * k; c.globalAlpha = out * (on ? 1 : v ? 0.85 : 0.5); c.stroke(); if (v) mark(c, 'v:' + q.id, x, y, R * 0.62, on ? (hot > 0.3 ? '#7a3a14' : '#fffaf0') : col, on && hot > 0.3 ? '#fffdf0' : INK, on ? 0.85 : 0.7); c.globalAlpha = out; }
+  // a bar that got away
+  if (fall < 0.95 && S.fell && !h) for (let i = S.n; i < Math.min(L, S.n + S.fell); i++) { const t = clamp((fall - (i - S.n) * 0.04) / 0.8); if (t >= 1) continue; const [x, y] = at(H, S, k, i, tc), q = S.s[i], X = x + (((i * 7) % 5) - 2) * 9 * k * t, Y = y - 26 * k * t + 92 * k * t * t; c.globalAlpha = 1 - t; c.beginPath(); c.arc(X, Y, 9 * k, 0, TAU); c.strokeStyle = INK; c.lineWidth = 5 * k; c.stroke(); c.fillStyle = '#e4574a'; c.fill(); if (q) mark(c, 'v:' + q.id, X, Y, 5.6 * k, BONE, INK, 0.8); }
+  c.globalAlpha = 1; c.restore(); const y = (tc ? H.h - 34 * k : H.h - 44 * k);
+  if (full && !tc) { const s = 1 + 0.07 * beat; H.txt(cue(g.input.keys?.howl || 'KeyG') + '  HOWL', H.w / 2, y - 40 * k, 27 * k * s, "'Reem Kufi',sans-serif", GOLD, 'center', 1, 0.2, 2 * k); }
+  if (H.songT > 0) { H.songT -= 1 / 60; if ((H.songT * 12 | 0) % 2) H.txt('Sing it through first', H.w / 2, y - 38 * k, 19 * k, "'Alegreya Sans',sans-serif", '#ff8a6a', 'center', smooth(0, 0.3, H.songT), 0.2, 1); }
+}

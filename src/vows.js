@@ -1,7 +1,7 @@
 // A vow is one sentence that changes what fighting is. You may swear one, once, on a hunt.
 import { v3, clamp, rnd, UP, TAU } from './util.js';
 import { C } from './battle.js';
-import { crescent, bolt } from './verses.js';
+import { crescent, bolt } from './deeds.js';
 const near = (p, r) => p.g.fighters.filter(f => f.team === 1 && !f.dead && f.pos.distanceTo(p.pos) < r + f.r);
 const lean = (p, id, key, k) => { const m = p._mu || (p._mu = {}); if (m[id] === k) return; p.m[key] = p.m[key] / (m[id] || 1) * k; m[id] = k; };
 export const VOWS = [
