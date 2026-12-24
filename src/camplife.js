@@ -1,6 +1,7 @@
 // What the Camp remembers: what has been built, what is for sale, what is cooking, who asked for what. No drawing here.
 import { Rng, hashStr, clamp } from './util.js';
 import { RELICS } from './verses.js';
+import { ENDS } from './song.js';
 export const campDef = () => ({ spent: 0, own: [], hunt: [], meal: null, story: [], jobs: [], jday: 0, sold: {}, seen: 0, treats: 0, temper: {}, wins: {}, count: {}, heal: [] });
 export const campOf = (s) => { const d = campDef(); if (!s.camp || typeof s.camp !== 'object') s.camp = d; for (const k in d) if (s.camp[k] === undefined || s.camp[k] === null) s.camp[k] = d[k]; return s.camp; };
 
@@ -22,7 +23,7 @@ export const WARES = [
   ...[['cape', 'Storm plum', '#4a2a4e'], ['cape', 'Marigold', '#f0a818'], ['cape', 'Bone white', '#f4eee2'], ['cape', 'Oxblood', '#6a1420'], ['cape', 'River jade', '#3fa088'], ['cape', 'Fox', '#c8581e'], ['cloth', 'Rust', '#8a3e22'], ['cloth', 'Moss', '#56683a'], ['cloth', 'Dusk rose', '#a85a6a'], ['trim', 'Old gold', '#f6cf62'], ['trim', 'Black iron', '#2a262c'], ['trim', 'Copper', '#d87840'], ['bone', 'Coal', '#17141a'], ['bone', 'Coral', '#f08a6a'], ['bone', 'Honey', '#f0c060'], ['wrap', 'Poppy', '#d8402e'], ['wrap', 'Saffron', '#e8a020']].map(([slot, n, c]) => ({ k: 'dye', id: 'dye_' + slot + c.slice(1), n, s: 'Yours for good.', cost: slot === 'cape' ? 35 : 25, m: 'wDye', slot, c })),
   ...[['First light', '#ff9e8a'], ['Marsh fire', '#7dffb0'], ['Deep water', '#2f7dff'], ['Blood moon', '#ff2f2a'], ['White hot', '#ffffff'], ['Violet hour', '#a05aff']].map(([n, c]) => ({ k: 'glow', id: 'glow' + c.slice(1), n, s: 'A new colour for the wave.', cost: 60, m: 'wGlow', slot: 'blade', c })),
   { k: 'decor', id: 'kites', n: 'Kites', s: 'They will fly over home.', cost: 40, m: 'cKite' }, { k: 'decor', id: 'garden', n: 'Seeds', s: 'Something will grow by your tent.', cost: 30, m: 'cGarden' }, { k: 'decor', id: 'harp', n: 'Wind harp', s: 'The wind plays it.', cost: 90, m: 'cHarp' }, { k: 'decor', id: 'statue', n: 'Stone wolf', s: 'Someone carved it from memory.', cost: 120, m: 'cHeadS' }, { k: 'decor', id: 'bales', n: 'Hay', s: 'The runners will thank you.', cost: 20, m: 'cHay' },
-  { k: 'hunt', id: 'oil', n: 'Whetstone', s: 'Cuts deeper for one hunt.', cost: 22, m: 'wWhet' }, { k: 'hunt', id: 'bark', n: 'Bark shirt', s: 'Hurts less for one hunt.', cost: 24, m: 'wBark' }, { k: 'hunt', id: 'boots', n: 'Hare boots', s: 'Faster feet for one hunt.', cost: 18, m: 'wBoots' }, { k: 'hunt', id: 'root', n: 'Breath root', s: 'More breath for one hunt.', cost: 18, m: 'cRoot' }, { k: 'hunt', id: 'luck', n: 'Luck drop', s: 'One more redraw for one hunt.', cost: 20, m: 'wDrop' }, { k: 'hunt', id: 'gust', n: 'Bottled gust', s: 'Rise once more this hunt.', cost: 55, m: 'wBottle' }, { k: 'hunt', id: 'marrow', n: 'Marrow', s: 'The wolf bites harder for one hunt.', cost: 20, m: 'cMeat' },
+  { k: 'hunt', id: 'oil', n: 'Whetstone', s: 'The verse your blade knows starts deeper.', cost: 22, m: 'wWhet' }, { k: 'hunt', id: 'bark', n: 'Bark shirt', s: 'In every field, the first blow to land does nothing.', cost: 24, m: 'wBark' }, { k: 'hunt', id: 'boots', n: 'Hare boots', s: 'One more dash before you must catch your breath.', cost: 18, m: 'wBoots' }, { k: 'hunt', id: 'root', n: 'Breath root', s: 'Every field begins with one more bar sung.', cost: 18, m: 'cRoot' }, { k: 'hunt', id: 'luck', n: 'Luck drop', s: 'One more redraw for one hunt.', cost: 20, m: 'wDrop' }, { k: 'hunt', id: 'gust', n: 'Bottled gust', s: 'Rise once more this hunt.', cost: 55, m: 'wBottle' }, { k: 'hunt', id: 'marrow', n: 'Marrow', s: 'The wolf goes for whoever you answer.', cost: 20, m: 'cMeat' },
 ];
 export const WARE = Object.fromEntries(WARES.map(w => [w.id, w]));
 // six things a day: two colours, one for the camp, three for the road
@@ -31,8 +32,8 @@ export function buy(s, w) { const c = campOf(s), day = s.pack?.day ?? 1; if (w.s
 
 // ---------------------------------------------------------------- the pot. Nobody was ever worse for eating.
 export const MEALS = [
-  { id: 'stew', n: 'Marrow stew', s: '30 more life.', cost: 0, m: ['cMeat', 'cRoot'], col: 0xb8602c }, { id: 'fish', n: 'Lake fish', s: '30 more breath.', cost: 8, m: ['cFish', 'cHerb'], col: 0xe0c890 },
-  { id: 'fire', n: 'Red pepper pot', s: 'Everyone hits harder.', cost: 14, m: ['cRoot', 'cRoot', 'cMeat'], col: 0xc8321c }, { id: 'honey', n: 'Honey bread', s: 'Learn from one more verse.', cost: 20, m: ['cHoney', 'cLoaf'], col: 0xf0b040 }, { id: 'herb', n: 'Green broth', s: 'Everyone comes home less hurt.', cost: 12, m: ['cHerb', 'cHerb', 'cFish'], col: 0x7a9a3c },
+  { id: 'stew', n: 'Marrow stew', sc: 'stone', s: 'You will think of Stone. The first three choices lean to it.', cost: 0, m: ['cMeat', 'cRoot'], col: 0xb8602c }, { id: 'fish', n: 'Lake fish', sc: 'wind', s: 'You will think of Wind. The first three choices lean to it.', cost: 8, m: ['cFish', 'cHerb'], col: 0xe0c890 },
+  { id: 'fire', n: 'Red pepper pot', sc: 'edge', s: 'You will think of the Edge. The first three choices lean to it.', cost: 14, m: ['cRoot', 'cRoot', 'cMeat'], col: 0xc8321c }, { id: 'honey', n: 'Honey bread', sc: 'voice', s: 'You will think of the Voice. The first three choices lean to it.', cost: 20, m: ['cHoney', 'cLoaf'], col: 0xf0b040 }, { id: 'herb', n: 'Green broth', sc: 'wolf', s: 'You will think of the Wolf. The first three choices lean to it.', cost: 12, m: ['cHerb', 'cHerb', 'cFish'], col: 0x7a9a3c },
 ];
 export const MEAL = Object.fromEntries(MEALS.map(m => [m.id, m]));
 export const supper = (s, m) => Math.round(m.cost * (has(s, 'table') ? 0.67 : 1));
@@ -40,12 +41,17 @@ export function cook(s, m) { const c = campOf(s), k = supper(s, m); if (c.meal |
 
 // ---------------------------------------------------------------- the smith: each blade can be put back in the fire five times
 export const TEMPER_MAX = 5;
+// what each time in the fire leaves in the blade, in order
+export const TEMPERS = ['Longer by a hand.', 'A perfect answer gives back breath.', 'It bites whoever is reeling.', 'Killing one who is reeling closes a wound.', 'After a howl it burns for a while.'];
+function tempered(P, n) { if (n > 0) P.m.reach *= 1.08; if (n > 1) P.on('parry', (p) => { if (p.exact) p.br = Math.min(p.maxbr, p.br + 25); }); if (n > 2) P.m.crit *= 1.18; if (n > 3) P.on('kill', (p, f) => { if (f.open > 0 || f.stagT > 0) p.hp = Math.min(p.maxhp, p.hp + p.maxhp * 0.04); }); if (n > 4) { P.on('howl', (p) => { p.alight = p.g.time + 6; }); P.on('hit', (p, f) => { if (p.alight > p.g.time && f.status && !f.dead) f.status.burn = Math.max(f.status.burn || 0, 2.5); }); } }
 export const temperCost = (n, s) => Math.round(([20, 35, 55, 80, 120][n] ?? 0) * (s && has(s, 'forge') ? 0.8 : 1));
 export function temper(s, form) { const c = campOf(s), n = c.temper[form] || 0; if (n >= TEMPER_MAX || s.echo < temperCost(n, s)) return false; s.echo -= temperCost(n, s); c.spent += temperCost(n); c.temper[form] = n + 1; return true; }
 
 // what all of it does once you are out there. run.camp is written when the hunt begins and lasts until it ends
-export function packUp(s, run) { const c = campOf(s); if (run.single) { run.camp = { hunt: [], meal: null }; return run; } run.camp = { hunt: c.hunt.splice(0), meal: c.meal, drum: has(s, 'drums') ? 1 : 0, ban: has(s, 'banners') ? 1 : 0 }; c.meal = null; if (run.camp.hunt.includes('gust')) run.wind++; if (run.camp.hunt.includes('luck')) run.rerolls++; if (run.camp.meal === 'honey') run.rerolls++; return run; }
-export function boons(P, run, save) { const b = run.camp || {}, h = b.hunt || [], n = (id) => h.filter(x => x === id).length; const c = campOf(save); P.m.dmg *= 1 + 0.12 * n('oil') + (b.meal === 'fire' ? 0.1 : 0); P.m.armor *= Math.pow(0.88, n('bark')); P.m.move *= 1 + 0.08 * n('boots'); P.baseBr = (P.baseBr || 0) + 20 * n('root') + (b.meal === 'fish' ? 30 : 0); P.baseHp = (P.baseHp || 0) + (b.meal === 'stew' ? 30 : 0); P.m.wolf *= 1 + 0.25 * n('marrow'); P.temper = c.temper; P.m.dmg *= 1 + 0.03 * (c.temper[run.form || save.look.form] || 0); }
+export function packUp(s, run) { const c = campOf(s); if (run.single) { run.camp = { hunt: [], meal: null }; return run; } run.camp = { hunt: c.hunt.splice(0), meal: c.meal, drum: has(s, 'drums') ? 1 : 0, ban: has(s, 'banners') ? 1 : 0 }; c.meal = null; if (run.camp.hunt.includes('gust')) run.wind++; if (run.camp.hunt.includes('luck')) run.rerolls++; { const q = run.song?.find(Boolean), n = run.camp.hunt.filter(x => x === 'oil').length; if (q && n) q.lv = Math.min(3, q.lv + n); } return run; }
+// what supper put in your head, while it is still there
+export const taste = (run) => run.stage < 3 && !run.single ? MEAL[run.camp?.meal]?.sc || '' : '';
+export function boons(P, run, save) { const b = run.camp || {}, h = b.hunt || [], n = (id) => h.filter(x => x === id).length; const c = campOf(save); P.bark = n('bark'); P.dashN = 2 + n('boots'); P.dashes = P.dashN; if (n('root')) run.sung = ENDS.filter(e => e <= run.open)[n('root') - 1 + (run.sung ? ENDS.indexOf(run.sung) + 1 : 0)] ?? run.sung; if (n('marrow')) P.on('parry', (p, f) => { const w = p.g.wolves.find(q => q.owner === p && !q.dead && !q.down && !q.ridden); if (w && f && !f.dead && f.team === 1) { w.tgt = w.ord = f; w.cool = 0; } }); P.temper = c.temper; tempered(P, c.temper[run.form || save.look.form] || 0); }
 
 // ---------------------------------------------------------------- the sick
 export const HEAL = 12;

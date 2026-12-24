@@ -42,7 +42,7 @@ export class Audio {
   sting(k) { this.score?.sting(k); }
   place() { return this.on && this.c.state === 'running' ? this.score?.place() ?? null : null; }
   // a note of your song, played by the land you learnt it in. at: when, if it is to be on the beat
-  sing(i, land, k, at) { if (this.on) this.score?.sing(i, land, k, at); }
+  sing(i, land, k, at, sc) { if (this.on) this.score?.sing(i, land, k, at, sc); }
   voices(l) { if (this.on) this.score?.need(new Set(['harp', 'bell', 'horn', 'ah', ...l.map(t => HAND[t]).filter(Boolean)])); }
   // the Camp's own hands, on the same instruments
   _pluck(f, t, g, i) { const m = 69 + 12 * Math.log2(f / 440); this.score?.note(this.score.hand, i || (m < 50 ? 'bass' : 'saz'), m, t, 0.5, Math.min(0.9, g * 7)); }
