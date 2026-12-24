@@ -5,6 +5,7 @@ import { heard } from './together.js';
 import { whisper } from './tale.js';
 import { Kin, KINDS_K, RIB, BOND } from './kin.js';
 import { voiceAt } from './powers.js';
+import { reel, unsight, missed } from './answers.js';
 import { MOVES } from './fists.js';
 import { palette } from './gfx.js';
 import { v3, clamp, rnd, UP } from './util.js';
@@ -191,10 +192,14 @@ export class Net {
   who(from) { for (const m of this.mates.values()) if (m.pipe === from) return this.g?.players.find(p => p.id === m.id); return null; }
   opt(d, src) { const o = { src, kind: d.kd, heavy: !!d.h, remote: true }; if (d.ps >= 0) o.poise = d.ps; if (d.dir) o.dir = V(d.dir); if (d.at) o.at = V(d.at); if (d.im) o.imp = V(d.im); if (d.c) o.cut = [d.c[0], V(d.c[1]), V(d.c[2]).normalize()]; return o; }
   r_hit(d, from) { const g = this.g, f = g?.fighters.find(q => q.id === d.id); if (!f || f.dead) return; const s = ['burn', 'chill', 'shock', 'mark']; d.s.forEach((v, i) => { f.status[s[i]] = Math.max(f.status[s[i]], v); }); f.hurt(d.d, this.opt(d, this.who(from))); }
-  strike(f, h, n, v, o) { this.evs.push({ k: 'str', id: f.id, h: [h[0], A3(h[1])], n: [n.x, n.y, n.z], v: A3(v), o: { dmg: r2(o.dmg), heavy: o.heavy ? 1 : 0, crit: o.crit ? 1 : 0, break: o.break, lift: o.lift, launch: o.launch, kind: o.kind }, s: [f.status.burn, f.status.chill, f.status.shock, f.status.mark].map(r2) }); }
+  strike(f, h, n, v, o) { this.evs.push({ k: 'str', id: f.id, h: [h[0], A3(h[1])], n: [n.x, n.y, n.z], v: A3(v), o: { dmg: r2(o.dmg), heavy: o.heavy ? 1 : 0, crit: o.crit ? 1 : 0, break: o.break, lift: o.lift, launch: o.launch, kind: o.kind, unblock: o.unblock ? 1 : 0 }, s: [f.status.burn, f.status.chill, f.status.shock, f.status.mark].map(r2) }); }
   r_str(d, from) { const g = this.g, f = g?.fighters.find(q => q.id === d.id); if (!f || f.dead) return; ['burn', 'chill', 'shock', 'mark'].forEach((s, i) => { f.status[s] = Math.max(f.status[s], d.s[i]); }); g.strike(f, [d.h[0], V(d.h[1])], V(d.n), V(d.v), { ...d.o, src: this.who(from) }); }
   launch(f, v, spin) { this.evs.push({ k: 'lch', id: f.id, v: A3(v), s: r2(spin || 0) }); } r_lch(d) { const f = this.g?.fighters.find(q => q.id === d.id); if (f && !f.dead) f.launch(V(d.v), d.s); }
   parried(f, b) { if (this.client) this.evs.push({ k: 'par', id: f.id, b }); } r_par(d) { const f = this.g?.fighters.find(q => q.id === d.id); if (!f || f.dead) return; if (f.mighty) return f.turned?.(d.b); const m = f.isRival || (f.T.boss && f.T.duel); f.atk = null; f.poise -= (m ? 80 : 60) * d.b; this.g.dropToken(f); if (f.poise <= 0 || !f.T.duel) { f.poise = f.poiseMax; f.stagT = f.open = f.T.boss ? 2 : 1.7; } else f.stagT = m ? 0.9 : 0.45; f.parried?.(); }
+  // what a guest's hands do to people the host owns
+  reel(f, t, x, z, v) { this.evs.push({ k: 'rl', id: f.id, t: r2(t), x: r2(x), z: r2(z), v }); } r_rl(d) { const g = this.g, f = g?.fighters.find(q => q.id === d.id); if (f && !this.client) reel(g, f, clamp(+d.t || 0, 0, 1.2), +d.x || 0, +d.z || 0, clamp(+d.v || 0, 0, 6)); }
+  unsight(at, a, b) { this.evs.push({ k: 'un', p: A3(at), a, b }); } r_un(d) { if (this.g && !this.client) unsight(this.g, V(d.p), clamp(+d.a || 0, 0, 2), clamp(+d.b || 0, 0, 2.5), 1); }
+  missed(f, ex, m, dir) { this.evs.push({ k: 'ms', id: f.id, x: ex ? 1 : 0, m: r2(m), d: A3(dir) }); } r_ms(d, from) { const g = this.g, f = g?.fighters.find(q => q.id === d.id); if (f && !this.client) missed(g, f, d.x, clamp(+d.m || 1, 0, 4), V(d.d), this.who(from)); }
   spawnReq(t, x, z, o) { this.evs.push({ k: 'spw', t, x: r2(x), z: r2(z), tm: this.tm(o.team ?? 0) }); return { T: {}, pos: v3(x, 0, z), launch() {}, set hp(v) { void v; } }; } r_spw(d) { if (this.g && this.g.fighters.length < 140) this.g.spawn(d.t, d.x, d.z, { team: d.tm }); }
   // a blow they were told of is theirs to answer, on their own screen
   hurtPeer(p, d, o) { if (o.kind === 'melee' && o.src?.atk?.told === p.id) return; this.toPlayer(p.id, { k: 'hurt', d: r2(d), dir: o.dir ? A3(o.dir) : 0, kd: o.kind, pu: o.push || 0, h: o.heavy ? 1 : 0, s: this.sid(o.src) }); }

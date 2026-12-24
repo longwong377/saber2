@@ -3,7 +3,7 @@
 // Where something will fall, the ground itself fills up. All of it is told by the clock that lands the blow (`inc` in crowd.js).
 import * as THREE from 'three';
 import { clamp, smooth } from './util.js';
-import { COMMON } from './gfx.js';
+import { COMMON, solo } from './gfx.js';
 const N = 64, RS = [0, 0.34, 0.66, 1], MAX = 9, VN = (N + 1) * RS.length, R0 = 0.95;
 const FS = `uniform sampler2D tN; uniform vec2 uPx; uniform vec3 uHarm; in vec4 q,c; in float vd; out vec4 o;
 float soft(float r){ float z=texture(tN,gl_FragCoord.xy*uPx).w; if(z<=0.)z=9999.; return clamp((z-vd)/r+.6,0.,1.); }
@@ -22,12 +22,14 @@ void main(){ vec3 H=pow(uHarm,vec3(2.2)); float an=q.x,rm=q.y,R=q.z,kd=c.x,k=c.y
  float s=soft(.10)*A; cov*=s; ink*=s; o=vec4(col*cov+vec3(.05,.03,.05)*ink*(1.-cov),max(ink,cov*.92)); }`;
 // whoever you are looking at must be seen. How much something that stands at x, y, z, r wide, should thin out: 0 not at all
 export const veil = (g, x, y, z, r) => { const s = g.eye_; if (!s) return 0; const dx = x - s.c.x, dy = y - s.c.y, dz = z - s.c.z, t = dx * s.x + dy * s.y + dz * s.z; if (t < 0.4 || t > s.l - 0.35) return 0; const o = Math.hypot(dx - s.x * t, (dy - s.y * t) * 0.6, dz - s.z * t); return 0.86 * clamp((r + 0.45 - o) / 0.4); };
+const SF = new Float64Array(4);
+const sent = (t, n) => { if (!t.updateRanges.length) solo(t); t.updateRanges[0].count = n; t.needsUpdate = true; };
 export class Threat {
   constructor(g) { this.g = g; const fx = g.fx; let M = fx.threat; if (!M) { const geo = new THREE.BufferGeometry(); const at = (k, n) => { const a = new THREE.BufferAttribute(new Float32Array(MAX * VN * n), n); a.setUsage(THREE.DynamicDrawUsage); geo.setAttribute(k, a); return a; }; const I = [], C = RS.length; for (let m = 0; m < MAX; m++) for (let i = 0; i < N; i++) for (let j = 0; j < C - 1; j++) { const a = m * VN + i * C + j, b = a + C; I.push(a, b, a + 1, b, b + 1, a + 1); } geo.setIndex(I);
     M = fx.threat = new THREE.Mesh(geo, new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, uniforms: g.gfx.fxU,
       vertexShader: 'in vec4 a,b; out vec4 q,c; out float vd; void main(){ q=a; c=b; vec4 v=viewMatrix*vec4(position,1.); vd=-v.z; gl_Position=projectionMatrix*v; }', fragmentShader: COMMON + FS })); M.p = at('position', 3); M.a = at('a', 4); M.b = at('b', 4); M.frustumCulled = false; M.renderOrder = 3; g.gfx.fx.add(M); } this.m = M; this.n = 0; this.a = 0; this.lit = []; }
   // one ring or one disc, laid over whatever the ground does there
-  lay(x, z, R, r0, r1, kd, k, A, left, face) { if (this.n >= MAX) return; const { p, a, b } = this.m, w = this.g.w, P = p.array, Q = a.array, B = b.array; let i = this.n++ * VN; const y0 = this.g.P.pos.y; for (let s = 0; s <= N; s++) { const an = (s / N * 2 - 1) * Math.PI, sx = Math.sin(an + face), cz = Math.cos(an + face); for (const u of RS) { const r = r0 + (r1 - r0) * u, X = x + sx * r, Z = z + cz * r; let h = w.surf(X, Z); if (kd < 2) h = clamp(h, y0 - 1.2, y0 + 0.9); P[i * 3] = X; P[i * 3 + 1] = h + 0.05; P[i * 3 + 2] = Z; Q[i * 4] = an; Q[i * 4 + 1] = r; Q[i * 4 + 2] = R; Q[i * 4 + 3] = 0; B[i * 4] = kd; B[i * 4 + 1] = k; B[i * 4 + 2] = A; B[i * 4 + 3] = left; i++; } } }
+  lay(x, z, R, r0, r1, kd, k, A, left, face) { if (this.n >= MAX) return; const { p, a, b } = this.m, w = this.g.w, P = p.array, Q = a.array, B = b.array; let i = this.n++ * VN; const y0 = this.g.P.pos.y; for (let s = 0; s <= N; s++) { const an = (s / N * 2 - 1) * Math.PI, sx = Math.sin(an + face), cz = Math.cos(an + face); for (let t = 0; t < RS.length; t++) { const r = r0 + (r1 - r0) * RS[t], X = x + sx * r, Z = z + cz * r; SF[0] = X; SF[1] = Z; w.surfAt(SF); let h = SF[2]; if (kd < 2) h = clamp(h, y0 - 1.2, y0 + 0.9); P[i * 3] = X; P[i * 3 + 1] = h + 0.05; P[i * 3 + 2] = Z; Q[i * 4] = an; Q[i * 4 + 1] = r; Q[i * 4 + 2] = R; Q[i * 4 + 3] = 0; B[i * 4] = kd; B[i * 4 + 1] = k; B[i * 4 + 2] = A; B[i * 4 + 3] = left; i++; } } }
   // every blow on its way to this one: who, and how long until it lands
   coming(p) { const g = this.g, c = g.crowd_, L = []; if (!c || g.finale) return L; const now = c.now; for (const b of c.inc) if (b.p === p && !b.off && !(b.near && !b.near(p)) && !(b.a && b.f.pos.distanceTo(p.pos) > (b.f.T.reach || 3) + 5 + (b.f.r > 1 ? b.f.r : 0))) L.push({ f: b.f, left: b.land - now, red: !!(b.red || b.a?.red || b.f.heavyA && b.a) });
     for (const f of g.fighters) { const a = f.atk; if (f.team !== 1 || f.dead || !a || a.land || a.f || !a.dur || f.tgt !== p || !(f.T.melee || f.isRival)) continue; const q = a.t / a.dur; if (q >= a.h || f.pos.distanceTo(p.pos) > (f.T.reach || 3) + 3 + (f.r > 1 ? f.r : 0) || L.some(l => l.f === f)) continue; L.push({ f, left: ((f.T.melee === 'blade' || f.isRival ? a.w : (a.w + a.h) / 2) - q) * a.dur, red: !!(a.red || f.heavyA) }); }
@@ -42,5 +44,5 @@ export class Threat {
     this.end(); }
   // the light on them is only for the picture
   after() { for (const [f, v] of this.lit) if (f.flash > 1.5 || f.flash < 0) f.flash = v; this.lit.length = 0; }
-  end() { const m = this.m; m.visible = this.n > 0; if (!this.n) return; m.geometry.setDrawRange(0, this.n * N * (RS.length - 1) * 6); for (const [t, k] of [[m.p, 3], [m.a, 4], [m.b, 4]]) { t.clearUpdateRanges(); t.addUpdateRange(0, this.n * VN * k); t.needsUpdate = true; } }
+  end() { const m = this.m; m.visible = this.n > 0; if (!this.n) return; m.geometry.setDrawRange(0, this.n * N * (RS.length - 1) * 6); sent(m.p, this.n * VN * 3); sent(m.a, this.n * VN * 4); sent(m.b, this.n * VN * 4); }
 }

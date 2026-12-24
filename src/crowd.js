@@ -18,13 +18,13 @@ const PAIRS = [
 ];
 const LINK = hex(0xffc060).multiplyScalar(2.2);
 export class Crowd {
-  constructor(g) { this.g = g; this.t = 3; this.v = null; this.n = 0; this.now = 0; this.pos = 0; this.dp = 0; this.R = null; this.inc = []; }
+  constructor(g) { this.g = g; this.t = 3; this.w = this.owe = this.last = this.pk = this.duo = this.ln = undefined; this.v = null; this.n = 0; this.now = 0; this.pos = 0; this.dp = 0; this.R = null; this.inc = []; }
   // ---- the beat. The music leads; with no music the field counts for itself
   tick(dt) { const g = this.g, c = g.au?.place?.(), k = c?.k || (g.finale ? 'last' : PIECES[g.w.key] ? g.w.key : 'theme'), s = g.mode?.stage ?? 0; const key = k + s + g.players.length; if (this.key !== key) { this.key = key; this.R = rhythm(k, this.every(s)); } const R = this.R, N = R.n * 2; let now, pos; if (c) { now = c.t; pos = c.i; } else { now = g.time; pos = (g.time / R.st + (this.sh || 0)) % N; } let d = pos - this.pos; if (d < -N / 2) d += N; this.dp = d > 0 && d < 1 ? d : Math.min(1, dt / R.st); this.pos = pos;
     // another tune, or none: the clock jumps, and whatever is on its way jumps with it
     const j = now - this.now - dt; this.now = now; if (Math.abs(j) > 0.25) { this.skip = (this.skip || 0) + j; for (const b of this.inc) { b.land += j; b.t0 += j; } for (const f of g.fighters) { if (f.atk?.land) f.atk.land += j; if (f.duo) f.duo.land += j; } if (this.duo) { this.duo.t1 += j; this.duo.t2 += j; } for (const p of g.players) if (p.landAt !== undefined) p.landAt += j; if (this.v) this.v.land += j; if (this.quiet) this.quiet += j; } this.src = c ? 1 : 0;
     // every blow on its way to somebody. The edge is heard before it falls
-    if (this.inc.length) this.inc = this.inc.filter(b => { const l = b.land - now; if (b.off || b.f.dead || b.a && b.f.atk !== b.a || !b.a && !b.fin && b.f.stagT > 0 || l < -0.12) return false; if (!b.gl && l < this.ting + (c?.lat || 0)) { b.gl = 1; g.au.play('glint', b.f.pos, 1); } return true; }); }
+    if (this.inc.length) this.inc = this.inc.filter(b => { const l = b.land - now; if (l > 0.12 && b.a && !b.fin && !b.duo && (b.f.dead || b.f.atk !== b.a && b.f.stagT > 0) && this.led(b.f, 1)) this.owe = now + 2.5; if (b.off || b.f.dead || b.a && b.f.atk !== b.a || !b.a && !b.fin && b.f.stagT > 0 || l < -0.12) return false; if (!b.gl && l < this.ting + (c?.lat || 0)) { b.gl = 1; g.au.play('glint', b.f.pos, 1); } return true; }); }
   // it has begun
   call(f, wait) { const g = this.g, b = f.inc_ = { f, p: f.tgt, a: f.atk || null, t0: this.now, land: this.now + wait, gl: 0 }; if (b.p?.isPlayer) { this.inc.push(b); g.telegraph(f, wait); } return b.land; }
   // a guest is told of a blow, or of a volley, by whoever leads: how long it has left, by their clock
@@ -43,7 +43,13 @@ export class Crowd {
   // is that drum still free on this one's account? Then it is taken
   book(p, wait) { const at = this.now + wait; if (Math.abs(at - (p.landAt ?? -9)) < 0.3 || this.v && this.v.p === p && Math.abs(at - this.v.land) < 0.42) return false; p.landAt = at; return true; }
   // seconds from one blow to the next, on the whole
-  every(s) { const g = this.g; return Math.max(0.55, 2.3 * Math.pow(0.895, s) / Math.pow(g.mod.aggr ?? 1, 0.8) / (1 + 0.3 * (g.players.length - 1))); }
+  every(s) { const g = this.g; return Math.max(0.55, (this.hunt ? Math.min([1.15, 0.75][s] ?? 0.92, 2.3 * Math.pow(0.895, s)) : 2.3 * Math.pow(0.895, s)) / Math.pow(g.mod.aggr ?? 1, 0.8) / (1 + 0.3 * (g.players.length - 1))); }
+  // the fields where they are still being learned: one more of them at a time, slower to wind up, and not as hard
+  get early() { const s = this.g.mode?.stage ?? 9; return this.hunt ? [4, 3, 2, 1, 0.8][s] || 0 : 0; }
+  // an open field of the hunt: from the second one on there is always somebody about to ask
+  get hunt() { const g = this.g; return !g.war && !g.big && !!g.mode?.run && g.mode.obj !== 'endless'; }
+  // a blow that was cut short is still owed to you: somebody else asks the question, on the next drum of any size
+  get owed() { return this.now < (this.owe ?? -9); }
   // the edge is heard one beat ahead of the blow, or two where the beat is quick
   get ting() { const st = this.R?.st ?? 0.36; return st * Math.ceil(0.33 / st) + 0.012; }
   // does a drum fall exactly this many seconds from now? set: blows, all or big
@@ -56,11 +62,11 @@ export class Crowd {
   // a rest. Whatever was on its way is called off, and nobody begins until it is over
   rest(s) { const g = this.g; this.quiet = Math.max(this.quiet ?? 0, this.now + s); if (this.v && !this.v.gone) { for (const f of this.v.l) this.free(f, s); this.v = null; } this.t = Math.max(this.t, s); if (g.net?.client) { for (const f of g.fighters) if (f.team === 1 && !f.dead && f.pos.distanceToSquared(g.P.pos) < 400) g.net.parried(f, 0.1); return; } for (const f of g.fighters) { if (f.team !== 1 || f.dead || f.T.boss && !f.T.duel || f.fin) continue; if (f.atk) { f.atk = null; f.tele = 0; g.dropToken(f); } f.cool = Math.max(f.cool || 0, s); if (f.T.gun) f.rel = Math.max(f.rel || 0, s); } }
   // who fights by the drums: the many. The few who can fight alone pick their own
-  led(f) { const g = this.g; return f.team === 1 && !!f.tgt?.isPlayer && !g.war && !g.big && !f.T.duel && !f.T.boss && !f.isRival && !g.net?.client; }
+  led(f, any) { const g = this.g; return f.team === 1 && (any || !!f.tgt?.isPlayer) && !g.war && !g.big && !f.T.duel && !f.T.boss && !f.isRival && !g.net?.client; }
   // seconds to the next of the even beats, m steps apart, for those who drum
   even(m, wait = 0.3) { const st = this.R?.st ?? 0.31; let s = Math.ceil((this.pos + wait / st) / m) * m; return (s - this.pos) * st; }
   // may this one begin a blow that takes `wait` to land? One drum, one blow
-  may(f, wait, near) { const g = this.g, p = f.tgt; if (this.now < (this.quiet ?? 0) || !this.on(wait, near ? 'all' : 'blows')) return false; { const D = this.duo, at = this.now + wait; if (D && D.p === p && at > D.t1 - 0.45 && at < D.t2 + 0.45) return false; } if (!this.book(p, wait)) return false; g.tok.add(f); return true; }
+  may(f, wait, near) { const g = this.g, p = f.tgt; if (this.now < (this.quiet ?? 0) || !this.on(wait, near || this.owed ? 'all' : 'blows')) return false; if (near && p.swinging > 0 && this.now - (this.last ?? -9) < 1.6 && p.F && (f.pos.x - p.pos.x) * p.F.x + (f.pos.z - p.pos.z) * p.F.z > 0) return false; /* not from under your blade, while there is anybody else */ { const D = this.duo, at = this.now + wait; if (D && D.p === p && at > D.t1 - 0.45 && at < D.t2 + 0.45) return false; } if (!this.book(p, wait)) return false; g.tok.add(f); this.owe = -9; this.last = this.now; return true; }
   // time lost to a blow that stopped the world is made up again, so that it still lands on the drum
   keep(a, left, dt) { const r = a.land - this.now; return this.g.slow < 0.85 || this.g.stop > 0 || r > 3 || r < -1 ? dt : dt * clamp(left / Math.max(0.02, r), 0.72, 1.45); }
   // whose gun waits for the word. Great wars keep their own time

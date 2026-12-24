@@ -7,6 +7,8 @@ const g = (m, f) => ((m << 16) | f) >>> 0;
 export const CG = { world: g(1, 0xffff), loose: g(2, 1 | 2 | 4 | 8 | 16), rag: g(2, 1), player: g(4, 1 | 2),
   trunk: g(8, 1 | 2 | 8), limb: g(16, 1 | 2) }; // a fallen body: its trunk meets the ground, loose things and other bodies; its arms and legs do not meet bodies
 const BODIES = 56; // so many pieces of the fallen are solid at once, about five of them. The oldest go back to lying on the ground alone
+// where a loose thing is, how it lies and how fast it goes, straight into what we keep
+export const whereIs = (b, p, q, v) => { const S = b.rawSet, h = b.handle; let r = S.rbTranslation(h); p.x = r.x; p.y = r.y; p.z = r.z; r.free(); r = S.rbRotation(h); q.set(r.x, r.y, r.z, r.w); r.free(); r = S.rbLinvel(h); v.x = r.x; v.y = r.y; v.z = r.z; r.free(); };
 export class Phys {
   static async load() { await RAPIER.init(); }
   constructor() { this.w = new RAPIER.World({ x: 0, y: -17, z: 0 }); this.w.integrationParameters.numSolverIterations = 3; this.acc = 0; this.q = new RAPIER.EventQueue(true); this.byCol = new Map(); this.onHit = null; this.solid = []; }

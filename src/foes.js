@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { v3, Q4, M4, clamp, lerp, damp, dampA, smooth, rnd, segSeg, segOut, segPoint, hex, TAU, UP } from './util.js';
 import { TYPES, Fighter, shatter } from './fighters.js';
-import { limbMat, ik2, BODY } from './rig.js';
+import { limbMat, ik2, BODY, Frame } from './rig.js';
 import { M } from './models.js';
 import { pal, palette } from './gfx.js';
 import { R } from './physics.js';
@@ -12,7 +12,7 @@ const eul = new THREE.Euler(); const A3 = (v) => [Math.round(v.x * 100) / 100, M
 const SMOKE = hex(0xb8c89a), WIRE = hex(0xff5a90).multiplyScalar(2.6), GLASS = hex(0xff8a30).multiplyScalar(4), TEAL = hex(0x6affd8).multiplyScalar(2.4), SONG = hex(0x8a90ff).multiplyScalar(2.6), PINK = hex(0xff80b0).multiplyScalar(3), GREEN = hex(0x7affc0).multiplyScalar(2.6);
 
 export const MODS = ['', 'Gilded', 'Frenzied', 'Warded', 'Volatile', 'Crowned', 'Keen', 'Undying', 'Ringing'];
-BODY.stilt = { ...BODY.husk, m: [...BODY.husk.m], th: 1.42, sh: 1.42, rad: [...BODY.husk.rad] }; { const m = BODY.stilt.m; m[2] = 'hStilt'; m[9] = m[10] = 'stThigh'; m[11] = m[12] = 'stShin'; m[13] = m[14] = 'stFoot'; }
+BODY.stilt = new Frame({ ...BODY.husk, m: [...BODY.husk.m], th: 1.42, sh: 1.42, rad: [...BODY.husk.rad] }); { const m = BODY.stilt.m; m[2] = 'hStilt'; m[9] = m[10] = 'stThigh'; m[11] = m[12] = 'stShin'; m[13] = m[14] = 'stFoot'; }
 
 // ------------------------------------------------------------ things in the air or on the ground
 export const ACT = {};
@@ -54,7 +54,7 @@ function gait(f, dt, S) { const sp = Math.hypot(f.vel.x, f.vel.z), k = f.k; f.ph
 // come apart into the pieces you were drawn from
 function pieces(f, list, imp) { const g = f.g; for (const [n, m, r, row] of list) { const mid = v3().setFromMatrixPosition(m); const pc = g.w.addPiece([{ n, l: m.clone().premultiply(new M4().makeTranslation(-mid.x, -mid.y, -mid.z)), row: row ?? f.row, c: [], heat: rnd(0.4, 1) }], mid, new Q4(), [R.ColliderDesc.ball(r)], { kind: 'limb', r: r * 1.5, life: rnd(8, 12), rag: true, density: 0.8 }); pc.b.setLinvel({ x: f.vel.x * 0.6 + imp.x + rnd(-2, 2), y: imp.y + rnd(2, 5), z: f.vel.z * 0.6 + imp.z + rnd(-2, 2) }, true); pc.b.setAngvel({ x: rnd(-8, 8), y: rnd(-8, 8), z: rnd(-8, 8) }, true); } }
 class Beast extends Fighter { // anything without a man's skeleton
-  constructor(...a) { super(...a); this.bm = new M4(); this.ph = rnd(1); }
+  constructor(...a) { super(...a); this.cq = this.faceV = this.pl_ = undefined; this.bm = new M4(); this.ph = rnd(1); }
   pose(dt) { this.cd = this.pos.distanceTo(this.g.gfx.cam.position); this.form?.(dt); }
   bits(imp) { const l = this.parts?.(); if (l) pieces(this, l, imp); }
   center(o = v3()) { return o.copy(this.pos).setY(this.pos.y + (this.T.cy ?? 0) * this.k); }
@@ -169,13 +169,13 @@ class Hand extends Beast { // five fingers, no arm. Shake it off
   update(dt) { if (this.on && !this.net) { this.age += dt; this.flash = Math.max(0, this.flash - dt * 6); this.mind(dt, 0, _a); this.pose(dt); return; } super.update(dt); if (this.stagT > 0) this.coil = this.rushT = 0; if (this.pounce && !this.grounded && !this.net && due(this)) for (const o of this.g.foesOf(this.team)) if (o.center(_a).distanceTo(this.pos) < 0.95) { this.pounce = 0; if (o.isPlayer && !o.remote && !(o.guard && facing(o, this.pos)) && o.inv <= 0) { this.on = o; this.g.hud?.note('SHAKE IT OFF'); this.g.au.play('bite', this.pos); } else { o.hurt(this.dmg, { src: this, kind: 'melee', dir: _b.copy(this.vel).normalize().clone(), at: this.pos.clone() }); this.vel.multiplyScalar(-0.4); } break; } }
   landed() { this.pounce = 0; }
   form(dt) { frame(this, 0.24 * this.k * (this.coil > 0 ? 0.55 : 1), this.on ? -1.4 : this.grounded ? 0.1 : -0.4); gait(this, dt, { hips: [[-0.13, 0, -0.02, 0], [-0.09, 0, 0.13, 0.5], [0, 0, 0.16, 0.2], [0.08, 0, 0.14, 0.7], [0.14, 0, 0.0, 0.4]], l1: 0.19, l2: 0.19, stride: 0.5, step: 0.34, lift: 0.14, wide: 2.1, long: 2.2, splay: 1, sole: 0.02 }); }
-  parts() { const l = [['fPalm', this.bm, 0.15]]; for (const g of this.lg) l.push(['fSeg', g.A, 0.05], ['fTip', g.B, 0.05]); return l; } }
+  parts() { if (this.pl_) return this.pl_; const l = this.pl_ = [['fPalm', this.bm, 0.15]]; for (const g of this.lg) l.push(['fSeg', g.A, 0.05], ['fTip', g.B, 0.05]); return l; } }
 class Hound extends Beast { // one to look at, one to worry about
   constructor(...a) { super(...a); this.lg = mk(4); this.hm = new M4(); this.jm = new M4(); }
   mind(dt, d, wish) { const g = this.g, t = this.tgt; if (this.coil > 0) { this.coil -= dt; this.faceV = 0; if (this.coil <= 0 && !(this.rushT > 0)) { g.au.play('bite', this.pos); jump(this, t.pos.x, t.pos.z, 0.45, 5.4); this.pounce = 1; } return true; } if (this.rushT > 0) return run_(this, dt, d, wish); this.cool -= dt * (g.mod.aggr ?? 1); const lw = low(this, 4, 4); if (this.cool <= 0 && d < 7.5 && d > 2 && this.grounded && (g.crowd_.led(this) ? g.crowd_.may(this, lw ? LOW[0] + LOW[1] : COIL + 0.4) : !t.FF || !facing(t, this.pos) || g.token(this))) { this.nA = (this.nA ?? this.id) + 1; this.cool = rnd(1.8, 3.2); if (lw) { goLow(this); return true; } this.coil = COIL; g.crowd_.call(this, COIL + 0.4); return true; } const a = Math.atan2(this.pos.x - t.pos.x, this.pos.z - t.pos.z) + this.strafe * 0.6; const R0 = this.cool < 0.4 ? 3 : 7.5; at(this, wish, t.pos.x + Math.sin(a) * R0, t.pos.z + Math.cos(a) * R0, 0.4); if (d > 12) wish.multiplyScalar(1.25); this.faceV = this.vel.lengthSq() > 9 ? 1 : 0; return true; }
   update(dt) { super.update(dt); if (this.stagT > 0) this.coil = this.rushT = 0; if (this.pounce && !this.net && due(this)) for (const o of this.g.foesOf(this.team)) if (o.center(_a).distanceTo(this.center(_b)) < 1.25 + (o.r || 0) * 0.4) { this.pounce = 0; o.hurt(this.dmg, { src: this, kind: 'melee', dir: _b.copy(this.vel).setY(0).normalize().clone(), at: this.center(v3()) }); this.g.au.play('bite', this.pos); break; } } landed() { this.pounce = 0; this.g.dropToken(this); }
   form(dt) { const q = this.cq = damp(this.cq || 0, (this.coil > 0 || this.rushT > 0) && !(this.stagT > 0) ? 1 : 0, 16, dt); const sp = Math.hypot(this.vel.x, this.vel.z); const w = Math.sin(this.ph * TAU); frame(this, 0.72 * this.k * (1 - 0.36 * q) + w * 0.05 * clamp(sp / 5), this.grounded ? w * 0.09 * clamp(sp / 6) - q * 0.16 : clamp(-this.vel.y * 0.08, -0.6, 0.6)); gait(this, dt, { hips: [[0.1, -0.06, 0.32, 0], [-0.1, -0.06, 0.32, 0.15], [0.09, -0.04, -0.38, 0.5], [-0.09, -0.04, -0.38, 0.65]], l1: 0.36, l2: 0.36, stride: 1.9, step: 0.95, lift: 0.24, front: -0.5, back: -1 }); this.hm.makeTranslation(0, 0.12, 0.62).premultiply(this.bm); if (this.cool < 0.35 || q > 0.1) this.hm.multiply(_m2.makeRotationX(0.25 + q * 0.2)); this.jm.makeRotationX(0.1 + 0.05 * Math.sin(this.age * 9 + this.id) + 0.55 * Math.max(q, this.pounce ? 1 : 0)).setPosition(0, -0.045, 0.06).premultiply(this.hm); }
-  parts() { const l = [['hoBody', this.bm, 0.2], ['hoHead', this.hm, 0.13], ['hoJaw', this.jm, 0.05]]; this.lg.forEach((g, i) => l.push([i < 2 ? 'hoLegA' : 'hoLegC', g.A, 0.07], [i < 2 ? 'hoLegB' : 'hoLegD', g.B, 0.07])); return l; } }
+  parts() { if (this.pl_) return this.pl_; const l = this.pl_ = [['hoBody', this.bm, 0.2], ['hoHead', this.hm, 0.13], ['hoJaw', this.jm, 0.05]]; this.lg.forEach((g, i) => l.push([i < 2 ? 'hoLegA' : 'hoLegC', g.A, 0.07], [i < 2 ? 'hoLegB' : 'hoLegD', g.B, 0.07])); return l; } }
 class Moths extends Beast { // they drink breath. Spin, shout, burn
   constructor(...a) { super(...a); this.sw = Array.from({ length: 13 }, () => [rnd(TAU), rnd(0.4, 1.1), rnd(2, 5), rnd(-0.6, 0.6)]); }
   mind(dt, d, wish) { const t = this.tgt, g = this.g; this.alt = 1.35; at(this, wish, t.pos.x, t.pos.z, 0.15); if (d < 1.5) { this.st = 1; if (t.br !== undefined) t.br = Math.max(0, t.br - 21 * dt); this.tk = (this.tk || 0) - dt; if (this.tk <= 0) { this.tk = 0.7; t.hurt(this.dmg, { src: this, kind: 'cling' }); if (!this.told && t === g.P) { this.told = 1; g.hud?.note('THEY DRINK YOUR BREATH'); } } } else this.st = 0; return true; }

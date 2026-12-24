@@ -72,6 +72,9 @@ are told to refresh.
 - What stands between you and the camera thins out: `veil()` in `threat.js`.
 - On the desktop the save is a file as well: `DESK` in `save.js`, `desktop/preload.cjs`.
 - The first walk round the Camp: `campguide.js`. It runs once, after the first hunt.
+- Raising a thing: `campraise.js`. The Camp is built again after every choice; what was not there before is laid flat and hauled up. A new raisable thing needs a line in `LOOK` there.
+- Haro at the fire and on the lookout: `campstory.js`. It moves the story on for somebody who never wins (`tale.fire`). What people hold while they say a line is `HOLD` in the same file.
+- Anything staged at the Camp sets `camp.busyScene` with `lock`, `skip` and `update`. Keep its clock in `update`, never in the camera.
 - The shape of a hunt: a giant at field 4 to 6, something large at field 8 (`peak()`), a short quiet field 9 (`low`), then the last fight.
 - The desktop build for Steam: `desktop/`. Its README says how to run and pack it.
 - The daily and the weekly hunt give everybody the same written song (`given()` in `song.js`, `weekly()` in `main.js`).
@@ -92,6 +95,7 @@ are told to refresh.
 - What people say on which hunt, on which win, and to each other when you pass: `gossip.js`, used by `tale.js`.
 - A clean end and a scraped one read differently (`DONE` in `modes.js`, `scar` in `landgoals.js`).
 - Destruction lives in `src/ruin.js`: every blow on anything big scars it, takes corners off, makes it lean, then fells it the way it was hit. It breaks into its own parts where it lands, hurts whoever is under, and leaves a stump and chunks to climb and cut. `w.hf` is the weight of the next blow. Both sides of a co-op game get it from the cut events, and `world()` in `net.js` puts right what was missed.
+- What a thing is made of lives in `src/matter.js`: one row per material (blows it takes, how it gives, chips, dust, slide, weight, sound, what a cut shows) and the list of which shape is made of what. A new shape in a land must be added to that list; `npm test` fails if it is not. `ROOMS` says which houses are hollow and what falls out of them. The cut faces themselves are drawn in `src/gfx.js` (`CUT`).
 - The wolf's body: `wolfkit.js`. Common enemies up close: `mutekit.js`. Beasts: `kinkit.js`. Rivals' masks: `rvkit.js`.
 - Work put off so that it never lands in the middle of a fight: `late.js`. Solo players in the music: `soloists.js`.
 - Pad rumble is `feel(name)` in `input.js`. A broken load goes back to the menu through `broke()` in `main.js`.
@@ -113,7 +117,16 @@ are told to refresh.
 - What a thing is made of, and so how it breaks: `src/matter.js`. The big buildings are hollow.
 - The Camp lies in a great wolf: `greatwolf.js` (what it does), `hushkit.js` (its shape), `hushpose.js` (how it lies). `wakeOf()` says how awake it is. It hums `tale.tune`, the song of your last hunt.
 - The hero's legs in a combo: `footwork.js`. The hero's coat: `herokit.js`.
-- Rivals have a second half (`second()` and `SETS2` in `rivals.js`).
+- Rivals have a second half (`second()` and `SETS2` in `rivals.js`). Three
+  sequences each that only come after half life are in `turns.js` (`LATE`); the
+  Two Chairs fight as a pair in `duet.js`. How often a field strikes is `every()`
+  in `crowd.js`; `lab-fight.mjs --fate` says what became of each blow.
+- In a duel the wolf walks round behind the rival and waits to be called (`wat` in `beasts.js`). After a parry the two of them are put 2.2 m apart (`apart()` in `answers.js`). A rival that is open has a light edge.
+- Near a giant the camera stands further back and sees through it (`nearG` in `player.js`, `uSee.w` 2 in `gfx.js`). When something tall falls in front of you it looks up (`looked()`).
+- The song lies over the life bar and moves to the middle only while it is being taught (`songhud.js`). What you just did is said beside the hero; the top of the screen is for orders; tips are low down (`hint()` in `hud.js`).
+- Roads offer what you have not played first and say so (`played()` in `modes.js`).
+- The pictures of the lands (`src/lands/<land>-<hour>.webp`) are taken in the game by `tools/postcards.mjs`. They are on the road page (`landcard.js`) and cover the wait before a place (`veil()` in `main.js`). When a land's look changes, take its pictures again and look at each one.
+- The Camp's flags, props and people are each sewn into one thing to draw (`onebody.js`, `standstill.js`).
 - `late.js` lists what each land is built from, so only that is cut before you enter.
 
 ## Checking without a person
