@@ -52,8 +52,9 @@ export const HEAL = 12;
 export function treat(s, m) { const c = campOf(s); if (!(m.hurt > 0) || s.echo < HEAL) return false; s.echo -= HEAL; c.spent += HEAL; m.hurt = 0; c.treats++; return true; }
 
 // ---------------------------------------------------------------- the story, a line at a time
-export function tell(s, t, k = '') { const c = campOf(s); c.story.push({ d: s.pack?.day ?? 1, t, k }); if (c.story.length > 90) c.story.splice(0, c.story.length - 90); }
-const pickOf = (l, seed) => l[hashStr(String(seed)) % l.length];
+// sg: a song, if this is the day one was sung: how many notes were open, then the verses
+export function tell(s, t, k = '', sg) { const c = campOf(s); c.story.push({ d: s.pack?.day ?? 1, t, k, ...(sg ? { sg } : {}) }); if (c.story.length > 90) c.story.splice(0, c.story.length - 90); }
+export const pickOf = (l, seed) => l[hashStr(String(seed)) % l.length];
 export const LINES = {
   dead: (n, how, where) => pickOf([`${n} did not come back from ${where}.`, `We lost ${n} at ${where}.`, `${n}. ${how}. ${where}.`], n + where), buried: (n) => pickOf([`We carried ${n} up the hill.`, `${n} is on the hill now, facing the lakes.`, `The ground was soft for ${n}.`], n),
   word: (n) => pickOf([`You spoke for ${n}. Nobody moved.`, `You said what ${n} was. It was enough.`], n), quiet: (n) => pickOf([`Nobody spoke for ${n}. The wind did.`, `We stood with ${n} and said nothing.`], n), join: (n) => pickOf([`${n} came up the road and sat down.`, `${n} followed the smoke and stayed.`, `Someone new. ${n}.`], n),
