@@ -152,3 +152,4 @@ body.touch:has(#ui .page:not(.photo)) #hud{visibility:hidden}
 @media(max-aspect-ratio:1/1){#ui.offer .page.verses .verse{min-height:86vw;padding-bottom:8px}#ui.offer .page.verses .verse canvas.art{height:56%;object-position:50% 12%}#ui.offer .page.verses .verse{background:#24131a}#ui.offer .page.verses .verse b{font-size:17px;padding:0 4px;min-height:2.1em;display:flex;align-items:center}#ui.offer .page.verses .verse i{min-height:6.2em}}
 
 .road .im.wet canvas{animation:wet 1.4s ease-in-out infinite alternate}@keyframes wet{from{filter:saturate(.72) brightness(.94)}to{filter:none}}
+.soon{position:relative}.soon::after{content:'';position:absolute;left:0;right:0;bottom:-2px;height:3px;background:var(--gold);transform-origin:left;animation:soon 2.6s linear both}@keyframes soon{from{transform:scaleX(0)}}
