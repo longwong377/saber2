@@ -29,7 +29,7 @@ float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(
 const LIGHT = /*glsl*/`
 uniform mat4 uSM0,uSM1; uniform sampler2DShadow uS0,uS1; uniform vec4 uL[${NL}]; uniform vec3 uLC[${NL}];
 float tap(sampler2DShadow s,vec3 c,float r){float a=0.;a+=texture(s,c+vec3(-.6,-.35,0)*r);a+=texture(s,c+vec3(.35,-.6,0)*r);a+=texture(s,c+vec3(.6,.35,0)*r);a+=texture(s,c+vec3(-.35,.6,0)*r);return a*.25;}
-float sunShadow(vec3 p,vec3 n){ if(uShadow<.5)return 1.; vec3 c=(uSM0*vec4(p+n*.035,1.)).xyz*.5+.5; if(all(greaterThan(c.xy,vec2(.01)))&&all(lessThan(c.xy,vec2(.99)))&&c.z<1.)return tap(uS0,c-vec3(0,0,.0006),1./2048.);
+float sunShadow(vec3 p,vec3 n){ if(uShadow<.5)return 1.; vec3 c=(uSM0*vec4(p+n*.035,1.)).xyz*.5+.5; if(all(greaterThan(c.xy,vec2(.01)))&&all(lessThan(c.xy,vec2(.99)))&&c.z<1.){float t=tap(uS0,c-vec3(0,0,.0006),1./2048.);return uShadow<.9?mix(t,1.,smoothstep(.36,.49,max(abs(c.x-.5),abs(c.y-.5)))):t;} if(uShadow<.9)return 1.;
  c=(uSM1*vec4(p+n*.16,1.)).xyz*.5+.5; if(all(greaterThan(c.xy,vec2(.005)))&&all(lessThan(c.xy,vec2(.995)))&&c.z<1.){float e=max(abs(c.x-.5),abs(c.y-.5));return mix(tap(uS1,c-vec3(0,0,.0012),1./2048.),1.,smoothstep(.42,.495,e));} return 1.;}
 // painterly hatching, world-anchored, only close up
 float hatch(vec3 p,vec3 n,float d){vec3 a=abs(n);vec2 q=a.y>a.x&&a.y>a.z?p.xz:(a.x>a.z?p.zy:p.xy);float w=nz(q*.09).x*2.6;float l=abs(fract((q.x+q.y*.8)*7.+w)-.5)*2.;return smoothstep(.62,.8,l)*smoothstep(26.,7.,d)*step(.44,nz(q*.21+.3).y+.12);}
@@ -428,7 +428,7 @@ export class Gfx {
   blurOn() { return this.blur > 0.01 && (this.quality === 'high' || this.quality === 'ultra'); }
   setBlur(v) { this.blur = v; this.resize(); }
   setQuality(q) { this.quality = q; this.pace = null; LOD.k = q === 'low' ? 0.45 : q === 'medium' ? 0.62 : 1; this.taa = q === 'low' ? 0 : 1; this.wantV = this.taa; this.pComp.u.uCon.value = q === 'low' || q === 'medium' ? 0 : 1;  this.scale = 1; this.thin = 0; this.shadows(); this.pComp.u.uAO.value = q === 'low' || q === 'medium' ? 0 : 1; this.resize(); }
-  shadows(v = this.shad) { this.shad = v; const on = v === 'off' ? 0 : v === 'high' || v === 'low' ? 1 : this.quality === 'low' ? 0 : 1; G.uShadow.value = on; }
+  shadows(v = this.shad) { this.shad = v; const on = v === 'off' ? 0 : v === 'high' || v === 'low' ? 1 : this.quality === 'low' ? 0.75 : 1; G.uShadow.value = on; } // 0.75: the plain picture. Only what stands near you throws a shadow, drawn every other frame, so that nothing floats
   light(p, color, radius, power = 1) { this.lights.push([p.x, p.y, p.z, radius, color.r * power, color.g * power, color.b * power, 0]); }
   cull(x, y, z, r) { const pl = this.frustum.planes; for (let i = 0; i < 6; i++) { const p = pl[i]; if (p.normal.x * x + p.normal.y * y + p.normal.z * z + p.constant < -r) return false; } return true; }
   beginFrame() { const cp = this.cam.position; LOD.x = cp.x; LOD.y = cp.y; LOD.z = cp.z; this.lights.length = 0; this.cam.updateMatrixWorld(); this.pv.multiplyMatrices(this.cam.projectionMatrix, this.cam.matrixWorldInverse); this.frustum.setFromProjectionMatrix(this.pv); }
@@ -445,7 +445,7 @@ export class Gfx {
     const F = G.uFocus.value; this.lights.sort((a, b) => ((a[0] - F.x) ** 2 + (a[2] - F.z) ** 2 - a[3] * a[3]) - ((b[0] - F.x) ** 2 + (b[2] - F.z) ** 2 - b[3] * b[3])); for (let i = 0; i < NL; i++) { const l = this.lights[i]; if (l) { G.uL.value[i].set(l[0], l[1], l[2], l[3]); G.uLC.value[i].setRGB(l[4], l[5], l[6]); } else { G.uL.value[i].set(0, -9999, 0, 0.001); G.uLC.value[i].setRGB(0, 0, 0); } }
     for (const p of this.pre) p(r, dt);
     if (this.slims?.length) { const b = this.slims.shift(); if (b.mesh.parent) b.slim(); } LOOK.fr.setFromProjectionMatrix(this.pvU); for (const o of this.scene.children) o.batch?.look(LOOK.fr, G.uCam.value);
-    if (G.uShadow.value) { const f0 = v3().copy(cam.getWorldDirection(v3())); f0.y *= 0.3; f0.normalize().multiplyScalar(14).add(F); const dm = this.dim; this._shadow(this.s0, 26, G.uSM0.value, f0, [0.045, 0.06, 0.09, 0.14][dm]); if (this.frameN % Math.max(this.quality === 'medium' ? 4 : 3, dm + 2) === 0) { f0.sub(F).multiplyScalar(4.5).add(F); this._shadow(this.s1, 120, G.uSM1.value, f0, [0.16, 0.3, 0.45, 0.7][dm]); } }
+    if (G.uShadow.value === 1 || G.uShadow.value && this.frameN & 1) { const near = G.uShadow.value < 1; const f0 = v3().copy(cam.getWorldDirection(v3())); f0.y *= 0.3; f0.normalize().multiplyScalar(14).add(F); const dm = this.dim; this._shadow(this.s0, 26, G.uSM0.value, f0, near ? 0.14 : [0.045, 0.06, 0.09, 0.14][dm]); if (!near && this.frameN % Math.max(this.quality === 'medium' ? 4 : 3, dm + 2) === 0) { f0.sub(F).multiplyScalar(4.5).add(F); this._shadow(this.s1, 120, G.uSM1.value, f0, [0.16, 0.3, 0.45, 0.7][dm]); } }
     this.frameN++;
     this._sky(dt); const J = this.pComp.u.uJ.value, pm = cam.projectionMatrix.elements; r.setRenderTarget(this.main); r.setClearColor(0, 0); r.clear(true, true, false); pm[8] += J.x; pm[9] += J.y; r.render(this.scene, cam); pm[8] -= J.x; pm[9] -= J.y;
     const u = this.pComp.u; u.uIV.value.copy(cam.matrixWorld); const th = Math.tan(cam.fov * Math.PI / 360); u.uTan.value.set(th * cam.aspect, th); this.pComp.draw(r, this.comp);

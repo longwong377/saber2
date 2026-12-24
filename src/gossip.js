@@ -46,7 +46,7 @@ const BEATS = {
     [H(18), 'If you ever find a small voice out there that says goodnight, and says it twice because nobody answered, that one is not stock.'],
     [H(24), 'My cousin still buys them. I told him to stop, and he laughed at me. I know what he would get for that laugh. That is what frightens me.'],
     [W(2), 'I had my own one back, in the end. It was at the bottom of the bag. It says a price. It is not even a good price.'],
-    [W(3), 'She came and asked for it. The one who says goodnight. She is nine now. She said it to me, for nothing. Do you know what that is worth? No. Nor do I.'],
+    [F(3), 'She came and asked for it. The one who says goodnight. She is nine now. She said it to me, for nothing. Do you know what that is worth? No. Nor do I.'],
   ],
   medic: [
     [H(2), 'Everybody calls me Auntie. I am nobody\'s aunt. It saves time.'],

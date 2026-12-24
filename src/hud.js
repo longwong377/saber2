@@ -20,6 +20,7 @@ export const tintOf = (id) => TINT[id] || TINTS[[...id].reduce((a, c) => a * 31 
 export class Hud {
   constructor(app, cv) { this.app = app; this.cv = cv; this.x = cv.getContext('2d'); this.notes = []; this.feed = []; this.hits = []; this.ban = null; this.hpS = 1; this.hpL = 1; this.brS = 1; this.lowT = 0; this.ch = 0; this.chT = 0; this.rk = null; this.fm = null; this.show = true; this.wheel = null; this.bossS = 1; this.pop = 0; this.chart = new Chart(this); }
   resize(w, h, d) { this.cv.width = w * d; this.cv.height = h * d; this.w = w; this.h = h; this.d = d; this.k = clamp(Math.min(w / 1500, h / 820), 0.72, 1.5) * (this.app.set.hud ?? 1); }
+  prime(g) { try { this.x.drawImage(this.chart.sheet(g), 0, 0, 2, 2, -9, -9, 2, 2); } catch { /* the map will be drawn when it is looked at */ } }
   reset() { this.notes.length = 0; this.feed.length = 0; this.hits.length = 0; this.ban = null; this.wheel = null; this.ch = 0; }
   // the last fight has the glass to itself
   note(t, own) { if (!own && this.app.g?.finale && !this.app.g.finale.f.dead) return; this.notes = this.notes.filter(n => n.s !== t); this.notes.push({ s: t, t: 0 }); if (this.notes.length > 3) this.notes.shift(); }

@@ -1,12 +1,12 @@
 // After the first win the road can be made harder, one winter at a time. Each adds its own line and keeps the ones before.
 import { clamp } from './util.js';
 export const WINTERS = [
-  ['First winter', 'More of them wear gold.'], ['Second winter', 'Rest between fields mends you half as well.'], ['Third winter', 'They wait less before they strike.'], ['Fourth winter', 'One of the Hollow may walk into any field.'], ['Fifth winter', 'Every road carries an omen.'],
-  ['Sixth winter', 'No second wind.'], ['Seventh winter', 'The great ones do not come alone.'], ['Eighth winter', 'Your voice costs half again.'], ['Ninth winter', 'One road fewer to choose from.'], ['Last winter', 'The final field begins and ends in silence.'],
+  ['First winter', 'More of them wear gold.'], ['Second winter', 'Some of them get up again.'], ['Third winter', 'They come at you two at a time.'], ['Fourth winter', 'One of the Hollow may walk into any field.'], ['Fifth winter', 'Every road carries an omen.'],
+  ['Sixth winter', 'No second wind.'], ['Seventh winter', 'The great ones do not come alone.'], ['Eighth winter', 'Every field turns twice.'], ['Ninth winter', 'One road fewer to choose from.'], ['Last winter', 'The final field begins and ends in silence.'],
 ];
 export const winOf = (s) => (s.winter ||= { max: 0, set: 0 });
 // what it does to the numbers of a field
-export function chill(m, n) { if (!n) return m; m.gold = n > 0 ? 0.1 : 0; if (n > 2) { m.aggr *= 1.2; m.tokens += 1; } m.hp *= 1 + n * 0.025; m.dmg *= 1 + n * 0.02; return m; }
+export function chill(m, n) { if (!n) return m; m.gold = n > 0 ? 0.1 : 0; if (n > 2) { m.aggr *= 1.08; m.tokens += 1; } m.hp *= 1 + n * 0.025; m.dmg *= 1 + n * 0.02; return m; }
 export const pays = (n) => 1 + (n || 0) * 0.15;
 export function wonWinter(s, n) { const w = winOf(s); if (n >= w.max && w.max < WINTERS.length) { w.max = n + 1; w.set = w.max; return WINTERS[w.max - 1]; } return null; }
 

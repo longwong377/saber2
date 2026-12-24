@@ -101,6 +101,16 @@ are told to refresh.
   `things.js` + `landgoals.js` (two goals per land), `roads.js` (meetings on the road),
   `marks.js` (boss pieces at the Camp, effects that live on the blade).
 
+- `answers.js`: what each blade does with a blow besides turning it. Fang goes on through,
+  Twins turn the next one too, Longjaw passes it on, Maul walks through a red one.
+- `interlude.js`: short scenes on the road (the first loss to the Conductor, the first
+  sight of his hill), and `march()`, a column of Mute walking by.
+- `whispers.js`: what the road says, by land and by how far you have been. Nothing repeats
+  while there is something new.
+- `midway()` in `modes.js` now runs in every task but the quiet ones. `TURNS` says which.
+- Rivals have a second half (`second()` and `SETS2` in `rivals.js`).
+- `late.js` lists what each land is built from, so only that is cut before you enter.
+
 ## Checking without a person
 
 ```bash

@@ -1,4 +1,5 @@
 // What happens when two blades want the same air: reading a cut, answering it, and the lock.
+import { through } from './answers.js';
 import { v3, M4, clamp, lerp, damp, smooth, rnd, UP, TAU } from './util.js';
 import { M } from './models.js';
 import { pal } from './gfx.js';
@@ -33,7 +34,7 @@ export function meet(p, f, at, d) {
   if (master(f) && (!a?.solo || f.atk?.ans)) return false;
   if (a?.k === 'slash' && a.t < a.dur * 0.62) { const c = s ? Math.cos(a.ang) * -s[0] + Math.sin(a.ang) * s[1] : 0.6;
     if (!(a.gap > 0.14) && !f.T.duel) return false; // a cut thrown on time turns the blow. One of many that happened to be in the air does not
-    if (c > 0.35 || !f.T.duel || f.fin) { counter(p, f, at); return true; }
+    if (c > 0.35 || !f.T.duel || f.fin) { counter(p, f, at); through(p, f); return true; }
     if (!p.lock_ && f.T.duel && !g.net?.client && !(p.lockCd > p.t)) { p.lock_ = new Lock(g, p, f); g.actors.push(p.lock_); return true; }
     g.fx.sparks(at, p.F, 22, C.hot, 10); g.au.play('clash', at); p.recoil(0.8); p.strike(0.8, at); g.shake(0.25); return true; }
   return false; }

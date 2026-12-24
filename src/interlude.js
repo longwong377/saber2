@@ -1,0 +1,42 @@
+// Three short things that happen to you on the road. Each is seen once, and any button cuts it.
+import { v3, M4, Q4, UP, TAU, lerp, smooth } from './util.js';
+import { M } from './models.js';
+import { palette } from './gfx.js';
+import { take } from './stage.js';
+import { whisper, hush, taleOf } from './tale.js';
+// high enough that no fold of the ground is in the way
+const over = (w, x, u, z, tx, ty, tz) => { let y = Math.max(w.surf(x, z) + 0.35, u); const L = Math.hypot(tx - x, tz - z), n = Math.min(14, Math.ceil(L)); for (let i = 1; i < n; i++) { const t = i / n * Math.min(1, 14 / L); if (t > 0.86) break; const h = w.surf(x + (tx - x) * t, z + (tz - z) * t) + 0.3; y = Math.max(y, (h - ty * t) / (1 - t)); } return Math.min(y, w.surf(x, z) + 6); };
+const at = (cam, w, x, u, z, tx, ty, tz) => { cam.position.set(x, over(w, x, u, z, tx, ty, tz), z); cam.up.set(0, 1, 0); cam.lookAt(tx, ty, tz); cam.updateMatrixWorld(); };
+// a file of them going by. They walk, and that is all they do. Gone when it is over
+export function march(g, o, dir, n = 9, kinds = ['lancer', 'pike', 'pike']) { const s = v3(dir.z, 0, -dir.x), l = []; for (let i = 0; i < n; i++) { const r = i ? (i + 1) >> 1 : 0, sd = i ? (i % 2 ? 0.75 : -0.75) : 0, x = o.x - dir.x * r * 1.9 + s.x * sd, z = o.z - dir.z * r * 1.9 + s.z * sd; const f = g.spawn(kinds[Math.min(i, kinds.length - 1)], x, z, { quiet: true }); f.star = true; f.rise = 0; f.tgt = null; f.yaw = Math.atan2(dir.x, dir.z); const v = 1.75; f.update = (dt) => { f.age += dt; f.pos.x += dir.x * v * dt; f.pos.z += dir.z * v * dt; f.pos.y = g.w.H(f.pos.x, f.pos.z); f.vel.set(dir.x * v, 0, dir.z * v); f.yaw = Math.atan2(dir.x, dir.z); f.grounded = true; f.pose(dt); }; l.push(f); }
+  return () => { for (const f of l) if (!f.dead) { f.dead = true; f.dispose?.(); g.dropToken?.(f); } g.fighters = g.fighters.filter(f => !l.includes(f)); }; }
+// a place to stand with nothing in front of your nose
+export function open_(w, x, z, tx, tz, R = 6) { let b = null, bs = 1e9; for (let i = 0; i < 40; i++) { const a = i * 2.4, r = i * 0.55, X = x + Math.sin(a) * r, Z = z + Math.cos(a) * r, dx = tx - X, dz = tz - Z, l = Math.hypot(dx, dz) || 1; let s = r * 0.25 + (w.wet(X, Z) > 0 ? 20 : 0); for (const q of w.statics) { if (q.gone || !(q.r > 0.5)) continue; const u = Math.max(0, Math.min(l * 0.55, ((q.x - X) * dx + (q.z - Z) * dz) / l)), d = Math.hypot(q.x - X - dx / l * u, q.z - Z - dz / l * u) - q.r; if (d < (u > 1 ? 1.4 : R)) s += (u > 1 ? 3 : 5); } if (s < bs) { bs = s; b = [X, Z]; } if (s < r * 0.25 + 0.01) break; } return b; }
+const run = (g, l, done, fallen) => { const go = (i) => { if (g.dead || g.app.g !== g) return; if (i >= l.length) { hush(); return done?.(); } const [who, t, f, T0] = l[i], T = Math.max(T0 || 0, t ? whisper(who, t, 2) + 0.3 : 0); take(g, T, f, () => { hush(); go(i + 1); }, fallen); }; go(0); };
+
+// The first time he puts you down. He does not finish it, and your wolf will not move
+export function mercy(field, done) {
+  const g = field.g, P = g.P, T = taleOf(g.app.save), f = field.bossF, W = g.wolves.find(w => w.owner === P); if (T.mercy || g.net || g.players.length > 1 || !f || f.type !== 'conductor' || f.dead || T.act > 0) return done(); T.mercy = 1; g.app.saveNow();
+  const o = P.pos.clone(), d = v3().subVectors(f.pos, o).setY(0); if (d.lengthSq() < 0.1) d.set(0, 0, 1); d.normalize(); const s = v3(d.z, 0, -d.x), y = g.w.surf(o.x, o.z); for (const q of g.fighters) if (q !== f && q.team === 1 && !q.dead) { q.dead = true; q.dispose?.(); q.cloak = null; g.dropToken?.(q); } g.bolts.length = 0; g.hazards.length = 0; g.waves.length = 0; g.finale = null; field.duel = () => {};
+  const x = o.x + d.x * 3.4, z = o.z + d.z * 3.4; f.pos.set(x, g.w.H(x, z), z); const up = f.update; f.update = (dt) => { f.vel.set(0, 0, 0); f.yaw = Math.atan2(-d.x, -d.z); f.atk = null; f.grounded = true; f.pose(dt); };
+  let wu = null; if (W) { W.dead = false; W.down = 0; W.hp = Math.max(W.hp, 60); W.hidden = false; W.star = 1; const a = o.clone().addScaledVector(s, 3.6).addScaledVector(d, 0.4), b = o.clone().addScaledVector(d, 1.15); W.pos.copy(a); W.ridden = null; let t = 0; wu = 1; W.update = (dt) => { t += dt; const k = smooth(1.2, 3.4, t); const px = W.pos.x, pz = W.pos.z; W.pos.x = lerp(a.x, b.x, k); W.pos.z = lerp(a.z, b.z, k); W.pos.y = g.w.H(W.pos.x, W.pos.z); const vx = (W.pos.x - px) / Math.max(dt, 1e-3), vz = (W.pos.z - pz) / Math.max(dt, 1e-3); W.vel.set(vx, 0, vz); W.yaw = k < 0.8 && Math.hypot(vx, vz) > 0.2 ? Math.atan2(vx, vz) : Math.atan2(d.x, d.z); W.tgt = f; W.grounded = true; W.pose(dt); }; }
+  const fy = Math.max(y, f.pos.y); const end = () => { f.update = up; delete f.update; if (wu) delete W.update; done(); }; g.au.play('toll', o, 1.4);
+  run(g, [
+    ['The Conductor', 'There. Lie still. That is all I have ever asked of anybody.', (c, k) => at(c, g.w, o.x - d.x * 1.7 + s.x * 1.1, y + 0.55 + k * 0.1, o.z - d.z * 1.7 + s.z * 1.1, f.pos.x, f.pos.y + 1.5, f.pos.z)],
+    ['The Conductor', 'It will not come away from you. No. Mine would not, either.', (c, k) => { const q = W ? W.pos : o; at(c, g.w, o.x - s.x * (6.6 - k * 0.5) + d.x * 1.7, fy + 1.0, o.z - s.z * (6.6 - k * 0.5) + d.z * 1.7, lerp(q.x, f.pos.x, 0.5), fy + 1.25, lerp(q.z, f.pos.z, 0.5)); }],
+    ['The Conductor', 'Take them home. I am not going anywhere.', (c, k) => at(c, g.w, o.x + d.x * 9.4 + s.x * (1.9 + k * 0.6), fy + 2.1, o.z + d.z * 9.4 + s.z * (1.9 + k * 0.6), o.x + d.x * 2.2, fy + 1.15, o.z + d.z * 2.2)],
+  ], end, 1); }
+
+// which way there is least in the way of something far off
+function clearest(w, P) { const a0 = Math.atan2(P.FF.x, P.FF.z); let b = a0, bs = 1e9; for (let i = 0; i < 24; i++) { const a = a0 + i / 24 * TAU; let s = Math.min(i, 24 - i) * 0.05; for (const q of w.statics) { if (q.gone || !(q.r > 1)) continue; const x = q.x - P.pos.x, z = q.z - P.pos.z, d = Math.hypot(x, z) || 1; if (d < 3) continue; const da = Math.abs(Math.atan2(Math.sin(Math.atan2(x, z) - a), Math.cos(Math.atan2(x, z) - a))); if (da < 0.34 + q.r / d) s += Math.min(3, q.r / d * 9); } if (s < bs) { bs = s; b = a; } } return v3(Math.sin(b), 0, Math.cos(b)); }
+// The first time you get as far as the eighth field: his hill, and what your wolf makes of it
+export function hill(g, done) {
+  if (g.dead) return; const P = g.P, T = taleOf(g.app.save), W = g.wolves.find(w => w.owner === P); if (T.hill || g.net || !P || P.dead) return done(); if (!P.grounded && (hill.n = (hill.n || 0) + 1) < 24) { g.after(0.25, () => hill(g, done)); return; } hill.n = 0; T.hill = 1; g.app.saveNow(); const F = clearest(g.w, P), R = v3(F.z, 0, -F.x), o = P.pos.clone(), y = g.w.surf(o.x, o.z);
+  if (W && !W.ridden) { const w = o.clone().addScaledVector(R, 1.5).addScaledVector(F, 0.3); W.pos.set(w.x, g.w.H(w.x, w.z), w.z); W.star = 1; let t = 0; W.update = (dt) => { t += dt; W.vel.set(0, 0, 0); W.tgt = null; W.yaw = Math.atan2(F.x, F.z); W.lieK = smooth(4.6, 6.4, t); W.pose(dt); }; }
+  /* the hill itself, a long way off and darker than anything near it, with his bell stood on the top */
+  let on = 1; const row = palette('hisHill', [0x161a30, 0x1d2340, 0x10132a, 0x1a1f38]), D = 175, hx = o.x + F.x * D, hz = o.z + F.z * D, yw = Math.atan2(-F.x, -F.z), L = [[0, -10, 0, 96, 50, 0.7], [-30, -4, 6, 58, 58, 2.1], [34, -6, 8, 50, 50, 4], [0, 14, 0, 46, 66, 1.4], [2, 50, 0, 24, 44, 5.2]].map(q => new M4().compose(v3(hx + R.x * q[0] + F.x * q[2], y + q[1], hz + R.z * q[0] + F.z * q[2]), new Q4().setFromAxisAngle(UP, q[5]), v3(q[3], q[4], q[3]))), b = new M4().compose(v3(hx, y + 92, hz), new Q4().setFromAxisAngle(UP, yw), v3(10, 10, 10)); g.actors.push({ blow() {}, update: () => !!on, draw: () => { for (const m of L) M.rockA?.draw(m.elements, 0, row, 0, 0, 0); (M.bBell || M.bell)?.draw(b.elements, 0, row, 0, 0, 0); } });
+  const end = () => { on = 0; if (W && Object.hasOwn(W, 'update')) { delete W.update; W.lieK = 0; W.star = 0; } done(); };
+  run(g, [
+    ['', 'From here you can see where he is. It is only a hill. There is no light on it.', (c, k) => at(c, g.w, o.x - F.x * (4.6 - k * 0.9) - R.x * 1.1, y + 1.7 + k * 1.3, o.z - F.z * (4.6 - k * 0.9) - R.z * 1.1, o.x + F.x * 60, y + 15 + k * 4, o.z + F.z * 60), 4.8],
+    ['', 'Your wolf lies down, and will not look at it.', (c, k) => at(c, g.w, o.x + F.x * (3.1 - k * 0.4) + R.x * 2.7, y + 0.75, o.z + F.z * (3.1 - k * 0.4) + R.z * 2.7, o.x + R.x * 1.1, y + 0.85, o.z + R.z * 1.1)],
+  ], end); }

@@ -85,6 +85,8 @@ export class Score {
   real(g) { return this.ca + (g - this.cg) / this.rate; }
   // where the music is as it reaches the ear, which is a little behind the machine: seconds, and the place in the bar pair. Null while nothing plays
   place() { const d = this.decks.find(q => !q.out); if (!d?.next) return null; const n = d.a.p.n * 2, C = this.c, lat = Math.max(0, Math.min(0.3, C.outputLatency || C.baseLatency || 0) + (this.late || 0)), t = C.currentTime - lat; return { k: d.k, t: this.game(t), lat: lat * this.rate, i: (((d.i + (t - d.next) / this.sp(d)) % n) + n) % n }; }
+  // the tune as it goes now, to be hummed by somebody else later: [how high, how long]
+  tuneNow(n) { const D = this.decks.find(d => !d.out); return tune(D?.k || 'theme', null).slice(0, n); }
   // one note of the wolf's tune, sung by the blade
   // the school a verse comes from has its own way of playing the note
   grace(k, m, t, z) { const h = this.hand, n = (i, a, d, l, v) => this.note(h, i, m + a, t + d, l, v * z); if (k === 'edge') { n('harp', 23, 0, 0.05, 0.8); n('harp', 24, 0.06, 0.5, 1); } else if (k === 'stone') { n('horn', -24, 0, 0.9, 0.8); n('bell', -12, 0.01, 1.6, 0.5); } else if (k === 'wind') for (let i = 0; i < 6; i++) n('harp', i & 1 ? 26 : 24, i * 0.055, 0.1, 0.75 - i * 0.08); else if (k === 'storm') { n('bell', 12, 0.08, 0.3, 0.5); n('bell', 19, 0.16, 0.3, 0.55); n('bell', 24, 0.24, 1, 0.6); } else if (k === 'wolf') { n('ah', 0, 0, 0.7, 0.55); n('ah', 7, 0.07, 0.9, 0.5); } else if (k === 'voice') n('ah', 12, 0.02, 0.8, 0.6); else if (k === 'dark') n('ah', -12, 0, 1.2, 0.8); }
