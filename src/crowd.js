@@ -25,7 +25,10 @@ export class Crowd {
   on(wait, set = 'blows') { const R = this.R; if (!R) return true; if (this.g.mute) return Math.random() < 0.02; const q = this.pos + wait / R.st, s = Math.floor(q); return q - s < Math.max(0.02, this.dp * 1.5) && R[set].has(s % (R.n * 2)); }
   // seconds until the first drum at least this far off
   next(wait, set = 'blows') { const R = this.R; if (!R) return wait; const N = R.n * 2; for (let s = Math.ceil(this.pos + wait / R.st), q = 0; q <= N; s++, q++) if (R[set].has(s % N)) return (s - this.pos) * R.st; return wait; }
-  // who fights by the drums: the many. The few who can fight alone keep their own time
+  // a master's blow. It takes the drum it likes best, if that is not too long to wait for, and nobody else may have it
+  duel(f, wait, set = 'all', most = 1.5) { const p = f.tgt; let L = this.next(wait, set); if (L > wait * most) L = this.next(wait, 'all'); if (L > wait * 2) L = this.even(1, wait); if (p) p.landAt = this.now + L; return this.call(f, L); }
+  times(f) { const g = this.g; return f.team === 1 && !!f.tgt?.isPlayer && !g.war && !g.big && !g.net?.client; }
+  // who fights by the drums: the many. The few who can fight alone pick their own
   led(f) { const g = this.g; return f.team === 1 && !!f.tgt?.isPlayer && !g.war && !g.big && !f.T.duel && !f.T.boss && !f.isRival && !g.net?.client; }
   // seconds to the next of the even beats, m steps apart, for those who drum
   even(m, wait = 0.3) { const st = this.R?.st ?? 0.31; let s = Math.ceil((this.pos + wait / st) / m) * m; return (s - this.pos) * st; }
