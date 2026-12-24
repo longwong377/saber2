@@ -13,6 +13,7 @@ export const keyName = (c) => ({ Mouse0: 'LMB', Mouse1: 'MMB', Mouse2: 'RMB', Mo
 const XB = { 0: 'A', 1: 'B', 2: 'X', 3: 'Y', 4: 'LB', 5: 'RB', 6: 'LT', 7: 'RT', 8: 'VIEW', 9: 'MENU', 10: 'L3', 11: 'R3', 12: '\u25b2', 13: '\u25bc', 14: '\u25c0', 15: '\u25b6' }, PS = { ...XB, 0: '\u2715', 1: '\u25cb', 2: '\u25a1', 3: '\u25b3', 4: 'L1', 5: 'R1', 6: 'L2', 7: 'R2', 8: 'SHARE', 9: 'OPTIONS' };
 // guard held with one of these makes it another
 export const COMBO = { shell: 'shout', voice: 'thunder', beast: 'wolf', emote: 'howl', vwheel: 'lock' };
+const COMBO_ = { ...COMBO };
 // a tap is the one, holding it down is the other
 export const HOLD = { calls: 'map', pack: 'next' }; const TAP = Object.fromEntries(Object.entries(HOLD).map(([a, b]) => [b, a])), LONG = 0.2;
 // which pad is in your hands: the last one that somebody pressed or pushed. A wheel, a pedal or a sleeping pad may sit in the first place, so the first is not enough.
@@ -31,6 +32,9 @@ export class Input {
   // which button does this, on the pad as it is set now
   btn(a) { const b = this.butt; if (a === 'use') a = 'draw'; for (const i in b) if (b[i] === a) return +i; return -1; }
   padName(a) { const i = this.btn(a); if (i >= 0) return this.names[i]; if (HOLD[a]) { const h = this.btn(HOLD[a]); return h >= 0 ? 'HOLD ' + this.names[h] : ''; } const c = COMBO[a]; if (!c) return ''; const g = this.btn('guard'), k = this.btn(c); return g >= 0 && k >= 0 ? this.names[g] + '+' + this.names[k] : ''; }
+  // which button goes with guard for the things that have none of their own. Two of them trade places if they must
+  setPair(o) { Object.assign(COMBO, COMBO_, Object.fromEntries(Object.entries(o || {}).filter(([k, v]) => k in COMBO_ && v in DEFAULT_KEYS && v !== 'guard' && v !== 'pause'))); if (new Set(Object.values(COMBO)).size < Object.keys(COMBO).length) Object.assign(COMBO, COMBO_); }
+  pair(t, a) { if (!(t in COMBO) || !a || a === 'guard' || a === 'pause') return false; const o = Object.keys(COMBO).find(k => k !== t && COMBO[k] === a); if (o) COMBO[o] = COMBO[t]; COMBO[t] = a; return true; }
   // two buttons trade places; nothing is ever left without one
   bindPad(from, to) { const b = this.butt, t = b[to]; b[to] = b[from]; b[from] = t; }
   // a layout from before the buttons were moved would leave something without one. It is put back as it comes
@@ -45,7 +49,7 @@ export class Input {
   // one notch, one blade: down for the next, up for the one before. A trackpad goes on sliding long after the finger has left it, and all of that is one push
   wheel(d, mode, t) { if (!this.on || !d) return; const a = Math.abs(d), slide = !mode && a < 80 && t - (this.whL ?? -999) < 90 && Math.sign(d) === this.whS && a <= (this.whA || 0) * 1.5 + 3; this.whL = t; this.whA = a; if (t < (this.whT ?? -1) || slide && this.whG) { return; } this.whS = Math.sign(d); this.whT = t + 150; this.whG = !mode && a < 80; this.hit.add(d > 0 ? 'next' : 'prev'); }
   map() { this.rev = {}; for (const a in this.keys) (this.rev[this.keys[a]] || (this.rev[this.keys[a]] = [])).push(a); for (const a in this.spare || {}) { const c = this.spare[a]; if (c && !Object.values(this.keys).includes(c)) (this.rev[c] || (this.rev[c] = [])).push(a); } }
-  bind2(a, c) { for (const k in this.spare) if (this.spare[k] === c) delete this.spare[k]; if (this.rev[c]?.some(k => this.keys[k] === c)) return false; this.spare[a] = c; this.map(); return true; }
+  bind2(a, c) { if (this.rev[c]?.some(k => this.keys[k] === c)) return false; for (const k in this.spare) if (this.spare[k] === c) delete this.spare[k]; this.spare[a] = c; this.map(); return true; }
   bind(a, c) { for (const k in this.spare) if (this.spare[k] === c) delete this.spare[k]; for (const k in this.keys) if (this.keys[k] === c) this.keys[k] = this.keys[a]; this.keys[a] = c; this.map(); }
   lock() { try { const p = this.el.requestPointerLock?.({ unadjustedMovement: true }); p?.catch?.(() => { try { this.el.requestPointerLock()?.catch?.(() => {}); } catch { /* denied */ } }); } catch { /* denied */ } }
   unlock() { if (document.pointerLockElement) document.exitPointerLock(); }

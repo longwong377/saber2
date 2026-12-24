@@ -85,16 +85,19 @@ in vec4 iM0,iM1,iM2,iP,iC0,iC1,iV;
 #else
 uniform vec4 uP;
 #endif
-out vec3 vW,vN,vL; out vec4 vS; out vec2 vA; flat out vec4 vP; flat out vec3 vV; out float vD; out float vC0,vC1; 
-uniform vec4 uWind; uniform float uTime; uniform sampler2D uNoise;
+out vec3 vW,vN,vL; out vec4 vS; out vec2 vA; flat out vec4 vP; flat out vec3 vV; out float vD; out vec4 vC; flat out vec4 vK; flat out vec3 vQ; 
+uniform vec4 uWind; uniform vec3 uCam; uniform float uTime; uniform sampler2D uNoise;
 #ifdef LEAF
 in vec2 luv; out vec2 vUv;
 #endif
+// a clip plane comes as two numbers: which way it looks, folded into one, and how far off it is
+vec3 oc(float f){ float a=floor(f/4096.),b=f-a*4096.; vec2 e=vec2(a,b)/2047.5-1.; vec3 v=vec3(e,1.-abs(e.x)-abs(e.y)); if(v.z<0.) v.xy=(1.-abs(v.yx))*vec2(v.x>=0.?1.:-1.,v.y>=0.?1.:-1.); return normalize(v); }
 void main(){
 #ifdef INST
- mat4 M=mat4(iM0.x,iM1.x,iM2.x,0.,iM0.y,iM1.y,iM2.y,0.,iM0.z,iM1.z,iM2.z,0.,iM0.w,iM1.w,iM2.w,1.); vP=iP; vV=iV.xyz; vC0=dot(iC0.xyz,position)+iC0.w; vC1=dot(iC1.xyz,position)+iC1.w;
+ mat4 M=mat4(iM0.x,iM1.x,iM2.x,0.,iM0.y,iM1.y,iM2.y,0.,iM0.z,iM1.z,iM2.z,0.,iM0.w,iM1.w,iM2.w,1.); vP=iP; vV=iV.xyz; vC=vec4(1e6); vK=vec4(1.); vQ=vec3(0.);
+ if(iC0.y<1e5){ mat3 A=mat3(M); vQ=(uCam-M[3].xyz)*A/max(dot(A[0],A[0]),1e-6); vec3 a=oc(iC0.x),b=oc(iC0.z),c=oc(iC1.x),d=oc(iC1.z); vec4 W=vec4(iC0.y,iC0.w,iC1.y,iC1.w); vC=vec4(dot(a,position),dot(b,position),dot(c,position),dot(d,position))+W; vK=vec4(dot(a,vQ),dot(b,vQ),dot(c,vQ),dot(d,vQ))+W; }
 #else
- mat4 M=modelMatrix; vP=uP; vV=vec3(0.); vC0=1.;vC1=1.;
+ mat4 M=modelMatrix; vP=uP; vV=vec3(0.); vC=vec4(1e6);vK=vec4(1.);vQ=vec3(0.);
 #endif
  vec4 w=M*vec4(position,1.); vL=position; vN=normalize(mat3(M)*normal);
 #ifdef LEAF
@@ -102,7 +105,7 @@ void main(){
 #endif
  vW=w.xyz; vS=slotW; vA=ao; vec4 v=viewMatrix*w; vD=-v.z; gl_Position=projectionMatrix*v; }`;
 const SOLID_FS = COMMON + LIGHT + /*glsl*/`
-in vec3 vW,vN,vL; in vec4 vS; in vec2 vA; flat in vec4 vP; flat in vec3 vV; in float vD,vC0,vC1;
+in vec3 vW,vN,vL; in vec4 vS; in vec2 vA; flat in vec4 vP; flat in vec3 vV; in float vD; in vec4 vC; flat in vec4 vK; flat in vec3 vQ;
 #ifdef LEAF
 in vec2 vUv;
 #endif
@@ -112,11 +115,11 @@ uniform float uKiln; uniform vec4 uSee;
 uniform float uHush; uniform vec3 uHarm;
 layout(location=0) out vec4 oC; layout(location=1) out vec4 oN; layout(location=2) out vec4 oV;
 void main(){ oV=vec4(vV,1.);
- if(vC0<0.||vC1<0.) discard;
+ if(any(lessThan(vC,vec4(0.)))) discard;
  
 #ifdef INST
  if(uKiln>.5&&uSee.w>.5){ // uSee is where you stand: what crowds the eye melts away in front of you
-  vec3 e=uSee.xyz-uCam,q=vW-uCam; float L=length(e),t=dot(q,e)/max(L,.01),tt=uSee.w>1.5?min(t,7.):t; if(t<L-.7){ if(!gl_FrontFacing&&vC0>.999&&vC1>.999&&t<3.) discard; float r=length(q-e*(t/max(L,.01))); float k=max(smoothstep(.35+tt*.34,.1+tt*.22,r),smoothstep(uSee.w>1.1&&uSee.w<1.5?4.6:2.5,uSee.w>1.1&&uSee.w<1.5?2.7:1.3,length(q))); if(k>.02&&fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))<k*.97) discard; } }
+  vec3 e=uSee.xyz-uCam,q=vW-uCam; float L=length(e),t=dot(q,e)/max(L,.01),tt=uSee.w>1.5?min(t,7.):t; if(t<L-.7){ if(!gl_FrontFacing&&vC.x>1e5&&t<3.) discard; float r=length(q-e*(t/max(L,.01))); float k=max(smoothstep(.35+tt*.34,.1+tt*.22,r),smoothstep(uSee.w>1.1&&uSee.w<1.5?4.6:2.5,uSee.w>1.1&&uSee.w<1.5?2.7:1.3,length(q))); if(k>.02&&fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))<k*.97) discard; } }
 #endif
 #ifdef CLOTH
  { float d=length(vW-uCam),k=smoothstep(2.1,.9,d); if(k>.02&&fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))<k) discard; } // a cloak that sweeps past the eye
@@ -150,10 +153,12 @@ void main(){ oV=vec4(vV,1.);
 #ifdef INST
  if(inside&&uKiln>-.5){ // a cut face: molten in porcelain, bright grain in stone and wood
   float g=nz(vL.xz*2.3+vL.y*1.7).x; float hot=vP.y; vec3 core=mix(vec3(.16,.055,.03),mix(vec3(1.5,.32,.05),vec3(4.2,2.3,.8),smoothstep(.3,.95,hot+g*.25-.1)),smoothstep(.02,.3,hot+(g-.45)*.35));
+  if(uKiln<.5&&hot<.98){ // stone and wood are solid: where the eye goes in through the cut, that is where the face of it is
+   vec4 u4=mix(vec4(0.),vK/(vK-vC),vec4(lessThan(vK,vec4(0.)))); float u=max(max(u4.x,u4.y),max(u4.z,u4.w)); if(u>.001&&u<=1.){ vec3 cp=uCam+(vW-uCam)*u,lp=vQ+(vL-vQ)*u,cn=normalize(cross(dFdx(cp),dFdy(cp))); if(dot(cn,V)<0.)cn=-cn; float g1=nz(lp.xy*.42+lp.z*.31).x,g2=nz(lp.zy*1.7+lp.x*1.1).y; vec4 p0=texture(uPal,vec2(.5/8.,row)); vec3 a2=((p0.a>.6?alb*.4:p0.rgb)*.9+.03)*(.72+.42*g1)*(.86+.3*step(.52,g2)); cn=normalize(cn+(vec3(g2,g1,nz(lp.xz*1.3).z)-.5)*.5); vec3 c=shade(cp,cn,a2,.9,0.,V,vD*u); float e=min(min(vC.x,vC.y),min(vC.z,vC.w)); c=mix(c,vec3(1.7,.42,.08)*(.4+g1),smoothstep(.35,1.,hot+(g-.5)*.5)*.8); oC=vec4(c,.6); oN=vec4(cn,vD*u); return; } }
   if(uKiln<.5) core=mix(alb*.85*(uSkyC+.35*uSunC)*(.8+.4*g),core,smoothstep(.12,.55,hot)*.95); 
   oC=vec4(core,.25); oN=vec4(-n,vD); return; }
  if(inside)n=-n;
- { float e=min(vC0,vC1); if(e<.05&&uKiln>-.5&&vP.y>.02){ alb=mix(alb,vec3(.05,.03,.03),smoothstep(.05,.0,e)*.8); emi+=0.; } }
+ { float e=min(min(vC.x,vC.y),min(vC.z,vC.w)); if(e<.05&&uKiln>-.5&&vP.y>.02){ alb=mix(alb,vec3(.05,.03,.03),smoothstep(.05,.0,e)*.8); emi+=0.; } }
 #endif
  if(uHush>.5&&emi>0.){ vec4 hk=texture(uMark,vW.xz*uMarkB.z+.5); emi*=1.-.94*clamp(hk.a*1.4,0.,1.); emi=max(emi,.02); }
  gM=texture(uPal,vec2((float(s)+4.5)/8.,row)); float grn=nz(vL.xy*.55+vL.zz*.35).x; alb*=.9+.2*grn; if(gM.y>1.5&&gM.y<2.5) alb*=mix(vec3(1.),vec3(1.06,.74,.68),smoothstep(.05,.6,vA.y)*.75); else alb=mix(alb,alb*1.35+.03,vA.y*.55*(1.-emi*.2));
@@ -170,19 +175,20 @@ void main(){ oV=vec4(vV,1.);
  if(fig>.5&&emi<=0.){ float e=1.-max(dot(n,V),0.),sk=gM.y>1.5&&gM.y<2.5?.45:1.; c=max(c,(alb+.012)*(uSkyC*.52+.055)); c+=sk*(uSkyC*.66+uSunC*.55*smoothstep(-.7,.45,dot(n,uSun)))*smoothstep(.38,.88,e)*(.17+alb*.6)*smoothstep(-.5,.4,n.y); c+=(alb*.75+.10)*uSunC*1.15*smoothstep(.56,.66,e)*smoothstep(.02,.30,dot(n,uSun))*smoothstep(-.35,.45,dot(-V,uSun)); } // people stand out from the land they stand on
  if(emi>0.) c=alb*emi*(1.05+.15*sin(uTime*3.+vL.y*4.));
 #ifdef INST
- { float e=min(vC0,vC1); if(e<.022&&uKiln>-.5) c+=vec3(3.,1.1,.25)*vP.y*vP.y*smoothstep(.022,.0,e); }
+ { float e=min(min(vC.x,vC.y),min(vC.z,vC.w)); if(e<.022&&uKiln>-.5) c+=vec3(3.,1.1,.25)*vP.y*vP.y*smoothstep(.022,.0,e); }
 #endif
  if(vP.z>1.5){ // about to strike: lit along the edge, gold if it can be turned aside, red if it cannot
   float rd=step(3.5,vP.z),k=fract(vP.z),e=1.-max(dot(n,V),0.); vec3 tc=mix(vec3(2.5,1.55,.42),pow(uHarm,vec3(2.2))*3.+vec3(.12,.03,.02),rd); float w=smoothstep(mix(.80,.42,k),mix(1.,.74,k),e); c=mix(c,c*.72,k*.6)+tc*(w*(.55+1.1*k)+.05*k); }
+ if(vP.z<-.01&&vP.z>-.5){ float e=1.-max(dot(n,V),0.); vec3 rc=1.8*mix(vec3(1.),1.-uSunC/max(max(uSunC.r,max(uSunC.g,uSunC.b)),.01),.42); c=mix(c,rc,smoothstep(.68,.88,e)*-vP.z*2.3); } // you, so that you never lose yourself
  if(vP.z<-.5){ float e=1.-max(dot(n,V),0.); c=mix(c,vec3(2.1,1.75,1.15),smoothstep(.66,.84,e)*.85); } // the one you hold in your eye
  float fl=vP.z>1.5?0.:clamp(vP.z,0.,1.); { float rm=1.-max(dot(n,V),0.); c=mix(c,c*1.12+vec3(2.3,1.8,1.3)*(.05+1.2*rm*rm),fl*.85); }
  float under=smoothstep(uWater+.05,uWater-.3,vW.y); c=mix(c,uFogC*.5,under*.6);
  oC=vec4(c,emi>0.?.25:1.); oN=vec4(n,vD); }`;
-const DEPTH_FS = /*glsl*/`precision highp float; in float vC0,vC1; flat in vec4 vP;
+const DEPTH_FS = /*glsl*/`precision highp float; in vec4 vC; flat in vec4 vP;
 #ifdef LEAF
 in vec2 vUv;
 #endif
-void main(){ if(vC0<0.||vC1<0.)discard;
+void main(){ if(any(lessThan(vC,vec4(0.))))discard;
 #ifdef LEAF
  if(length(vUv*2.-1.)>.8)discard;
 #endif
@@ -216,7 +222,8 @@ export const pal = (n) => { const r = palIdx[n]; if (r === undefined) throw new 
 // the near shadow map as last drawn. A shadow falls straight down the light, so what stands wholly inside it is never looked up in the far one
 const NEAR = { m: new Float32Array(16), r: 22, on: 0 };
 export const LOD = { k: 1, x: 0, y: 0, z: 0 };
-const STRIDE = 28, NOCLIP = [0, 0, 0, 1];
+const STRIDE = 28; // a clip plane is kept as two numbers, so a piece may have four of them
+const fold = (a, o, p) => { if (!p) { a[o] = 8390656; a[o + 1] = 1e6; return; } let x = p[0], y = p[1], z = p[2]; const l = Math.sqrt(x * x + y * y + z * z) || 1, k = 1 / (Math.abs(x) + Math.abs(y) + Math.abs(z) || 1); x *= k; y *= k; if (z < 0) { const u = (1 - Math.abs(y)) * (x >= 0 ? 1 : -1), v = (1 - Math.abs(x)) * (y >= 0 ? 1 : -1); x = u; y = v; } a[o] = Math.round((x + 1) * 2047.5) * 4096 + Math.round((y + 1) * 2047.5); a[o + 1] = p[3] / l; };
 // The same shape with fewer faces: corners that share a small box become the one nearest their middle. Only the list of faces is new, the corners are shared.
 // sides: keep the two faces of a thin thing apart, or it would lose its thickness
 const SLIM = new WeakMap();
@@ -241,9 +248,9 @@ export class Batch {
   cast(m, ext, cut = 0) { const K = this.kin; let N_ = this.n; if (K) for (const b of K) N_ += b.n; if (!N_) { this.sh.visible = false; return; } if (this.sa.length < N_ * STRIDE) this._shbuf(N_); const s = this.sa; let k = this._cast(this, m, ext, cut, s, 0); if (K) for (const b of K) if (b.n) k = this._cast(b, m, ext, cut, s, k); this.sg.instanceCount = k; this.sh.visible = k > 0; if (k) { this.sb.clearUpdateRanges(); this.sb.addUpdateRange(0, k * STRIDE); this.sb.needsUpdate = true; } }
   _cast(b, m, ext, cut, s, k) { const N = ext > 30 && NEAR.on ? NEAR.m : null, a = b.arr, n = b.n, rad = this.rad, { x: ox, y: oy, z: oz } = this.o, m0 = m[0], m4 = m[4], m8 = m[8], m12 = m[12], m1 = m[1], m5 = m[5], m9 = m[9], m13 = m[13]; for (let i = 0, q = 0; i < n; i++, q += STRIDE) { const a0 = a[q], a1 = a[q + 1], a2 = a[q + 2], a4 = a[q + 4], a5 = a[q + 5], a6 = a[q + 6], a8 = a[q + 8], a9 = a[q + 9], a10 = a[q + 10]; const g = Math.max(Math.abs(a0) + Math.abs(a4) + Math.abs(a8), Math.abs(a1) + Math.abs(a5) + Math.abs(a9), Math.abs(a2) + Math.abs(a6) + Math.abs(a10)), r = rad * g; if (r < cut) continue; const R = r + ext + 1, x = a0 * ox + a1 * oy + a2 * oz + a[q + 3], y = a4 * ox + a5 * oy + a6 * oz + a[q + 7], z = a8 * ox + a9 * oy + a10 * oz + a[q + 11]; if (Math.abs(m0 * x + m4 * y + m8 * z + m12) > R || Math.abs(m1 * x + m5 * y + m9 * z + m13) > R) continue; if (N && Math.abs(N[0] * x + N[4] * y + N[8] * z + N[12]) < NEAR.r - r && Math.abs(N[1] * x + N[5] * y + N[9] * z + N[13]) < NEAR.r - r) continue; const o = k++ * STRIDE; for (let j = 0; j < 24; j++) s[o + j] = a[q + j]; } return k; }
   begin() { this.n = 0; }
-  push(e, row, heat = 0, flash = 0, dis = 0, c0 = null, c1 = null) { if (this.n >= this.cap) this._alloc(this.cap * 2); const a = this.arr; let o = this.n++ * STRIDE;
+  push(e, row, heat = 0, flash = 0, dis = 0, c0 = null, c1 = null, c2 = null, c3 = null) { if (!c0) { c0 = c1; c1 = null; } if (this.n >= this.cap) this._alloc(this.cap * 2); const a = this.arr; let o = this.n++ * STRIDE;
     a[o] = e[0]; a[o + 1] = e[4]; a[o + 2] = e[8]; a[o + 3] = e[12]; a[o + 4] = e[1]; a[o + 5] = e[5]; a[o + 6] = e[9]; a[o + 7] = e[13]; a[o + 8] = e[2]; a[o + 9] = e[6]; a[o + 10] = e[10]; a[o + 11] = e[14];
-    a[o + 12] = row; a[o + 13] = heat; a[o + 14] = flash; a[o + 15] = dis; const p = c0 || NOCLIP, q = c1 || NOCLIP; a[o + 16] = p[0]; a[o + 17] = p[1]; a[o + 18] = p[2]; a[o + 19] = p[3]; a[o + 20] = q[0]; a[o + 21] = q[1]; a[o + 22] = q[2]; a[o + 23] = q[3]; a[o + 24] = 0; a[o + 25] = 0; a[o + 26] = 0; }
+    a[o + 12] = row; a[o + 13] = heat; a[o + 14] = flash; a[o + 15] = dis; if (c0) { fold(a, o + 16, c0); fold(a, o + 18, c1); fold(a, o + 20, c2); fold(a, o + 22, c3); } else a[o + 17] = 1e6; a[o + 24] = 0; a[o + 25] = 0; a[o + 26] = 0; }
   // how far each piece moved since the last picture. Lists shift when things come and go, so look a little to each side
   _vel() { const { n, arr: a, o } = this, k = this.pn, old = this.pc, now = this.pq && this.pq.length >= n * 4 ? this.pq : new Float32Array(this.cap * 4), d = n - k;
     for (let i = 0; i < n; i++) { const q = i * STRIDE, x = a[q] * o.x + a[q + 1] * o.y + a[q + 2] * o.z + a[q + 3], y = a[q + 4] * o.x + a[q + 5] * o.y + a[q + 6] * o.z + a[q + 7], z = a[q + 8] * o.x + a[q + 9] * o.y + a[q + 10] * o.z + a[q + 11], w = a[q + 12]; now[i * 4] = x; now[i * 4 + 1] = y; now[i * 4 + 2] = z; now[i * 4 + 3] = w; let b = 6, vx = 0, vy = 0, vz = 0;

@@ -91,7 +91,7 @@ are told to refresh.
 - Half way through a field something arrives: `midway()` in `modes.js`. (`turn()` there belongs to the war field in `war.js`.)
 - What people say on which hunt, on which win, and to each other when you pass: `gossip.js`, used by `tale.js`.
 - A clean end and a scraped one read differently (`DONE` in `modes.js`, `scar` in `landgoals.js`).
-- Big buildings lose a corner first (`bite()` in `world.js`); large pieces break again when they land.
+- Destruction lives in `src/ruin.js`: every blow on anything big scars it, takes corners off, makes it lean, then fells it the way it was hit. It breaks into its own parts where it lands, hurts whoever is under, and leaves a stump and chunks to climb and cut. `w.hf` is the weight of the next blow. Both sides of a co-op game get it from the cut events, and `world()` in `net.js` puts right what was missed.
 - The wolf's body: `wolfkit.js`. Common enemies up close: `mutekit.js`. Beasts: `kinkit.js`. Rivals' masks: `rvkit.js`.
 - Work put off so that it never lands in the middle of a fight: `late.js`. Solo players in the music: `soloists.js`.
 - Pad rumble is `feel(name)` in `input.js`. A broken load goes back to the menu through `broke()` in `main.js`.
@@ -144,3 +144,5 @@ node dev/bots/friends.mjs               # three friends, out and home again
 - `Math.hypot` is replaced in `util.js`; it takes up to four numbers.
 - A field with the same name as a method hides the method. It has bitten once.
 - The old game is frozen at `ed71b58`. Leave it, and its station, alone.
+- `node --import ./tools/lab-hook.mjs tools/smoke-net.mjs 15` plays every giant and last fight with two people on a bad line and looks for crashes on both sides (a guest hitting a giant used to break, and nothing noticed).
+- A land's floor must not be the colour of the hero's coat. Ashen's is ash, Redthroat's is sand; the red is in the walls.

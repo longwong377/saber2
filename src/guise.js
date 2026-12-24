@@ -20,7 +20,7 @@ export const GUISE = {
 void noise3;
 // one of each: [what they wear: [sculpt, body part]], cloth, and how they are built
 export const WEAR = {
-  pike: [[['gTabard', 0], ['gPlume', 2]], 'red'],
+  pike: [[['gTabard', 0], ['gPlume', 2]], 'mute'],
   gunner: [[['gDrum', 1], ['gKilt', 0]], 'teal', { arm: 1.05 }],
   lancer: [[['gPennant', 1], ['gTabard', 0]], 'ice', { leg: 1.12, arm: 1.08 }],
   reed: [[['gRuff', 1], ['gTabard', 0]], 'reed', { arm: 1.2, leg: 1.1, hunch: 0.38 }],
@@ -37,11 +37,12 @@ export const WEAR = {
   piper: [[['gPoncho', 1], ['gTier', 0], ['gSleeve', 5], ['gSleeve', 6]], 'patch', { leg: 1.05 }],
   heads: [[['gHood', 2], ['gTabard', 0], ['gPads', 1]], 'black', { arm: 1.16, wide: 1.3 }],
   weaver: [[['gRobe', 0], ['gSleeve', 5], ['gSleeve', 6]], 'violet'],
-  courser: [[['gBanner', 1], ['gPlume', 2]], 'red'],
+  courser: [[['gBanner', 1], ['gPlume', 2]], 'mute'],
   bul: [[['gLames', 0], ['gHorns', 2]], 'red'], kiln: [[['gLames', 0]], 'orange'], organ: [[['gLames', 0]], 'violet'], toll: [[['gLames', 0]], 'black'],
 };
 // the second layer: nobody goes out in bare porcelain
 { const add = (ks, ...q) => { for (const k of ks.split(' ')) WEAR[k][0].push(...q); }, S2 = [['gWrapS', 11], ['gWrapS', 12]], A2 = [['gWrapA', 5], ['gWrapA', 6]];
   add('pike gunner drummer magpie delver', ...S2, ...A2); add('lancer reed hush fisher pavise heads potter piper', ...S2); add('fisher potter pavise lancer', ...A2);
   add('pike lancer drummer gunner potter hush', ['gRag', 1]); add('pike gunner lancer heads', ['gSpaul', 1]); }
-export const CLOTH = { red: [0xb3342c, [0xe0a848, 0.5], 0x3a1f24, 0xe06a3a], teal: [0x2f7f84, [0xe0a848, 0.5], 0x22303a, [0xff7a48, 0.85]], ice: [0x3f7fc0, 0xf2f4f2, 0x26304a, 0x9fdcff], reed: [0x7f9a3c, 0xd8c878, 0x33401f, 0xb8d060], ash: [0x6d6078, 0xc9b8c8, 0x2c2534, 0xa890b0], white: [0xe9e2d2, [0xd9a441, 0.5], 0x7a2f3a, 0xffffff], clay: [0xb8623a, 0xe0b878, 0x4a2e22, 0x5a8a84], straw: [0xd8b25a, 0x8a5a2a, 0x5a3c20, 0xf0d890], orange: [0xd9722a, 0xf2d8a0, 0x4a2a1c, 0xffb050], soot: [0x4d4540, 0x8a7a68, 0x221e1e, 0x9a5a38], leaf: [0x3c6a44, 0x7f9a4c, 0x1f3428, 0x8a5a34], crow: [0x23242e, 0xeef0f4, 0x14151c, 0x4a6a8a], wine: [0x7f2440, 0xf0d8c0, 0x32121e, 0xc04a6a], blue: [0x34508a, 0xf0e2c0, 0x1c2440, 0x7fa0d8], patch: [0xd8a030, 0xb8443a, 0x3a5a6a, 0x5a9a7a], black: [0x26222a, 0xb3342c, 0x121016, 0x5a4a50], violet: [0x6a4a9a, 0xd8c0f0, 0x2a1c40, 0xb080ff] };
+// red is yours. The plain ones wear soot with a bone edge, and a bone plume you can find against any ground
+export const CLOTH = { mute: [0x2b2832, 0xe8dcc0, 0x15131b, 0xefe4c8], red: [0xb3342c, [0xe0a848, 0.5], 0x3a1f24, 0xe06a3a], teal: [0x2f7f84, [0xe0a848, 0.5], 0x22303a, [0xff7a48, 0.85]], ice: [0x3f7fc0, 0xf2f4f2, 0x26304a, 0x9fdcff], reed: [0x7f9a3c, 0xd8c878, 0x33401f, 0xb8d060], ash: [0x6d6078, 0xc9b8c8, 0x2c2534, 0xa890b0], white: [0xe9e2d2, [0xd9a441, 0.5], 0x7a2f3a, 0xffffff], clay: [0xb8623a, 0xe0b878, 0x4a2e22, 0x5a8a84], straw: [0xd8b25a, 0x8a5a2a, 0x5a3c20, 0xf0d890], orange: [0xd9722a, 0xf2d8a0, 0x4a2a1c, 0xffb050], soot: [0x4d4540, 0x8a7a68, 0x221e1e, 0x9a5a38], leaf: [0x3c6a44, 0x7f9a4c, 0x1f3428, 0x8a5a34], crow: [0x23242e, 0xeef0f4, 0x14151c, 0x4a6a8a], wine: [0x7f2440, 0xf0d8c0, 0x32121e, 0xc04a6a], blue: [0x34508a, 0xf0e2c0, 0x1c2440, 0x7fa0d8], patch: [0xd8a030, 0xb8443a, 0x3a5a6a, 0x5a9a7a], black: [0x26222a, 0xb3342c, 0x121016, 0x5a4a50], violet: [0x6a4a9a, 0xd8c0f0, 0x2a1c40, 0xb080ff] };
