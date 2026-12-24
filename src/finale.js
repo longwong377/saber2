@@ -229,7 +229,7 @@ export class Finale {
   wheel() { if (!this.cur || this.vis < 0.02 || this.f.dead || this.end) return null; const now = this.now, st = this.st, u = (((this.g.crowd_.pos % N) + N) % N) / N, l = []; for (const t of this.taps) l.push({ s: t.s / N, k: 'tap', left: t.at - now, since: now - t.at, r: t.hit ? 'tap' : '', big: t.big }); for (const b of this.bl) if (b.land - now < 6.4 * st && b.land - now > -1.6 * st) l.push({ s: b.s / N, k: 'blow', left: b.land - now, since: now - (b.at ?? b.land), r: b.r || '', big: b.big, red: b.red }); return { u, a: this.vis, l, at: this.L === 2 ? this.bl.find(b => b.bell && !b.bell.dead && !b.done)?.bell || this.up()[0] || this.f : this.f, call: this.taps.length > 0 }; }
   // and may move again
   free_() { const g = this.g; if (this.sec) this.sec.gone = true; g.ground.snuff?.(0); for (const q of g.kin) if (q.ford) { q.ord = q.ford; q.ford = null; } for (const q of g.fighters) if (q.job?.k === 'watch') q.job = null; }
-  dispose() { const g = this.g; if (g.finale === this) g.finale = null; this.sc?.lead(0); const u = g.gfx.pComp?.u; if (u?.uHue) { u.uHue.value.w = 0; u.uFan.value.w = 0; } }
+  dispose() { const g = this.g; if (g.finale === this) g.finale = null; this.sc?.lead(0); if (this.sec && !this.sec.gone) this.sec.f.dispose(); const u = g.gfx.pComp?.u; if (u?.uHue) { u.uHue.value.w = 0; u.uFan.value.w = 0; } }
 }
 
 // a brush as wide as a house, once across the world
