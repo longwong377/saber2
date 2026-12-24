@@ -10,7 +10,7 @@ import { studio } from './studio.js';
 import { whole, col } from './look.js';
 import { stance, hands, legs } from './stance.js';
 import { FORMS } from './player.js';
-import { WOLVES } from './beasts.js';
+import { WOLVES, bust } from './beasts.js';
 
 const DRY = { dry: 1 }, noScene = { scene: { add() {}, remove() {} }, shadowScene: { add() {}, remove() {} } }, FLAT = () => 0, ZERO = v3();
 // a round bar of light, for the wave
@@ -30,5 +30,5 @@ export class Doll {
   shot(items, { p = 1, o = [0, 0, 0], a = 0.5, up = 0.12, d = 1, fov = 24, size = 168 } = {}) { const at = v3(...o); if (p >= 0) at.applyMatrix4(this.rig.mats[p]); else at.multiplyScalar(this.rig.k); return this.st.shot(items, v3(at.x + Math.sin(a) * d, at.y + up * d, at.z + Math.cos(a) * d), at, { fov, size }); }
   lone(n, row, { a = 0.6, up = 0.2, pad = 2.55, size = 168, g = null, extra = [], fov = 24 } = {}) { g = g || shape(n, 2); const c = g.boundingBox.getCenter(v3()), r = g.boundingBox.getSize(v3()).length() / 2, D = r * pad * 1.0 / Math.tan(fov * 0.00873) / 2.3; return this.st.shot([{ g, row }, ...extra], v3(c.x + Math.sin(a) * D, c.y + D * up, c.z + Math.cos(a) * D), c, { size, fov }); }
   hilt(l, size) { if (this.dry) { this.dry.push(l); throw DRY; } this.fit.set(l, { only: () => false }); const m = new THREE.Matrix4().makeRotationZ(-0.5).multiply(new THREE.Matrix4().makeRotationY(0.35)).multiply(new THREE.Matrix4().makeRotationX(-Math.PI / 2)), f = l.form, z = f === 'jaw' ? 0.42 : f === 'maul' ? 0.3 : 0.12, c = v3(0, 0, z).applyMatrix4(m), d = f === 'maul' ? 2.6 : f === 'jaw' ? 1.9 : 1.35; const it = this.blade(l, m, this.fit.rows.W); if (f === 'twins') it.push(...this.blade(l, new THREE.Matrix4().makeRotationZ(1.0).multiply(m), this.fit.rows.W)); return this.st.shot(it, v3(c.x, c.y, c.z + d), c, { size, fov: 24 }); }
-  wolf(k, size) { if (this.dry) throw DRY; const c = WOLVES[k].cols.map(h => parseInt(h.slice(1), 16)), row = palette('dollwolf', [c[0], c[1], c[2], [c[3], 0.95]]); return this.lone('', row, { g: M.wolfHead.geo, a: 0.75, up: 0.12, pad: 2.1, size }); }
+  wolf(k, size) { if (this.dry) throw DRY; const c = WOLVES[k].cols.map(h => parseInt(h.slice(1), 16)), row = palette('dollwolf', [c[0], c[1], c[2], [c[3], 0.95]]); const l = bust(row); return this.st.shot(l, v3(1.42, 0.2, 1.62), v3(0.01, -0.02, 0.02), { size, fov: 24 }); }
 }

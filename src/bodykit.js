@@ -172,7 +172,7 @@ const MASKS = {
   half: () => { const s = strap(sculpt().mirror(), 0.115, -0.6); path(s, [[0.079, 0.108, -0.002, 0.014], [0.069, 0.052, 0.022, 0.0155], [0.036, 0.019, 0.086, 0.0135], [0, 0.012, 0.106, 0.0135]], { k: 0.014 }); s.ball(0, 0.004, 0.105, [0.018, 0.013, 0.013], { k: 0.012 }).cap(0.036, 0.034, 0.088, 0.0, 0.029, 0.11, 0.0085, 0.0085, { k: 0.01 }); const P = []; for (let i = 0; i < 7; i++) { const a = 0.08 + i * 0.2; P.push([sin(a) * 0.052, 0.04, 0.056 + cos(a) * 0.056, i === 2 ? 2 : 0.8]); } for (const [x, y, z, k] of P) s.cap(x, y - 0.006, z, x * 0.98, y + 0.013 * k, z - 0.001, 0.0056, k > 1 ? 0.001 : 0.0042, { slot: 0, k: 0.002 }); s.fn((x, y, z) => max(abs(x) - 0.0014, y - 0.03, 0.09 - z), 0, { op: 's', k: 0.004 }); return s.ring(0.081, 0.105, 0, 0.011, 0.0045, { slot: 3, axis: 'x' }); },
 };
 export const PARTS_A = { human, KINHEAD, MEND, mended, FEAT, HAIRS, BEARDS, MASKS, LINK, eyeball, lidUp, lidLo, browP, teethP };
-export { ell, seg, smin, smax, comb, dent, path, curve, seam, leaf, antler, horn, ridged, cl, sculpt, noise3, THREE, hashStr };
+export { lock, dice, ell, seg, smin, smax, comb, dent, path, curve, seam, leaf, antler, horn, ridged, cl, sculpt, noise3, THREE, hashStr };
 
 // ================================================================ the body and what is on it
 // torso: joint at the waist, shoulders at (0.215, 0.27). Limbs hang down -Y from 0, +Z forward, +X outward

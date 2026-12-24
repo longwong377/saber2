@@ -56,25 +56,25 @@ vec3 worn(vec3 c,vec3 q,float ao,float ed,float d){ float f=smoothstep(16.,5.,d)
  else if(k<4.5){ float cr=smoothstep(.014,.002,abs(a.x-.5)); o*=1.-.38*cr; o=mix(o,o*vec3(.86,.98,.72)*1.06,smoothstep(.56,.62,b.x)*.5); o*=.86+.26*br; }
  else if(k<5.5){ float w=nz(vec2((q.x+q.z)*2.6,q.y*.16)).x; float l=abs(fract(w*7.)-.5)*2.; o*=.78+.34*l; o*=.92+.16*a.x; }
  else if(k<6.5){ o=mix(o,o*vec3(.52,.62,.60),smoothstep(.7,.3,ao)*.6+smoothstep(.58,.72,b.x)*.35); float sc=smoothstep(.012,.0,abs(nz(vec2(q.x*.7+q.y*2.9,q.z*.6+q.y*.4)).y-.52)); o=mix(o,o*1.6+.05,sc*.5+smoothstep(.5,.9,ed)*.45); }
- else if(k<7.5){ float h=nz(vec2((q.x+q.z*.6)*6.,q.y*.9+q.z)).x; float f=nz(vec2((q.x-q.z*.7)*17.,q.y*1.7+q.z*.6)).y; o*=(.68+.62*h)*(.85+.25*smoothstep(.4,.6,f)); o*=mix(vec3(.58,.51,.51),vec3(1.),smoothstep(.12,.64,ao)); } // strands, and dark between the locks
+ else if(k<7.5){ float h=nz(vec2((q.x+q.z*.6)*6.,q.y*.9+q.z)).x; float f=nz(vec2((q.x-q.z*.7)*17.,q.y*1.7+q.z*.6)).y; o*=(.68+.62*h)*(.85+.25*smoothstep(.4,.6,f)); o*=mix(vec3(.58,.51,.51),vec3(1.),smoothstep(.08,.52,ao)); } // strands, and dark between the locks
  else if(k<8.5){ o*=.82+.3*a.x; o=mix(o,o*1.4+.02,smoothstep(.45,.85,ed)*.5+smoothstep(.02,.0,abs(b.x-.5))*.25); }
  else o*=.85+.3*b.x;
  return mix(c,o,f); }
 vec3 shade(vec3 p,vec3 n,vec3 alb,float ao,float metal,vec3 V,float d){
- float nl=dot(n,uSun),sh=sunShadow(p,n); float soft=gM.y>1.5&&gM.y<2.5?1.:0.,cloth=gM.y>.5&&gM.y<1.5?1.:0.; float nv=max(dot(n,V),0.),bn=0.;
+ float nl=dot(n,uSun),sh=sunShadow(p,n); float soft=gM.y>1.5&&gM.y<2.5?1.:0.,cloth=gM.y>.5&&gM.y<1.5?1.:0.; float nv=max(dot(n,V),0.),bn=0.,pelt=gM.y>6.5&&gM.y<7.5?1.:0.;
  // skin is laid on in strokes: flat planes with a wandering edge, never a smooth shine
  if(soft>.5){ bn=nz(gQ.xy*2.7+gQ.z*1.7).x+.5*nz(gQ.zy*5.3+gQ.x*2.1).y-.75; n=normalize(mix(n,normalize(floor(n*2.3+.5+bn*.9)+n*.2),.3)); nl=dot(n,uSun)+bn*.2; ao=mix(1.,ao,.62); alb*=mix(vec3(1.),vec3(.98,.70,.63),clamp((1.-ao)*1.5,0.,1.)); }
  float lit=smoothstep(-.03-.02*soft,.09-.03*soft+.05*cloth,nl)*sh; float hi=smoothstep(.42+.1*soft,.56,nl)*lit*(1.-.45*soft);
- vec3 amb=mix(uGndC,uSkyC,smoothstep(-.7,.8,n.y)); if(uEnvK>0.){ vec3 ir=textureLod(uIrr,eqr(n),0.).rgb,im=textureLod(uIrr,vec2(.5),9.).rgb; amb*=mix(vec3(1.),clamp(ir/max(im,.02),.45,1.9),.6*uEnvK); } vec3 c=alb*(amb*(.35+.65*ao)+uSunC*(lit*.74+hi*.26)*(.7+.3*ao));
+ vec3 amb=mix(uGndC,uSkyC,smoothstep(-.7,.8,n.y)); if(uEnvK>0.){ vec3 ir=textureLod(uIrr,eqr(n),0.).rgb,im=textureLod(uIrr,vec2(.5),9.).rgb; amb*=mix(vec3(1.),clamp(ir/max(im,.02),.45,1.9),.6*uEnvK); } vec3 c=alb*(amb*(.35+.65*ao)*(1.+.8*pelt)+uSunC*(lit*.74+hi*.26)*(.7+.3*ao));
  float hat=(1.-lit)*uHatch*(1.-soft); c*=1.-hat*.26*hatch(p,n,d);
  vec3 h=normalize(uSun+V); float gl=1.-gM.x; float sp=pow(max(dot(n,h),0.),mix(18.,64.,metal)*mix(.95,4.5,gl*gl)); if(soft>.5) c+=uSunC*alb*smoothstep(.70,.76,sp+bn*.3)*lit*.10; else c+=uSunC*smoothstep(.12+.2*gl*gl,1.,sp)*lit*mix(.03+.6*gl*gl,.8,metal)*mix(vec3(1),alb*1.6,metal);
  if(soft>.5){ float tr=smoothstep(-.30,-.02,nl)*smoothstep(.16,.04,nl); c+=alb*vec3(1.,.24,.12)*uSunC*tr*.2*(.4+.6*sh); }
  if(gM.y>8.5){ float bk=pow(max(dot(-V,uSun),0.),2.)*sh; c+=alb*vec3(1.05,1.15,.45)*uSunC*bk*.75*(1.-hi); }
- if(uEnvK>0.){ vec3 r=reflect(-V,n); vec3 e=envl(r,gM.x*6.5); if(metal>.05){ e=mix(e,floor(e*5.+.5)/5.,.35); c=mix(c,alb*e*1.75,metal*.72); } else { float fr=.035+.965*pow(1.-nv,5.); c+=e*fr*gl*(.35+.65*ao)*.9; } }
+ if(uEnvK>0.){ vec3 r=reflect(-V,n); vec3 e=envl(r,gM.x*6.5); if(metal>.05){ e=mix(e,floor(e*5.+.5)/5.,.35); c=mix(c,alb*e*1.75,metal*.72); } else { float fr=.035+.965*pow(1.-nv,5.); c+=e*fr*gl*(.35+.65*ao)*(.9-.7*pelt); } }
  else if(metal>.05){vec3 r=reflect(-V,n);float b=smoothstep(-.05,.1,r.y+.12*nz(p.xz*.05).x);c=mix(c,alb*mix(uGndC*.7,uSkyC*1.9+uSunC*.25,b),metal*.55);}
- float rim=pow(1.-nv,3.5); vec3 rc=uSkyC; if(uEnvK>0.) rc=mix(uSkyC,envl(-V,4.5),.6*uEnvK); c+=rim*rc*(.22+.35*lit)*(.4+.6*ao)*(1.-.6*soft); c+=alb*(uSkyC*.5+uSunC*lit*.5)*pow(1.-nv,2.)*gM.w;
+ float rim=pow(1.-nv,3.5); vec3 rc=uSkyC; if(uEnvK>0.) rc=mix(uSkyC,envl(-V,4.5),.6*uEnvK); c+=rim*rc*(.22+.35*lit)*(.4+.6*ao)*(1.-.6*soft-.55*pelt); c+=alb*(uSkyC*.5+uSunC*lit*.5)*pow(1.-nv,2.)*gM.w;
  vec3 ls=vec3(0.); for(int i=0;i<${NL};i++){ vec3 l=uL[i].xyz-p; float r=uL[i].w,dd=length(l); if(dd<r){ float a=1.-dd/r; a*=a; float k=smoothstep(-.25,.35,dot(n,l/max(dd,.001))); a=mix(a,floor((a+bn*.12)*5.+.5)/5.,.45+.4*soft); ls+=uLC[i]*a*k; } }
- { float m=max(ls.r,max(ls.g,ls.b)); if(m>.7) ls*=(.7+.5*(1.-exp(-(m-.7)*1.1)))/m; float al=max(alb.r,max(alb.g,alb.b)); c+=(alb*.85+.05)*ls*mix(1.,.72,smoothstep(.45,.9,al)); }
+ { float m=max(ls.r,max(ls.g,ls.b)); if(m>.7) ls*=(.7+.5*(1.-exp(-(m-.7)*1.1)))/m; float al=max(alb.r,max(alb.g,alb.b)); c+=(alb*.85+.05-.035*pelt)*ls*mix(1.,.72,smoothstep(.45,.9,al)); }
  return c; }
 `;
 G._light = LIGHT;

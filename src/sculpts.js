@@ -9,6 +9,7 @@ import { GROUNDKIT } from './groundkit.js';
 import { CAMPKIT } from './campkit.js';
 import { RELKIT } from './relickit.js';
 import { RIGKIT } from './rigkit.js';
+import { WOLFKIT } from './wolfkit.js';
 import { sculpt } from './sdf.js';
 import { noise3, noise2, Rng, v3 } from './util.js';
 const crack = (s, f, w, seed, slot = 1) => s.fn((x, y, z) => Math.abs(noise3(x * f + seed, y * f, z * f, seed)) - w, 0, { op: 'paint', slot });
@@ -73,13 +74,6 @@ const tine = (s, x, L, lean, r = 0.011) => s.cap(x * 0.45, 0, 0.1, x, 0, 0.16, r
 S.fang = () => tine(tine(sculpt().cap(0, 0, -0.14, 0, 0, 0.1, 0.017, 0.019, { slot: 2 }).ball(0, 0, -0.16, [0.024, 0.02, 0.028], { slot: 1 }).ring(0, 0, 0.09, 0.02, 0.009, { slot: 1, axis: 'z' }).ring(0, 0, -0.02, 0.018, 0.006, { slot: 1, axis: 'z' }), 0.062, 0.3, 0.05), -0.062, 0.4, 0.02);
 S.jaw = () => { let s = sculpt().cap(0, 0, -0.42, 0, 0, 0.42, 0.017, 0.017, { slot: 2 }).ring(0, 0, 0.12, 0.018, 0.007, { slot: 1, axis: 'z' }).ring(0, 0, -0.12, 0.018, 0.007, { slot: 1, axis: 'z' }); for (const d of [1, -1]) for (const x of [0.05, -0.05]) s.cap(x * 0.3, 0, 0.4 * d, x * 1.15, 0, 0.47 * d, 0.015, 0.013, { slot: 0 }).cap(x * 1.15, 0, 0.47 * d, x * 1.2, 0, 0.74 * d, 0.013, 0.005, { slot: 0 }); return s; };
 S.maul = () => sculpt().cap(0, 0, -0.34, 0, 0, 0.1, 0.021, 0.023, { slot: 2 }).ball(0, 0, -0.37, [0.036, 0.026, 0.04], { slot: 1 }).cap(0, 0, 0.1, 0.18, 0, 0.22, 0.034, 0.024, { slot: 0 }).cap(0, 0, 0.1, -0.18, 0, 0.22, 0.034, 0.024, { slot: 0 }).cap(0.18, 0, 0.22, 0.19, 0, 0.72, 0.024, 0.008, { slot: 0 }).cap(-0.18, 0, 0.22, -0.19, 0, 0.9, 0.024, 0.008, { slot: 0 }).ring(0, 0, 0.1, 0.03, 0.012, { slot: 1, axis: 'z' });
-// the wolf: bone mask, iron ribs, a mane that takes the wind
-S.wolfHead = () => sculpt().mirror().ball(0, 0.02, 0.02, [0.13, 0.13, 0.16], { slot: 0 }).cap(0, -0.01, 0.14, 0, -0.05, 0.36, 0.085, 0.05, { slot: 1, k: 0.05 }).ball(0, 0.07, 0.08, [0.11, 0.07, 0.15], { slot: 1, k: 0.02 }).cap(0.08, 0.1, -0.04, 0.12, 0.28, -0.09, 0.048, 0.01, { slot: 0, k: 0.03 }).ball(0.075, 0.045, 0.16, [0.03, 0.018, 0.03], { op: 's', slot: 2 }).ball(0.068, 0.045, 0.145, 0.02, { slot: 3 }).ball(0, -0.03, 0.4, [0.03, 0.025, 0.025], { slot: 2 }).cap(0, -0.11, 0.08, 0, -0.13, 0.3, 0.05, 0.028, { slot: 0, k: 0.03 }).cap(0.032, -0.07, 0.36, 0.034, -0.13, 0.365, 0.011, 0.002, { slot: 1 }).cap(0, 0, -0.05, 0, -0.02, -0.2, 0.12, 0.13, { slot: 0, k: 0.05 });
-S.wolfChest = () => sculpt().mirror().fn((x, y, z) => { const e = Math.hypot(x / 0.25, y / 0.31, z / 0.42); return (e - 1) * 0.24 - 0.03 * Math.abs(noise3(x * 14, y * 7, z * 9, 4)); }, [-0.3, -0.36, -0.48, 0.3, 0.36, 0.48], { slot: 0 }).fn((x, y, z) => Math.hypot(x / 0.22, (y - 0.18) / 0.22, (z - 0.15) / 0.3) * 0.2 - 0.2 - 0.05 * Math.abs(noise3(x * 18, y * 9, z * 12, 9)), [-0.3, -0.1, -0.2, 0.3, 0.5, 0.52], { slot: 2, k: 0.05 }).cap(0, 0, -0.1, 0, 0, -0.72, 0.2, 0.175, { slot: 0, k: 0.12 }).fn((x, y, z) => { const a = Math.hypot(y - 0.02, z - 0.1); return Math.min(Math.abs(a - 0.15) - 0.012, Math.abs(a - 0.09) - 0.01, Math.max(Math.abs(y - 0.02 - (z - 0.1) * 0.5) - 0.01, a - 0.15)) + (x < 0.12 ? 1 : 0); }, 0, { op: 'paint', slot: 1 });
-S.wolfHip = () => sculpt().mirror().fn((x, y, z) => { const e = Math.hypot(x / 0.2, y / 0.24, z / 0.34); return (e - 1) * 0.19 - 0.022 * Math.abs(noise3(x * 15, y * 8, z * 10, 6)); }, [-0.24, -0.28, -0.38, 0.24, 0.28, 0.38], { slot: 0 }).fn((x, y, z) => x < 0.1 ? 1 : Math.abs(((z * 9 + y * 3) % 1 + 1) % 1 - 0.5) - 0.13 + (Math.abs(y - 0.06) > 0.1 ? 1 : 0), 0, { op: 'paint', slot: 1 });
-S.wolfLegA = () => sculpt().cap(0, 0, 0, 0, -0.36, 0, 0.105, 0.055, { slot: 0 }).ball(0, -0.05, 0, [0.11, 0.17, 0.14], { slot: 0, k: 0.05 }).noise(0.01, 12, 3);
-S.wolfLegB = () => sculpt().cap(0, 0, 0, 0, -0.38, 0, 0.056, 0.036, { slot: 0 }).ring(0, -0.24, 0, 0.045, 0.014, { slot: 1 }).ball(0, -0.4, 0.045, [0.055, 0.042, 0.085], { slot: 2, k: 0.02 });
-S.wolfTail = () => sculpt().cap(0, 0, 0, 0, -0.5, 0, 0.05, 0.03, { slot: 0 }).ball(0, -0.3, 0, [0.085, 0.24, 0.085], { slot: 2, k: 0.06 }).noise(0.018, 14, 8);
 // ---------------------------------------------------------------- scenery
 const rock = (seed, sx, sy, sz, strata = 0.05) => () => { const r = new Rng(seed), s = sculpt(); for (let i = 0; i < 5; i++) s.box(r.r(-0.4, 0.4) * sx, r.r(-0.3, 0.45) * sy, r.r(-0.4, 0.4) * sz, sx * r.r(0.35, 0.65), sy * r.r(0.3, 0.6), sz * r.r(0.35, 0.65), 0.1 * Math.min(sx, sy, sz), { rot: [r.r(-0.25, 0.25), r.r(0, 3), r.r(-0.25, 0.25)], k: 0.12 * sx }); s.noise(strata * sx, 1.6 / sx, seed); s.fn((x, y, z) => 0.5 - (y / sy) - 0.35 * noise3(x / sx * 2, 1, z / sz * 2, seed), 0, { op: 'paint', slot: 1 }); return s; };
 S.rockA = rock(5, 1.5, 1.1, 1.3); S.rockB = rock(9, 1.2, 2.1, 1.1); S.rockC = rock(14, 2.2, 0.8, 1.7);
@@ -109,10 +103,9 @@ export const SPEC = {
   canHead: [44, 14, 1], canChest: [40, 12, 1], canPelvis: [44, 16, 1], kiteBody: [36, 14, 1], kiteWing: [50, 18, 1], urn: [34, 13, 1], urnLeg: [26, 11, 1], bell: [46, 18, 1], needler: [52, 20, 1], lance: [70, 26, 1], pike: [80, 30, 1], mblade: [30, 14, 1],
   carBody: [58, 30, 1], carHeart: [34, 20, 1], carLeg: [56, 24, 1], carShin: [60, 26, 1],
   heroHead: [56, 20, -1], heroChest: [54, 20, -1], heroPelvis: HERO, heroUArm: HERO, heroFArm: HERO, heroThigh: HERO, heroShin: HERO, heroFoot: [30, 12, -1], fang: [64, 24, -1], jaw: [100, 40, -1], maul: [84, 30, -1],
-  wolfHead: [58, 22, -1], wolfChest: [52, 20, -1], wolfHip: [44, 16, -1], wolfLegA: [36, 14, -1], wolfLegB: [40, 16, -1], wolfTail: [32, 14, -1],
   rockA: [36, 13, 0], rockB: [40, 14, 0], rockC: [40, 14, 0], mesa: [58, 24, 0], pillar: [64, 22, 0], arch: [66, 28, 0], greatBell: [46, 22, 0], hand2: [62, 24, 0], face: [54, 22, 0], obelisk: [56, 20, 0], jar: [30, 11, 0], crate: [36, 12, 0], basalt: [50, 22, 0], pipe: [70, 30, 0], crystal: [66, 26, 0], trunk: [70, 28, 0], coral: [62, 24, 0], banner: [70, 26, 0], pod: [50, 26, 0], shard: [12, 6, 1],
 };
-for (const q of [KIT, FOEKIT, GUISE, CALLKIT, CRITKIT, GROUNDKIT, CAMPKIT, RELKIT, RIGKIT]) for (const k in q) { S[k] = q[k][0]; SPEC[k] = q[k].slice(1); }
+for (const q of [KIT, FOEKIT, GUISE, CALLKIT, CRITKIT, GROUNDKIT, CAMPKIT, RELKIT, RIGKIT, WOLFKIT]) for (const k in q) { S[k] = q[k][0]; SPEC[k] = q[k].slice(1); }
 // how loosely a shape may be meshed: the big things in the field are drawn far off
 export const fat = (n) => n in GROUNDKIT && n !== 'cFin' && n !== 'bMount' ? 0.42 : 0;
 export const lazy = (n) => n in GROUNDKIT;
