@@ -150,3 +150,5 @@ body.touch:has(#ui .page:not(.photo)) #hud{visibility:hidden}
 .page.paths:has(.sgopen) .road .im{height:min(31vh,300px)}@media(min-aspect-ratio:1/1){.page.paths:has(.sgopen){gap:min(1.6vh,14px)}}
 @media(min-aspect-ratio:1/1){#ui.offer .page.verses .verse{width:clamp(170px,23vw,320px);padding-bottom:clamp(12px,2.4vh,26px)}#ui.offer .page.verses .verse i{min-height:0;padding:3px 20px 0;font-size:clamp(13px,1.25vw,19px)}#ui.offer .page.verses .verse b{font-size:clamp(18px,1.9vw,30px)}}
 @media(max-aspect-ratio:1/1){#ui.offer .page.verses .verse{min-height:86vw;padding-bottom:8px}#ui.offer .page.verses .verse canvas.art{height:56%;object-position:50% 12%}#ui.offer .page.verses .verse{background:#24131a}#ui.offer .page.verses .verse b{font-size:17px;padding:0 4px;min-height:2.1em;display:flex;align-items:center}#ui.offer .page.verses .verse i{min-height:6.2em}}
+
+.road .im.wet canvas{animation:wet 1.4s ease-in-out infinite alternate}@keyframes wet{from{filter:saturate(.72) brightness(.94)}to{filter:none}}

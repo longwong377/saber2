@@ -4,14 +4,14 @@
 import * as THREE from 'three';
 import { clamp, smooth } from './util.js';
 import { COMMON } from './gfx.js';
-const N = 64, RS = [0, 0.34, 0.66, 1], MAX = 9, VN = (N + 1) * RS.length, R0 = 1.02;
+const N = 64, RS = [0, 0.34, 0.66, 1], MAX = 9, VN = (N + 1) * RS.length, R0 = 0.95;
 const FS = `uniform sampler2D tN; uniform vec2 uPx; uniform vec3 uHarm; in vec4 q,c; in float vd; out vec4 o;
 float soft(float r){ float z=texture(tN,gl_FragCoord.xy*uPx).w; if(z<=0.)z=9999.; return clamp((z-vd)/r+.6,0.,1.); }
 void main(){ float an=q.x,rm=q.y,R=q.z,kd=c.x,k=c.y,A=c.z,left=c.w,pi=3.14159265; float px=length(vec2(dFdx(rm),dFdy(rm)))+.001; float br=nz(vec2(an*.42+.5,rm*.23)).x,b2=nz(vec2(an*2.6,rm*3.1)).y; vec3 col=vec3(0.); float cov=0.,ink=0.;
  if(kd<1.5){ // the ring round you
   float red=step(.5,kd),a=abs(an)/pi,go=smoothstep(.16,.04,left); float zig=(abs(fract(an*14./(2.*pi)+.5)-.5)*2.-.5)*.17*red; float d=rm-R-(br-.5)*.07-zig;
   float on=smoothstep(-.012,.012,k-a+(b2-.5)*.05),th=mix(.026,.072+.03*b2,on)*(1.+.55*go); float ln=smoothstep(th+px,th-px,abs(d)); if(red>.5)ln*=mix(smoothstep(.05,.14,abs(fract(an*14./(2.*pi))-.5)),1.,on);
-  vec3 g=mix(vec3(1.7,1.08,.30),uHarm*2.1,red); vec3 lit=mix(g,mix(vec3(2.4,2.25,1.8),uHarm*2.7+.35,red),go); col=mix(vec3(.62,.55,.44)*mix(vec3(1.),uHarm*1.4,red),lit,on); cov=ln*mix(.42,1.,on); ink=smoothstep(th+.075,th+.01,abs(d))*mix(.38,.80,on);
+  vec3 g=mix(vec3(1.7,1.08,.30),uHarm*2.1,red); vec3 lit=mix(g,mix(vec3(2.9,2.05,.70),uHarm*2.9+.2,red),go); col=mix(vec3(.62,.55,.44)*mix(vec3(1.),uHarm*1.4,red),lit,on); cov=ln*mix(.42,1.,on); ink=smoothstep(th+.075,th+.01,abs(d))*mix(.42,.94,on);
   float tip=exp(-pow((k-a)*22.,2.))*(1.-go)*smoothstep(.13,.02,abs(d)); col+=g*tip*1.2; cov=max(cov,tip);
   // the point of it, coming in from the side it comes from
   float x=an*rm,y=rm-R-.10-(1.-k)*.62; float tr=min(y+.02,min(.46-y,(y*.52+.02-abs(x))*.88)); float tc=smoothstep(-px,px,tr-.012)*(1.-.5*smoothstep(.12,.40,y)*step(.5,b2)); ink=max(ink,smoothstep(-.06,0.,tr)*.8); col=mix(col,mix(g*1.15,lit,go),tc*(1.-ln)); cov=max(cov,tc);
