@@ -5,7 +5,7 @@ import { Net } from './net.js';
 import { el } from './ui.js';
 const _a = v3();
 const TELL = new Set(['ac', 'ca', 'fs', 'vo', 'em', 'sl']); // what a friend at home can be seen doing
-const HEAR = new Set(['ps', 'xac', 'xca', 'xfs', 'xvo', 'xem', 'xsl', 'hi', 'you', 'who', 'bye', 'go', 'end', 'hm', 'to', 'ready', 'full']);
+const HEAR = new Set(['ps', 'xac', 'xca', 'xfs', 'xvo', 'xem', 'xsl', 'hi', 'you', 'who', 'bye', 'go', 'end', 'hm', 'to', 'ready', 'full', 'pg', 'po']);
 export const heard = (k) => HEAR.has(k);
 export class Together {
   constructor(camp, net) { this.camp = camp; this.net = net; const g = this.g = camp.g; net.g = g; net.side = 0; this.tags = new Map(); this.rT = 0; this.last = null;
