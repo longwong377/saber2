@@ -56,6 +56,8 @@ export function bank() {
     dum: () => skin({ f: 82 * rnd(0.97, 1.03), secs: 0.8, dec: 0.75, slap: 0.22, slapF: 900, bend: 0.4 }), tek: () => skin({ f: 330 * rnd(0.95, 1.05), secs: 0.22, dec: 0.12, slap: 0.8, slapF: 2900, bend: 0.1, wood: 950 }),
     tai: () => skin({ f: 54 * rnd(0.98, 1.02), secs: 1.7, dec: 1.7, slap: 0.3, slapF: 650, bend: 0.7, room: 0.05 }), tom: () => skin({ f: 118 * rnd(0.98, 1.02), secs: 0.7, dec: 0.6, slap: 0.35, slapF: 1500, bend: 0.35 }), stk: () => skin({ f: 700 * rnd(0.97, 1.03), secs: 0.14, dec: 0.05, slap: 0.35, slapF: 2600, wood: 1400 * rnd(0.97, 1.03), bend: 0 }),
     shk: () => hiss({ f: 6400, q: 1.1, secs: 0.16, a: 0.014, dec: 0.026, hp: 3500 }), zil: () => metal(97 + rnd(0.4), { secs: 1.2, beat: 5, strike: 0.5, parts: [[1, 0.5, 0.6], [1.34, 0.4, 0.5], [1.83, 0.4, 0.4], [2.41, 0.3, 0.3], [3.1, 0.24, 0.2]] }), clp: () => hiss({ f: 1500, q: 0.9, secs: 0.3, dec: 0.05, grains: 38, st: true }),
+    // the breath, or the hair on the string, before there is a note
+    brt: () => hiss({ f: 2300 * rnd(0.85, 1.2), q: 0.7, secs: 0.14, a: 0.012, dec: 0.03, hp: 700 }),
     anv: () => metal(86 + rnd(0.5), { secs: 0.9, beat: 4, strike: 1, parts: [[1, 0.8, 0.5], [1.52, 0.6, 0.4], [2.7, 0.5, 0.25], [4.3, 0.3, 0.15]] }), cra: () => hiss({ f: 5200, q: 0.35, secs: 2.6, a: 0.003, dec: 0.6, hp: 900, st: true }), swl: () => hiss({ f: 4200, q: 0.4, secs: 2.2, a: 1.9, dec: 0.09, hp: 700, st: true }), stp: () => { const a = skin({ f: 62, secs: 0.6, dec: 0.4, slap: 0.9, slapF: 380, bend: 0.6 }); return a; },
   };
   const jobs = []; for (const k in I) { const [a, b, s] = I[k]; for (let m = a; m <= b; m += s) jobs.push([k, m]); } for (const k in D) for (let i = 0; i < 3; i++) jobs.push([k, -1 - i]);
