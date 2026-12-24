@@ -50,6 +50,7 @@ const TIPS = [
   { id: 'lock', line: 'Keep your eyes on one of them', k: ['lock'], now: (g) => ['rival', 'giant', 'duel'].includes(g.mode.obj), tick: (g, P) => !!P.lk },
   { id: 'howl', line: 'That is a whole bar. Howl now, or sing on', k: ['howl'], now: (g, P) => P.wsong.ready, when: () => 0, on: 'howl' },
   { id: 'calls', line: 'Hold, choose, then strike where you look', k: ['hold', 'calls', 'attack'], now: (g) => g.mode.oath > 55, when: (g) => g.mode.oath > 45, tick: (g, P, o) => g.mode.oath < o - 14 },
+  { id: 'exact', line: 'Later still. At the last instant it sings twice', k: ['guard'], now: (g, P) => P.stats.parries > 7 && near(g, P, 7), on: 'exact' },
   { id: 'ghost', line: 'Dash as the blow lands. That sings too', k: ['dash'], now: (g, P) => P.hp < P.maxhp * 0.55 && near(g, P, 9), on: 'ghost' },
   { id: 'free', line: 'Hold the cut, and stir', k: ['hold', 'attack', 'stir'], now: (g, P) => g.fighters.filter(q => q.team === 1 && !q.dead && q.pos.distanceTo(P.pos) < 8).length > 3, tick: (g, P) => P.free && P.act?.t > 0.5 || P.free },
   { id: 'throw', line: 'Let it go', k: ['throw'], now: (g, P) => near(g, P, 26, q => q.T.gun || q.T.fly) && !near(g, P, 9), on: 'throwhit' },
