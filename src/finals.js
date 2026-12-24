@@ -27,7 +27,7 @@ export function runFinal(m, dt) {
     else if (F === 'mirror') { const at = ahead(g, 22); const v = newRival(m.rng, 2, []); v.style = KNOWS[g.P.form] || 'needle'; v.cape = '#0e0c12'; v.wave = '#ffffff'; v.bone = '#17151c'; v.scar = null; const f = m.hollow(at.x, at.z, v); f.noFlee = true; f.maxhp = f.hp = f.maxhp * 0.85; f.dmg *= 0.62; f.bossName = 'The Unsung'; f.unsung = 1; m.bossF = f; }
     else { m.bossF = boss(m, ahead(g, 26), F === 'choir' ? 0.9 : 1); if (F === 'choir') m.bossF.lastly = 0.8; } }
   const b = m.bossF;
-  if (F === 'choir' && !m.sung && m.shown && !g.P.away) { m.sung = 1; if (g.net) b.voices(5); else b.last(); }
+  if (F === 'choir' && !m.sung && m.shown && !g.P.away) { m.sung = 1; b.last(); }
   if (F === 'choir' && b.T.fly && !b.fin) m.flow(dt, 0.4);
   if (F === 'pair' && m.step === 0) { const l = m.two.filter(f => !f.dead); if (l.length) { if (b.dead) m.bossF = l[0]; } else { m.wait += dt; if (m.wait > 1.4) { m.step = 1; m.shown = 0; m.card = FINALS.baton; g.mod.tokens = m.tk0; m.bossF = boss(m, ahead(g, 20), 0.72); } } }
   if (F === 'ride' && m.step === 0 && b.dead) { m.wait += dt; if (m.wait > 0.8 && !m.fare) { m.step = 1; m.shown = 0; m.card = FINALS.baton; const at = b.pos.clone(); m.bossF = boss(m, at, 0.72); } }

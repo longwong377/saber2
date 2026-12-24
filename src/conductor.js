@@ -30,9 +30,9 @@ export class Conductor extends Fighter {
   line() { return this.phase === 2 && this.T.fly ? this.bells.length + (this.bells.length === 1 ? ' VOICE LEFT' : ' VOICES LEFT') : this.phase === 3 ? 'YOUR CUTS COME BACK' : ''; }
   // while its voices sing nothing touches it
   ward(d, o) { if (!this.T.fly || o.kind === 'end' || o.kind === 'land') return false; const g = this.g; if (d > 8 && !(this.wdT > g.time)) { this.wdT = g.time + 1.2; g.fx.ring(this.center(v3()), UP, 1, 3, 0.5, 0.35, VOICE, 1); g.au.play('toll', this.pos); if (o.src?.isPlayer) g.hud?.note(this.fin ? 'SEND THEM HOME' : 'BREAK THE VOICES'); } return true; }
-  hurt(d, o = {}) { if (this.fin) { d = this.fin.take(d, o); o = { ...o, poise: 0 }; } const r = super.hurt(d, o); if (!this.dead && !this.g.net?.client) this.turnPage(); return r; }
-  turnPage() { const f = this.hp / this.maxhp; if (this.fin) return; if (this.lastly && !this.g.net) { if (f < this.lastly && !(this.T.fly && this.bells.length)) this.last(); return; } if (this.phase === 1 && f < 0.68) this.voices(); else if (this.phase === 2 && !this.T.fly && f < 0.36) this.silence(); }
-  last() { this.fin = new Finale(this, this.g.mode); this.fin.begin(); }
+  hurt(d, o = {}) { if (this.fin && !this.fin.fol) { d = this.fin.take(d, o); o = { ...o, poise: 0 }; } const r = super.hurt(d, o); if (!this.dead && !this.g.net?.client) this.turnPage(); return r; }
+  turnPage() { const f = this.hp / this.maxhp; if (this.fin) return; if (this.lastly) { if (f < this.lastly && !(this.T.fly && this.bells.length)) this.last(); return; } if (this.phase === 1 && f < 0.68) this.voices(); else if (this.phase === 2 && !this.T.fly && f < 0.36) this.silence(); }
+  last(o) { this.fin = new Finale(this, this.g.mode, o); if (o) this.net = null; else this.g.net?.event('last', this.id, this.fin.opts()); this.fin.begin(); if (o?.on) for (const k of this.fin.lands.slice(0, o.on)) this.fin.colour(k, 60); }
   mark(n, a, b) { const g = this.g; this.phase = n; this.atk = null; this.seq = null; this.cool = 1.4; this.rage = 0; g.dropToken(this); g.hud?.banner(a, b); g.net?.event('banner', a, b); g.au.play('toll', this.pos, 2); heSays(g, n); g.fx.ring(this.center(v3()), UP, 1, 24, 5, 1.1, n === 3 ? COLD : VOICE, 1.4); g.shake(1, this.pos); g.slowT = Math.max(g.slowT, 0.5); }
 
   // ------------------------------------------------ II
