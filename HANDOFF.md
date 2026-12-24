@@ -125,6 +125,7 @@ are told to refresh.
 - Near a giant the camera stands further back and sees through it (`nearG` in `player.js`, `uSee.w` 2 in `gfx.js`). When something tall falls in front of you it looks up (`looked()`).
 - The song lies over the life bar and moves to the middle only while it is being taught (`songhud.js`). What you just did is said beside the hero; the top of the screen is for orders; tips are low down (`hint()` in `hud.js`).
 - Roads offer what you have not played first and say so (`played()` in `modes.js`).
+- `tools/smoke-camp.mjs` talks to everybody at the Camp and fails if a line loses the camera or keeps it. Haro and Oren are not `Folk`: their size is in `f.m.rig.k`.
 - The pictures of the lands (`src/lands/<land>-<hour>.webp`) are taken in the game by `tools/postcards.mjs`. They are on the road page (`landcard.js`) and cover the wait before a place (`veil()` in `main.js`). When a land's look changes, take its pictures again and look at each one.
 - The Camp's flags, props and people are each sewn into one thing to draw (`onebody.js`, `standstill.js`).
 - `late.js` lists what each land is built from, so only that is cut before you enter.
