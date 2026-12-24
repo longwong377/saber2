@@ -54,7 +54,7 @@ export function step(p, dt) {
 // ------------------------------------------------ keeping count
 export function keepCount(p, save, on = true) {
   const T = mastOf(save); const set = () => { p.mst = learnt(T[p.form]); }; p.on('form', set); set(); if (!on) return; const last = [];
-  const add = (n) => { const k = p.form; if (p.bare || p.g.mode?.done) return; const was = learnt(T[k]); T[k] = (T[k] || 0) + n; const is = learnt(T[k]); if (is > was) { p.mst = is; const m = MOVES3[k][is - 1]; const show = () => { if (p.g.only || p.g.scene) { p.g.after(3, show); return; } p.g.hud?.banner(m[0].toUpperCase(), m[1]); p.g.au.play('perfect', p.pos); p.g.fx.ring(p.center(v3()), UP, 0.4, 5, 0.8, 0.6, p.bcHot, 1.4); }; p.g.after(0.9, show); p.g.app.saveNow(); } };
+  const add = (n) => { const k = p.form; if (p.bare || p.g.mode?.done) return; const was = learnt(T[k]); T[k] = (T[k] || 0) + n; const is = learnt(T[k]); if (is > was) { p.mst = is; const m = MOVES3[k][is - 1]; const show = () => { if (p.g.only || p.g.scene) { p.g.after(3, show); return; } p.g.hud?.banner(m[0].toUpperCase(), m[1]); p.g.au.play('perfect', p.pos); }; p.g.after(0.9, show); p.g.app.saveNow(); } };
   p.on('kill', (q, f, o) => { const k = o.kind || 'blade'; const fresh = !last.includes(k); last.push(k); if (last.length > 3) last.shift(); add(0.6 + (fresh ? 0.8 : 0) + (q.chain > 9 ? 0.6 : 0) + (f.T.thr > 3 ? 1.5 : 0)); });
   p.on('parry', () => add(2.2)); p.on('deflect', (q, b, perfect) => { if (perfect) add(1); }); p.on('ghost', () => add(1.5)); p.on('hit', (q, f) => { if (q.scis && q.act?.mv && q.form === 'twins') q.scis.l.add(f); }); }
 void angDiff;

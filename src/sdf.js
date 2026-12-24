@@ -42,6 +42,10 @@ export class Sculpt {
     if (this.disp) d += this.disp[0] * noise3(x * this.disp[1], y * this.disp[1], z * this.disp[1], this.disp[2]);
     this.slot = slot; return d;
   }
+  // how far this spot is inside each colour, in metres. The biggest wins, and where two are level the paint changes
+  paint(x, y, z, w) { if (this.sym) x = Math.abs(x); w[0] = 9; w[1] = w[2] = w[3] = -9; let d = 1e9; for (const o of this.ops) { const e = o.f(x, y, z), k = o.k; let g;
+    if (o.op === 'u') { g = (d - e) * 0.5; const h = k - Math.abs(d - e); d = Math.min(d, e) - (h > 0 ? h * h * 0.25 / k : 0); } else if (o.op === 's') { g = (k * 0.4 - e - d) * 0.5; const h = k - Math.abs(d + e); d = Math.max(d, -e) + (h > 0 ? h * h * 0.25 / k : 0); if (!o.slot) continue; } else if (o.op === 'i') { d = Math.max(d, e); continue; } else g = -e;
+    for (let q = 0; q < 4; q++) if (q === o.slot) { if (g > w[q]) w[q] = g; } else if (-g < w[q]) w[q] = -g; } return w; }
   // res = cells along the longest side. fat = how far (in cells) to swell the shape while finding its skin: thin parts stay whole in a coarse mesh, and the skin still settles on the true surface
   mesh(res = 40, fat = 0) {
     const pad = 0.03 + (this.disp ? this.disp[0] : 0), lo = this.lo.map(v => v - pad), hi = this.hi.map(v => v + pad); const L = Math.max(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]); const s = L / res;
@@ -52,17 +56,17 @@ export class Sculpt {
       const c = this.eval(lo[0] + (bx + 1.5) * s, lo[1] + (by + 1.5) * s, lo[2] + (bz + 1.5) * s); const skip = Math.abs(c) > s * 6;
       for (let z = bz; z < Math.min(nz, bz + B); z++) for (let y = by; y < Math.min(ny, by + B); y++) for (let x = bx; x < Math.min(nx, bx + B); x++) F[x + nx * (y + ny * z)] = skip ? c : this.eval(lo[0] + x * s, lo[1] + y * s, lo[2] + z * s) - fat * s;
     }
-    const idx = new Int32Array(nx * ny * nz).fill(-1), P = [], N = [], W = [], A = [], I = []; const dyi = nx, dzi = nx * ny; const e = s * 0.35, e2 = s * 0.9;
+    const idx = new Int32Array(nx * ny * nz).fill(-1), P = [], N = [], W = [], A = [], I = []; const pw = [0, 0, 0, 0], dyi = nx, dzi = nx * ny; const e = s * 0.35, e2 = s * 0.9;
     for (let z = 0; z < nz - 1; z++) for (let y = 0; y < ny - 1; y++) for (let x = 0; x < nx - 1; x++) {
       const o = x + nx * (y + ny * z); let m = 0; const c = [F[o], F[o + 1], F[o + dyi], F[o + dyi + 1], F[o + dzi], F[o + dzi + 1], F[o + dzi + dyi], F[o + dzi + dyi + 1]]; for (let i = 0; i < 8; i++) if (c[i] < 0) m |= 1 << i; if (m === 0 || m === 255) continue;
       let px = 0, py = 0, pz = 0, n = 0;
       for (let i = 0; i < 8; i++) for (const b of [1, 2, 4]) { const j = i | b; if (j === i) continue; if ((c[i] < 0) === (c[j] < 0)) continue; const t = c[i] / (c[i] - c[j]); px += (i & 1) + (b === 1 ? t : 0); py += ((i >> 1) & 1) + (b === 2 ? t : 0); pz += ((i >> 2) & 1) + (b === 4 ? t : 0); n++; }
       let wx = lo[0] + (x + px / n) * s, wy = lo[1] + (y + py / n) * s, wz = lo[2] + (z + pz / n) * s;
       let gx, gy, gz, gl, d0; for (let it = 0; it < 2; it++) { d0 = this.eval(wx, wy, wz); gx = this.eval(wx + e, wy, wz) - this.eval(wx - e, wy, wz); gy = this.eval(wx, wy + e, wz) - this.eval(wx, wy - e, wz); gz = this.eval(wx, wy, wz + e) - this.eval(wx, wy, wz - e); gl = len3(gx, gy, gz) || 1; gx /= gl; gy /= gl; gz /= gl; if (it === 0) { const mv = Math.max(-s * 0.5, Math.min(s * 0.5, d0)); wx -= gx * mv; wy -= gy * mv; wz -= gz * mv; } }
-      this.eval(wx - gx * e * 0.5, wy - gy * e * 0.5, wz - gz * e * 0.5); const sl = this.slot;
+      this.paint(wx - gx * e * 0.5, wy - gy * e * 0.5, wz - gz * e * 0.5, pw); const top = Math.max(pw[0], pw[1], pw[2], pw[3]), pk = 0.25 / s;
       let ao = 0; const u = L * 0.035; for (let i = 1; i <= 4; i++) { const r = u * i; ao += Math.max(0, r - this.eval(wx + gx * r, wy + gy * r, wz + gz * r)) / r * (1.1 - i * 0.2); }
       const lap = (this.eval(wx + e2, wy, wz) + this.eval(wx - e2, wy, wz) + this.eval(wx, wy + e2, wz) + this.eval(wx, wy - e2, wz) + this.eval(wx, wy, wz + e2) + this.eval(wx, wy, wz - e2) - 6 * d0) / e2;
-      idx[o] = P.length / 3; P.push(wx, wy, wz); N.push(gx, gy, gz); W.push(sl === 0 ? 1 : 0, sl === 1 ? 1 : 0, sl === 2 ? 1 : 0, sl === 3 ? 1 : 0); A.push(Math.max(0, 1 - ao * 0.55), Math.max(0, Math.min(1, (lap - 0.15) * 1.1)));
+      idx[o] = P.length / 3; P.push(wx, wy, wz); N.push(gx, gy, gz); for (let i = 0; i < 4; i++) W.push(Math.max(0, 1 + (pw[i] - top) * pk)); A.push(Math.max(0, 1 - ao * 0.55), Math.max(0, Math.min(1, (lap - 0.15) * 1.1)));
     }
     const q = (a, b, c, d, f) => { if (a < 0 || b < 0 || c < 0 || d < 0) return; if (f) I.push(a, b, c, a, c, d); else I.push(a, c, b, a, d, c); };
     for (let z = 1; z < nz - 1; z++) for (let y = 1; y < ny - 1; y++) for (let x = 1; x < nx - 1; x++) { const o = x + nx * (y + ny * z), a = F[o] < 0;
