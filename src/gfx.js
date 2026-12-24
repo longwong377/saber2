@@ -168,7 +168,7 @@ void main(){ oV=vec4(vV,1.);
  { float e=min(vC0,vC1); if(e<.022&&uKiln>-.5) c+=vec3(3.,1.1,.25)*vP.y*vP.y*smoothstep(.022,.0,e); }
 #endif
  if(vP.z>1.5){ // about to strike: lit along the edge, gold if it can be turned aside, red if it cannot
-  float rd=step(3.5,vP.z),k=fract(vP.z),e=1.-max(dot(n,V),0.); vec3 tc=mix(vec3(2.5,1.55,.42),uHarm*3.2+.08,rd); float w=smoothstep(mix(.80,.42,k),mix(1.,.74,k),e); c=mix(c,c*.72,k*.6)+tc*(w*(.55+1.1*k)+.05*k); }
+  float rd=step(3.5,vP.z),k=fract(vP.z),e=1.-max(dot(n,V),0.); vec3 tc=mix(vec3(2.5,1.55,.42),pow(uHarm,vec3(2.2))*3.+vec3(.12,.03,.02),rd); float w=smoothstep(mix(.80,.42,k),mix(1.,.74,k),e); c=mix(c,c*.72,k*.6)+tc*(w*(.55+1.1*k)+.05*k); }
  float fl=vP.z>1.5?0.:clamp(vP.z,0.,1.); { float rm=1.-max(dot(n,V),0.); c=mix(c,c*1.12+vec3(2.3,1.8,1.3)*(.05+1.2*rm*rm),fl*.85); }
  float under=smoothstep(uWater+.05,uWater-.3,vW.y); c=mix(c,uFogC*.5,under*.6);
  oC=vec4(c,emi>0.?.25:1.); oN=vec4(n,vD); }`;
@@ -368,7 +368,7 @@ void main(){ vec2 uv=uv0,c=uv-.5; uv=.5+c*(1.-uKick*.03*dot(c,c)*4.); vec2 p=uPx
  col=tone(col); float l=dot(col,vec3(.25,.65,.1)); { float keep=smoothstep(.1,.34,col.r-max(col.g*1.8,col.b)); col=mix(col,mix(vec3(pow(l,1.15))*vec3(.94,.97,1.06),col*1.08,keep),uMute); } col=mix(vec3(l),col,uSat*(1.-uSlow*.45)); col=col*uGain+uLift*(1.-l); { vec3 s=clamp(col,0.,1.); col=mix(col,s*s*(3.-2.*s),.24); } 
  float v=dot(c,c); col*=1.-v*.34; col=mix(col,col*vec3(.72,.86,1.1),uSlow*.55); col=mix(col,vec3(.55,.03,.02)*(.4+l),clamp(uHurt*mix(1.,.30,step(.02,uFrom.z))*smoothstep(.08,.5,v),0.,.85));
  if(uFrom.z>.01){ vec2 q=c*2.; float s=dot(q,uFrom.xy)/(abs(uFrom.x)+abs(uFrom.y)),e=max(abs(q.x)*smoothstep(-.1,.5,uFrom.x*sign(q.x)),abs(q.y)*smoothstep(-.1,.5,uFrom.y*sign(q.y))); vec2 al=vec2(-uFrom.y,uFrom.x); float nn=texture(uNoise,vec2(dot(uv0,al)*.9,dot(uv0,uFrom.xy)*2.6)+.3).x,n2=texture(uNoise,vec2(dot(uv0,al)*7.,dot(uv0,uFrom.xy)*.7)).y; // one hard stroke of red down the side it came from
-  float d=e-(1.-.17*uFrom.z)+(nn-.5)*.16+(n2-.5)*.09,fa=smoothstep(.05,.45,s),k=min(1.,uFrom.z*2.2)*fa; col=mix(col,vec3(.07,.02,.03),smoothstep(-.022,-.006,d)*k*.85); col=mix(col,uHarm*(.70+.55*n2),smoothstep(-.004,.010,d)*k); col=mix(col,col*vec3(1.,.55,.5),smoothstep(-.42,0.,d)*k*.45); }
+  float d=e-(1.-.085*uFrom.z)+(nn-.5)*.10+(n2-.5)*.06,fa=smoothstep(.05,.45,s),k=min(1.,uFrom.z*2.2)*fa; col=mix(col,vec3(.07,.02,.03),smoothstep(-.022,-.006,d)*k*.85); col=mix(col,uHarm*(.42+.75*n2)*(1.+.5*smoothstep(.05,.0,d)),smoothstep(-.004,.010,d)*k); col=mix(col,col*vec3(1.,.55,.5),smoothstep(-.34,0.,d)*k*.60); }
  if(uSpeed>.01){float an=atan(c.y,c.x);float s=texture(uNoise,vec2(an*1.6,uTime*.9)).x*texture(uNoise,vec2(an*3.1,-uTime*1.3)).y;col+=smoothstep(.38,.47,s)*smoothstep(.20,.5,v)*uSpeed*.085;}
  col+=(fract(sin(dot(gl_FragCoord.xy+fract(uTime)*61.,vec2(12.98,78.23)))*43758.5)-.5)*.022; col=pow(max(col,0.),vec3(1.0)); if(uInkF.w!=0.){ float k=smoothstep(.40,.46,l); if(uInkF.w<0.) k=1.-k; col=mix(vec3(.075,.045,.06),mix(uInkF.rgb,vec3(1.,.96,.86),.45),k); } float bar=step(.5-.5*uBars*.22,abs(c.y)); col*=1.-bar*step(.01,uBars); o=vec4(col*(1.-uFade),1.); }`;
 
