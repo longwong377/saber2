@@ -1,7 +1,7 @@
 // A crowd that keeps time. Every blow lands on the drums of the land you are in, so you can hear it coming.
 // The guns aim together, speak together on the first beat and then have to load; the blades come in one after another between.
 // The deeper the hunt, the more of the drums they play.
-import { v3, hex, clamp, smooth, rnd, UP } from './util.js';
+import { v3, hex, clamp, smooth, rnd } from './util.js';
 import { rhythm, PIECES } from './pieces.js';
 const HOT = hex(0xffe2a8).multiplyScalar(3.4), RED = hex(0xff5a30).multiplyScalar(3.4), _a = v3(), _b = v3();
 export const FLY = 34, AIM = 0.85; // how fast a shot travels, and how long they hold their aim
@@ -18,7 +18,7 @@ export class Crowd {
   // a guest is told of a blow, or of a volley, by whoever leads: how long it has left, by their clock
   hear(f, a, wait) { const g = this.g; if (wait < 0.05 || wait > 4) return; this.inc = this.inc.filter(b => b.f !== f); this.inc.push({ f, p: g.P, a, t0: this.now, land: this.now + wait, gl: 0 }); }
   volley(id, wait, n) { const g = this.g; this.v = { p: g.P, l: [], gone: 1, at: g.time + wait, land: this.now + wait, t0: g.time, n, id, back: 0 }; g.au.play('warn', g.P.pos); }
-  toll(v) { if (v.rang || !v.p.isPlayer || this.g.time < v.at - 0.42) return; v.rang = 1; this.g.fx.ring(_a.copy(v.p.pos).setY(v.p.pos.y + 1.1), UP, 3.4, 0.55, 0.12, 0.42, HOT, 0.8); }
+  toll(v) { if (v.rang || !v.p.isPlayer || this.g.time < v.at - 0.42) return; v.rang = 1; }
   // is that drum still free on this one's account? Then it is taken
   book(p, wait) { const at = this.now + wait; if (Math.abs(at - (p.landAt ?? -9)) < 0.3 || this.v && this.v.p === p && Math.abs(at - this.v.land) < 0.42) return false; p.landAt = at; return true; }
   // seconds from one blow to the next, on the whole
