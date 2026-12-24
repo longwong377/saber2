@@ -7,6 +7,7 @@ import { v3, clamp, smooth, rnd, hex, UP, TAU } from './util.js';
 import { C } from './battle.js';
 import { turn, Echo, Stone } from './powers.js';
 import { reel } from './answers.js';
+import { mates } from './ties.js';
 import { VOWS } from './vows.js';
 import { tm, foes, flat, lord, heal, breathe, aim, spot, hit, limb, wolf, kin, men, burn, chill, act, crescent, bolt, round, drop, rock, twister, light, hang, cloud, gale, chain } from './deeds.js';
 const _a = v3(), _b = v3();
@@ -134,7 +135,7 @@ export function offer(rng, held, { n = 3, rare = false, school = '', no = null, 
   const c = {}, sch = {}; for (const h of held) { c[h.id] = Math.max(c[h.id] || 0, h.lv || 1); const k = V[h.id]?.k; if (k) sch[k] = (sch[k] || 0) + 1; } const str = held.filter(h => V[h.id]?.go).length, out = [];
   let pool = VERSES.filter(v => !no?.has(v.id) && (v.one ? !c[v.id] : (c[v.id] || 0) < 3) && (!v.need || WITH[v.need]) && (held.length > 2 || !v.sign && v.k !== 'dark') && !(plain && (!v.go || v.way))); if (pool.length < n) pool = VERSES.filter(v => !v.sign && !v.need && !v.way && v.k !== 'dark');
   for (const id of first.slice(0, 1)) { const v = pool.find(q => q.id === id); if (v) { out.push(v); pool = pool.filter(q => q !== v && !(v.sign && q.sign)); } }
-  while (out.length < n && pool.length) { const must = !out.length && str < 2; let tot = 0; const w = pool.map(v => { const x = must && !v.go ? 0 : (rare ? [0.15, 1, 1.4] : [1, 0.55, 0.16])[v.r] * (1 + 0.22 * Math.min(4, sch[v.k] || 0)) * (v.k === 'dark' ? 0.4 : v.sign ? 0.8 : v.held ? 0.8 : 1) * (c[v.id] ? 1.5 : 1) * (v.k === school ? 7 : 1); tot += x; return x; }); let x = rng.f() * tot, i = 0; while (i < w.length - 1 && (x -= w[i]) > 0) i++; const v = pool[i]; out.push(v); pool = pool.filter(q => q !== v && !(v.sign && q.sign) && !(v.k === 'dark' && q.k === 'dark')); }
+  while (out.length < n && pool.length) { const must = !out.length && str < 2; let tot = 0; const w = pool.map(v => { const x = must && !v.go ? 0 : (rare ? [0.15, 1, 1.4] : [1, 0.55, 0.16])[v.r] * (1 + 0.22 * Math.min(4, sch[v.k] || 0)) * (v.k === 'dark' ? 0.4 : v.sign ? 0.8 : v.held ? 0.8 : 1) * (c[v.id] ? 1.5 : mates(v.id).some(([m]) => c[m]) ? 2.4 : 1) * (v.k === school ? 7 : 1); tot += x; return x; }); let x = rng.f() * tot, i = 0; while (i < w.length - 1 && (x -= w[i]) > 0) i++; const v = pool[i]; out.push(v); pool = pool.filter(q => q !== v && !(v.sign && q.sign) && !(v.k === 'dark' && q.k === 'dark')); }
   /* early on, one of the three is always a different way to fight. The rest of the hunt is built round it */ if (!plain && held.length > 0 && held.length < 6 && !rare && !held.some(h => V[h.id]?.way) && !out.some(v => v.way)) { const l = pool.filter(v => v.way), own = l.filter(v => v.k === school || sch[v.k]), q = own.length ? own : l; if (q.length) out[out.length - 1] = q[Math.min(q.length - 1, rng.f() * q.length | 0)]; }
   return rng.shuffle ? rng.shuffle(out) : out; }
 

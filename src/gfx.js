@@ -180,9 +180,12 @@ void main(){ oV=vec4(vV,1.); float uX=2.;
  if(any(lessThan(vC,vec4(0.)))) discard;
 #endif
  
+float hol=0.;
 #ifdef WHOLE
- if(uKiln>-.5&&uSee.w>.5){ // uSee is where you stand: what crowds the eye melts away in front of you
-  vec3 e=uSee.xyz-uCam,q=vW-uCam; float L=length(e),t=dot(q,e)/max(L,.01),tt=uSee.w>1.5?min(t,7.)*1.55:t; if(uSee.w>1.9&&!gl_FrontFacing&&t<L+9.&&length(q-e*(t/max(L,.01)))<.6+max(t,0.)*.75) discard; /* a great one is hollow to the eye wherever you are behind it */ if(t<L-.7){ if(!gl_FrontFacing&&vC.x>1e5&&t<3.) discard; float r=length(q-e*(t/max(L,.01))); float k=max(smoothstep(.35+tt*.34,.1+tt*.22,r),smoothstep(uSee.w>1.1&&uSee.w<1.5?4.6:2.5,uSee.w>1.1&&uSee.w<1.5?2.7:1.3,length(q))); if(k>.02&&fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))<k*.97) discard; } }
+ if(uKiln>-.5&&uSee.w>1.9){ // a great one is cut open like paper: one clean hole with an inked edge, and flat colour inside
+  vec3 e=uSee.xyz-uCam,q=vW-uCam; float L=length(e),t=dot(q,e)/max(L,.01),r=length(q-e*(t/max(L,.01))); if(!gl_FrontFacing&&t<L+9.&&r<.6+max(t,0.)*.75) discard; float a=atan(q.y-e.y*t/L,q.x-e.x*t/L+q.z-e.z*t/L),R=(.45+.42*min(t,7.))*mix(.3,1.,clamp((L-.15-t)/2.4,0.,1.))*(1.+.05*sin(a*5.)+.03*sin(a*11.+1.)); if(t<L-.15){ if(r<R||length(q)<1.9) discard; if(r<R+.035+.016*t) hol=1.; } if(hol<.5&&!gl_FrontFacing) hol=2.; }
+ else if(uKiln>-.5&&uSee.w>.5){ // uSee is where you stand: what crowds the eye melts away in front of you
+  vec3 e=uSee.xyz-uCam,q=vW-uCam; float L=length(e),t=dot(q,e)/max(L,.01),tt=uSee.w>1.5?min(t,7.)*1.55:t; if(t<L-.7){ if(!gl_FrontFacing&&vC.x>1e5&&t<3.) discard; float pr=1.5*smoothstep(3.2,1.6,L); /* the eye is pressed against something */ float r=length(q-e*(t/max(L,.01))); float k=max(smoothstep(.35+tt*.34,.1+tt*.22,r),smoothstep((uSee.w>1.1&&uSee.w<1.5?4.6:2.5)+pr,(uSee.w>1.1&&uSee.w<1.5?2.7:1.3)+pr,length(q))); if(k>.02&&fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))<k*.97) discard; } }
 #endif
 #ifdef CLOTH
  { float d=length(vW-uCam),k=smoothstep(2.1,.9,d); if(k>.02&&fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))<k) discard; } // a cloak that sweeps past the eye
@@ -245,11 +248,12 @@ void main(){ oV=vec4(vV,1.); float uX=2.;
  { float e=min(min(vC.x,vC.y),min(vC.z,vC.w)); if(e<.022&&uKiln>-.5) c+=vec3(3.,1.1,.25)*vP.y*vP.y*smoothstep(.022,.0,e); }
 #endif
  if(vP.z>1.5){ // about to strike: lit along the edge, gold if it can be turned aside, red if it cannot
-  float rd=step(3.5,vP.z),k=fract(vP.z),e=1.-max(dot(n,V),0.); vec3 tc=mix(vec3(2.5,1.55,.42),pow(uHarm,vec3(2.2))*3.+vec3(.12,.03,.02),rd); float w=smoothstep(mix(.80,.42,k),mix(1.,.74,k),e); c=mix(c,c*.72,k*.6)+tc*(w*(.55+1.1*k)+.05*k); }
+  float rd=step(3.5,vP.z),k=fract(vP.z),e=1.-max(dot(n,V),0.); vec3 tc=mix(vec3(2.5,1.55,.42),pow(uHarm,vec3(2.2))*3.+vec3(.12,.03,.02),rd); float w=smoothstep(mix(.84,.60,k),mix(1.,.88,k),e); c=mix(c,c*.72,k*.5)+tc*(w*(.55+1.0*k)+.015*k); }
  if(vP.z<-.01&&vP.z>-.5){ float e=1.-max(dot(n,V),0.); vec3 rc=1.8*mix(vec3(1.),1.-uSunC/max(max(uSunC.r,max(uSunC.g,uSunC.b)),.01),.42); c=mix(c,rc,smoothstep(.68,.88,e)*-vP.z*2.3); } // you, so that you never lose yourself
  if(vP.z<-.5){ float e=1.-max(dot(n,V),0.); c=mix(c,vec3(2.1,1.75,1.15),smoothstep(.66,.84,e)*.85); } // the one you hold in your eye
  float fl=vP.z>1.5?0.:clamp(vP.z,0.,1.); { float rm=1.-max(dot(n,V),0.); c=mix(c,c*1.12+vec3(2.3,1.8,1.3)*(.05+1.2*rm*rm),fl*.85); }
  float under=smoothstep(uWater+.05,uWater-.3,vW.y); c=mix(c,uFogC*.5,under*.6);
+ if(hol>1.5) c=uFogC*.5+vec3(.07,.055,.045); else if(hol>.5) c=vec3(.03,.02,.03);
  oC=vec4(c,emi>0.?.25:1.); oN=vec4(n,vD); }`;
 const DEPTH_FS = /*glsl*/`precision highp float; in vec4 vC; flat in vec4 vP;
 #ifdef LEAF
@@ -294,7 +298,7 @@ export const pal = (n) => { const r = palIdx[n]; if (r === undefined) throw new 
 // how soon a shape may be drawn plainer. The eye is where the picture is taken from
 // the near shadow map as last drawn. A shadow falls straight down the light, so what stands wholly inside it is never looked up in the far one
 export const NEAR = { m: new Float32Array(16), r: 22, on: 0 };
-export const LOD = { k: 1, x: 0, y: 0, z: 0 };
+export const LOD = { k: 1, own: 1, x: 0, y: 0, z: 0 };
 const STRIDE = 28; // a clip plane is kept as two numbers, so a piece may have four of them
 const fold = (a, o, p) => { if (!p) { a[o] = 8390656; a[o + 1] = 1e6; return; } let x = p[0], y = p[1], z = p[2]; const l = Math.sqrt(x * x + y * y + z * z) || 1, k = 1 / (Math.abs(x) + Math.abs(y) + Math.abs(z) || 1); x *= k; y *= k; if (z < 0) { const u = (1 - Math.abs(y)) * (x >= 0 ? 1 : -1), v = (1 - Math.abs(x)) * (y >= 0 ? 1 : -1); x = u; y = v; } a[o] = Math.round((x + 1) * 2047.5) * 4096 + Math.round((y + 1) * 2047.5); a[o + 1] = p[3] / l; };
 // The same shape with fewer faces: corners that share a small box become the one nearest their middle. Only the list of faces is new, the corners are shared.
@@ -481,7 +485,7 @@ function noiseTex() { const n = 256, d = new Uint8Array(n * n * 4), r = new Rng(
   const t = new THREE.DataTexture(d, n, n); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return t; }
 
 // how sharp the picture is, how much is thinned out, and what a frame then costs beside the best one
-const STEPS = [[1, 0, 1], [0.92, 0, 0.87], [0.85, 0, 0.76], [0.78, 0, 0.66], [0.74, 1, 0.58], [0.7, 2, 0.51], [0.7, 3, 0.47], [0.63, 3, 0.4], [0.56, 3, 0.33], [0.5, 3, 0.28]];
+const STEPS = [[1, 0, 1, 1], [0.92, 0, 0.87, 0.9], [0.85, 0, 0.76, 0.78], [0.78, 0, 0.66, 0.68], [0.74, 1, 0.58, 0.6], [0.7, 2, 0.51, 0.54], [0.7, 3, 0.47, 0.5], [0.63, 3, 0.4, 0.46], [0.56, 3, 0.33, 0.44], [0.5, 3, 0.28, 0.42]]; // sharpness, what is left out, what it costs, and how near the plain shapes come
 export class Gfx {
   constructor(canvas) {
     const r = this.r = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance', stencil: false, depth: false }); r.autoClear = false; r.outputColorSpace = THREE.LinearSRGBColorSpace; r.info.autoReset = false; r.setPixelRatio(1);
@@ -509,7 +513,7 @@ export class Gfx {
     const s = base * this.scale; const W = this.W = Math.max(64, Math.round(w * s)), H = this.H = Math.max(64, Math.round(h * s)); this.main.setSize(W, H); this.comp.setSize(W, H); this.hist.forEach(t => t.setSize(this.taa ? W : 4, this.taa ? H : 4)); this.fresh = 1; const mb = this.blurOn(); this.mb.setSize(mb ? W : 4, mb ? H : 4); this.vel.setSize(mb ? W : 4, mb ? H : 4); this.tile.setSize(mb ? Math.ceil(W / 14) : 4, mb ? Math.ceil(H / 14) : 4); this.reU.uPx.value.set(1 / W, 1 / H); this.rays.setSize(W >> 2, H >> 2); let a = W, b = H; this.dn.forEach((t, i) => { a = Math.max(2, a >> 1); b = Math.max(2, b >> 1); t.setSize(a, b); if (i < 5) this.up[i].setSize(a, b); }); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); this.pComp.u.uPx.value.set(1 / W, 1 / H); this.pFin.u.uPx.value.set(1 / W, 1 / H); this.fxU.uPx.value.set(1 / W, 1 / H); this.pComp.u.uInkW.value = Math.max(1, H / 900) * (this.taa ? 1.2 : 1); this.pComp.u.uInkA.value = this.taa ? 1.35 : 1; }
   blurOn() { return this.blur > 0.01 && (this.quality === 'high' || this.quality === 'ultra'); }
   setBlur(v) { this.blur = v; this.resize(); }
-  setQuality(q) { this.quality = q; this.pace = null; LOD.k = q === 'low' ? 0.45 : q === 'medium' ? 0.62 : 1; this.taa = q === 'low' ? 0 : 1; this.wantV = this.taa; this.pComp.u.uCon.value = q === 'low' || q === 'medium' ? 0 : 1;  this.scale = 1; this.thin = 0; this.shadows(); this.pComp.u.uAO.value = q === 'low' || q === 'medium' ? 0 : 1; this.resize(); }
+  setQuality(q) { this.quality = q; this.pace = null; LOD.k = LOD.own = q === 'low' ? 0.45 : q === 'medium' ? 0.62 : 1; this.taa = q === 'low' ? 0 : 1; this.wantV = this.taa; this.pComp.u.uCon.value = q === 'low' || q === 'medium' ? 0 : 1;  this.scale = 1; this.thin = 0; this.shadows(); this.pComp.u.uAO.value = q === 'low' || q === 'medium' ? 0 : 1; this.resize(); }
   shadows(v = this.shad) { this.shad = v; const on = v === 'off' ? 0 : v === 'high' || v === 'low' ? 1 : this.quality === 'low' ? 0.75 : 1; G.uShadow.value = on; } // 0.75: the plain picture. Only what stands near you throws a shadow, drawn every other frame, so that nothing floats
   light(p, color, radius, power = 1) { this.lights.push([p.x, p.y, p.z, radius, color.r * power, color.g * power, color.b * power, 0]); }
   // the same question for a shape by its own frame: its middle c and its size r
@@ -560,7 +564,7 @@ export class Gfx {
     else if (slow && !(P.lock && Math.abs(md - P.lock) < 1.2)) { if (++P.bad > 1 || md > G_ * 1.8) { P.bad = 0; P.tried = 0; if (P.cl > 0 && o < floor) { P.i = P.top = o + 1; P.cl = 0; P.hold = 8; P.up = 0; P.wait = Math.min(300, P.wait * 2); } else if (o >= floor) { if (floor < last) { P.ease = Math.min(16.7, G_ * 2); P.i = Math.max(0, o - 3); P.top = 0; P.hold = 20; } } else { const c = STEPS[o][2] * G_ / md; let n = o + 1; while (n < floor && STEPS[n][2] > c && n < o + 4) n++; P.i = n; P.top = o + 1; P.hold = 25; P.up = 0; } } }
     else { P.bad = 0; if (md < G_ * 1.055 && hi < G_ * 1.14 && o > 0 && P.hold < 0) { const n = o - 1; if (n >= P.top || (P.up = (P.up || 0) + 1) > P.wait) { P.i = n; P.cl = 3; if (n < P.top) { P.top = n; P.up = 0; P.hold = 6; } } } }
     this._step(o); }
-  _step(o) { const P = this.pace; if (o !== P.i) { const q = STEPS[P.i]; this.thin = q[1]; if (Math.abs(q[0] - this.scale) > 0.01) { this.scale = q[0]; this.resize(); } this.onPace?.(); } }
+  _step(o) { const P = this.pace; if (o !== P.i) { const q = STEPS[P.i]; this.thin = q[1]; LOD.k = Math.min(LOD.own, Math.max(0.42, LOD.own * q[3])); if (Math.abs(q[0] - this.scale) > 0.01) { this.scale = q[0]; this.resize(); } this.onPace?.(); } }
   // the grass is sown in no order, so a part of it is still the whole field, only thinner. It comes and goes a little at a time
   _turf(dt) { const T = [1, 0.72, 0.5, 0.34][this.thin || 0], w = { auto: T, full: 1, thin: 0.42, none: 0 }[this.turf] ?? T; if ((this.tfT = (this.tfT || 0) - dt) < 0) { this.tfT = 1; this.tf_ = this.scene.children.filter(o => o.geometry?.attributes.aO && o.geometry.attributes.aR); } if (!this.tf_?.length) { this.tfK = w; return; } const k = this.tfK ?? w, d = Math.max(-dt * 0.5, Math.min(dt * 0.5, w - k)); this.tfK = k + d; for (const o of this.tf_) { const n = Math.round(o.geometry.attributes.aO.count * this.tfK); o.geometry.instanceCount = n; o.visible = n > 0; } }
   // which shadows are thrown: 0 all of them, 3 only the big ones out there

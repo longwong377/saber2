@@ -4,6 +4,7 @@
 // Or you hold on. Every bar is louder than the last, and the howl at the end of all of it is the loudest thing there is.
 import { v3, UP, rnd, clamp, damp, smooth } from './util.js';
 import { C } from './battle.js';
+import { sung, beside } from './ties.js';
 import { V, INK, FIRST, lean } from './verses.js';
 import { strokes } from './signs.js';
 export const LINE = 12, BARS = [0, 4, 7, 11], ENDS = [4, 7, 11, 12];
@@ -29,7 +30,7 @@ export const written = (r) => (r?.song || []).filter(Boolean), learnt = (r) => [
 // put a verse down on a note. The same one again goes deeper. Whatever stood there moves to the next free note, if there is one
 export function jot(r, v, i) { const s = r.song, q = s[i]; if (q?.id === v.id) { if (q.lv < v.max) q.lv++; return -1; } const e = q ? s.findIndex((x, j) => !x && j < r.open) : -1; if (e >= 0) s[e] = q; s[i] = { id: v.id, lv: 1, t: r.land || '' }; return e; }
 // where it would go if you said nothing: deeper, if you have it. Else the first that is free. Else the quietest
-export function best(r, v) { const s = r.song, n = r.open, j = s.findIndex((q, i) => q?.id === v.id && q.lv < v.max && i < n); if (j >= 0) return j; const e = s.findIndex((q, i) => !q && i < n); if (e >= 0) return e; const k = loud(s, n); let b = 0; for (let i = 1; i < n; i++) if (k[i] < k[b] && !V[s[i].id].sign || V[s[b].id].sign) b = i; return b; }
+export function best(r, v) { const s = r.song, n = r.open, j = s.findIndex((q, i) => q?.id === v.id && q.lv < v.max && i < n); if (j >= 0) return j; const t = beside(s, v.id, n); if (t >= 0) return t; const e = s.findIndex((q, i) => !q && i < n); if (e >= 0) return e; const k = loud(s, n); let b = 0; for (let i = 1; i < n; i++) if (k[i] < k[b] && !V[s[i].id].sign || V[s[b].id].sign) b = i; return b; }
 // a hunt begins with the one verse the blade already knows
 export const begin = (form) => { const s = blank(); s[2] = { id: FIRST[form] || 'third', lv: 1, t: '' }; return s; };
 
@@ -72,7 +73,7 @@ export class Song {
   // whoever it is meant for: the one you answered, or the nearest you are facing
   who(f) { const p = this.p, t = p.team || 0; if (f?.hurt && f.T && !f.dead && f.team !== t) return f; if (p.tgt && !p.tgt.dead && p.tgt.team !== t) return p.tgt; let b = null, s = 1e9; for (const e of p.g.fighters) { if (e.dead || e.team === t || e.T.thing) continue; const d = e.pos.distanceTo(p.pos); if (d > 24) continue; const q = d * (1.5 - _a.subVectors(e.pos, p.pos).setY(0).normalize().dot(p.FF) * 0.5); if (q < s) { s = q; b = e; } } return b; }
   // the note sounds, and what is written on it happens
-  say(i, f, o = {}) { const p = this.p, g = p.g; let q = this.s[i], v = q && V[q.id], k = this.k[i] * (o.m || 1); if (!v && p.thread) for (let j = i - 1; j >= 0; j--) if (V[this.s[j]?.id]?.go) { q = this.s[j]; v = V[q.id]; k = this.k[j] * 0.5; break; } if (this.mine && !o.mute) g.au.sing?.(i, q?.t, k, undefined, v?.k); if (!v) { if (!o.echo) g.fx.ring(p.center(v3()), UP, 0.3, 1.8, 0.4, 0.3, C.gold, 0.7); return; } const e = this.who(f), c = v.go && e ? e.center(v3()).setY(e.pos.y + Math.min(5, (e.h || 1.8)) + 0.75) : p.center(v3()).setY(p.pos.y + 2.5); stamp(g, v, c, k); if (v.go) g.after(o.now ? 0 : 0.07, () => { if (!p.dead && !p.away) v.go(p, e && !e.dead ? e : this.who(f), k, v.q(k)); }); else if (v.held && o.howl) this.pulse(v, k); }
+  say(i, f, o = {}) { const p = this.p, g = p.g; let q = this.s[i], v = q && V[q.id], k = this.k[i] * (o.m || 1); if (!v && p.thread) for (let j = i - 1; j >= 0; j--) if (V[this.s[j]?.id]?.go) { q = this.s[j]; v = V[q.id]; k = this.k[j] * 0.5; break; } if (this.mine && !o.mute) g.au.sing?.(i, q?.t, k, undefined, v?.k); if (!v) { if (!o.echo) g.fx.ring(p.center(v3()), UP, 0.3, 1.8, 0.4, 0.3, C.gold, 0.7); return; } const e = this.who(f), c = v.go && e ? e.center(v3()).setY(e.pos.y + Math.min(5, (e.h || 1.8)) + 0.75) : p.center(v3()).setY(p.pos.y + 2.5); stamp(g, v, c, k); if (v.go) g.after(o.now ? 0 : 0.07, () => { if (!p.dead && !p.away) v.go(p, e && !e.dead ? e : this.who(f), k, v.q(k)); }); if (v.go && !o.echo) sung(p, i, e, o.m || 1, this); else if (v.held && o.howl) this.pulse(v, k); }
   // the signs: what the neighbours do when this one is sung
   signs(i, f, h) { const g = this.g, id = this.s[i]?.id, go = (j, t) => { if (this.s[j] && j < (h ? this.hw?.at.length ?? this.len : this.len) && V[this.s[j].id].go) g.after(t, () => { this.hot[j] = 1; this.say(j, f, { echo: 1, howl: h }); }); }; if (id === 'repeat') for (let j = Math.max(0, i - 3), n = 1; j < i; j++, n++) go(j, n * 0.15); if (id === 'chord') { go(i - 1, 0.1); go(i + 1, 0.16); } if (id === 'grace' && !h) g.after(0.26, () => { if (this.n === i + 1 && this.n < this.len && !this.hw && !this.p.dead) this.sing(f); }); }
   // a verse that is only awake still has a voice when all of it is sung

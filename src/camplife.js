@@ -2,12 +2,13 @@
 import { Rng, hashStr, clamp } from './util.js';
 import { RELICS } from './verses.js';
 import { ENDS } from './song.js';
+import { newMan, RANKS, ROLES } from './pack.js';
 export const campDef = () => ({ spent: 0, own: [], hunt: [], meal: null, story: [], jobs: [], jday: 0, sold: {}, seen: 0, treats: 0, temper: {}, wins: {}, count: {}, heal: [] });
 export const campOf = (s) => { const d = campDef(); if (!s.camp || typeof s.camp !== 'object') s.camp = d; for (const k in d) if (s.camp[k] === undefined || s.camp[k] === null) s.camp[k] = d[k]; return s.camp; };
 
 // ---------------------------------------------------------------- how it grows
 // [id, how much life it takes, name, what it is good for]. Each time there is enough, you say which of the next two goes up
-export const GROWS = [['table', 4, 'A long table', 'Supper costs a third less'], ['tents', 8, 'More tents', 'Wounds close twice as fast'], ['forge', 12, 'The clay wolf', 'The smith asks a fifth less'], ['lamps', 16, 'Lanterns', 'Something to walk home to'], ['wagon', 21, "The trader's wagon", 'Everything on it is a fifth cheaper'], ['awning', 26, 'Shade', 'Somewhere to sit out the noon'], ['drums', 32, 'Drums', 'Hunts begin with a call half paid'], ['banners', 38, 'Banners', 'You keep a tenth more echoes'], ['yurt', 46, 'A round house for the sick', 'One of them gets well for nothing'], ['strings', 55, 'Lights on strings', 'They will dance under these'], ['gate', 66, 'A gate of tusks', 'So the dead can find the door'], ['more', 80, 'A second row of tents', 'Room for whoever is left']];
+export const GROWS = [['table', 4, 'A long table', 'Supper costs a third less'], ['tents', 8, 'More tents', 'Wounds close twice as fast'], ['forge', 12, 'The clay wolf', 'The smith asks a fifth less'], ['lamps', 16, 'Lanterns', 'Once a hunt, you can ask for other roads'], ['wagon', 21, "The trader's wagon", 'Everything on it is a fifth cheaper'], ['awning', 26, 'Shade', 'Someone hums under it. Your second verse can be tied to your first'], ['drums', 32, 'Drums', 'Hunts begin with a call half paid'], ['banners', 38, 'Banners', 'You keep a tenth more echoes'], ['yurt', 46, 'A round house for the sick', 'One of them gets well for nothing'], ['strings', 55, 'Lights on strings', 'They dance to the ties you have found. Those hit a quarter harder'], ['gate', 66, 'A gate of tusks', 'Every hunt, one of the dead walks with you'], ['more', 80, 'A second row of tents', 'Ten walk with you, not eight']];
 // what stands. Old saves keep what they had
 const stands = (s) => { const c = campOf(s); return c.got ||= GROWS.filter(q => q[1] <= (c.seen || 0)).map(q => q[0]); };
 export const owed = (s) => Math.min(GROWS.length, GROWS.filter(q => q[1] <= growth(s)).length) - stands(s).length;
@@ -15,6 +16,10 @@ export const nextTwo = (s) => { const g = stands(s); return GROWS.filter(q => !g
 export const raise = (s, id) => { const g = stands(s), q = GROWS.find(x => x[0] === id); if (!g.includes(id)) { g.push(id); tell(s, LINES.built(q[2]), 'built'); } };
 export function growth(s) { const c = campOf(s), b = s.best || {}; let rel = 0; for (const id of s.own || []) rel += RELICS.find(r => r.id === id)?.cost || 0; return Math.floor(c.spent / 15 + rel / 15 + (b.hunts || 0) * 2 + (b.hunt || 0) * 1.5 + (b.won || 0) * 10 + (b.kills || 0) / 400); }
 export const has = (s, id) => stands(s).includes(id);
+// the other ways to fight, one at a time: each hunt you come home from opens the next
+const OPENS = { sandbox: 0, ladder: 1, endless: 2, front: 3, war: 4 };
+export const isOpen = (s, k) => (s.best?.hunts || 0) + (s.best?.won ? 9 : 0) >= (OPENS[k] ?? 0);
+export const opened = (s) => Object.keys(OPENS).find(k => OPENS[k] && OPENS[k] === (s.best?.hunts || 0) && !s.best?.won);
 export const nextGrow = (s) => nextTwo(s)[0] || null;
 
 // ---------------------------------------------------------------- the trader
@@ -48,7 +53,9 @@ export const temperCost = (n, s) => Math.round(([20, 35, 55, 80, 120][n] ?? 0) *
 export function temper(s, form) { const c = campOf(s), n = c.temper[form] || 0; if (n >= TEMPER_MAX || s.echo < temperCost(n, s)) return false; s.echo -= temperCost(n, s); c.spent += temperCost(n); c.temper[form] = n + 1; return true; }
 
 // what all of it does once you are out there. run.camp is written when the hunt begins and lasts until it ends
-export function packUp(s, run) { const c = campOf(s); if (run.single) { run.camp = { hunt: [], meal: null }; return run; } run.camp = { hunt: c.hunt.splice(0), meal: c.meal, drum: has(s, 'drums') ? 1 : 0, ban: has(s, 'banners') ? 1 : 0 }; c.meal = null; if (run.camp.hunt.includes('gust')) run.wind++; if (run.camp.hunt.includes('luck')) run.rerolls++; { const q = run.song?.find(Boolean), n = run.camp.hunt.filter(x => x === 'oil').length; if (q && n) q.lv = Math.min(3, q.lv + n); } return run; }
+// one of the names in the ground, in the clothes they are remembered in
+function shade(s) { const l = (s.pack?.graves || []).filter(q => !q.kin && ROLES[q.role]); if (!l.length) return null; const q = l[Math.random() * l.length | 0], m = newMan(new Rng(hashStr('' + q.id)), q.role); return { ...m, id: 'g' + q.id, n: q.n, xp: RANKS[Math.max(1, q.rk || 0)][1], ghost: 1, c: { ...q.c, cape: '#e9e4d6', cloth: '#cfcabd', trim: '#f4efe2', bone: '#ffffff' } }; }
+export function packUp(s, run) { const c = campOf(s); if (run.single) { run.camp = { hunt: [], meal: null }; return run; } run.camp = { hunt: c.hunt.splice(0), meal: c.meal, drum: has(s, 'drums') ? 1 : 0, ban: has(s, 'banners') ? 1 : 0, lamp: has(s, 'lamps') ? 1 : 0, awn: has(s, 'awning') ? 1 : 0, str: has(s, 'strings') ? 1 : 0, more: has(s, 'more') ? 1 : 0, ghost: has(s, 'gate') ? shade(s) : null }; c.meal = null; if (run.camp.hunt.includes('gust')) run.wind++; if (run.camp.hunt.includes('luck')) run.rerolls++; { const q = run.song?.find(Boolean), n = run.camp.hunt.filter(x => x === 'oil').length; if (q && n) q.lv = Math.min(3, q.lv + n); } return run; }
 // what supper put in your head, while it is still there
 export const taste = (run) => run.stage < 3 && !run.single ? MEAL[run.camp?.meal]?.sc || '' : '';
 export function boons(P, run, save) { const b = run.camp || {}, h = b.hunt || [], n = (id) => h.filter(x => x === id).length; const c = campOf(save); P.bark = n('bark'); P.dashN = 2 + n('boots'); P.dashes = P.dashN; if (n('root')) run.sung = ENDS.filter(e => e <= run.open)[n('root') - 1 + (run.sung ? ENDS.indexOf(run.sung) + 1 : 0)] ?? run.sung; if (n('marrow')) P.on('parry', (p, f) => { const w = p.g.wolves.find(q => q.owner === p && !q.dead && !q.down && !q.ridden); if (w && f && !f.dead && f.team === 1) { w.tgt = w.ord = f; w.cool = 0; } }); P.temper = c.temper; tempered(P, c.temper[run.form || save.look.form] || 0); }

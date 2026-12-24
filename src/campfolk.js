@@ -47,9 +47,9 @@ export class Folk extends Mate {
   constructor(camp, man, x, z, o = {}) { super(camp.g, ROLES[man.role].t, x, z, 0, { man, quiet: true, yaw: o.yaw ?? rnd(TAU), wkey: o.keeper }); this.home = camp; this.folk = 1; this.away_ = true; this.sd = (man.id.charCodeAt(man.id.length - 1) * 7 + man.n.length * 3) % 97; this.act = null; this.laugh = 0; this.nod = 0; this.flinch = 0; this.tk = rnd(9); this.greet = rnd(4, 14); this.keeper = o.keeper || null; this.stuck = 0; this.mood = 0; this.said = 0; this.lookT = 0; this.sp = this.T.spd * 0.31 * rnd(0.9, 1.1);
     this.camp = { sfx: (n, p, k) => camp.snd.play(n, p, k), strike: (p, s) => camp.strike(p, s), knock: (p, h) => camp.knock(p, h), beat: () => camp.snd.beatNow() }; }
   // ---- voices with no words in them
-  speak(k = 1) { this.said -= 1 / 60; if (this.said <= 0) { this.said = rnd(0.5, 1.9) / k; this.home.snd.murmur(this.pos, this.man.pitch, this.mood); } }
+  speak(k = 1) { this.said -= 1 / 60; if (this.said <= 0) { this.said = rnd(0.5, 1.9) / k; this.home.snd.murmur(this.pos, this.man.pitch, this.mood, this.man); } }
   // a line to say: the hands, the head and the face go with the words
-  say(t) { this.play = { l: plan(t), t: 0, T: t.length * 0.05 + 0.4, n: 0 }; if (this.fit) this.fit.words = t; }
+  say(t, l) { this.play = { l: plan(t, l?.when), t: 0, T: (l ? l.T : t.length * 0.05) + 0.4, n: 0 }; if (this.fit) this.fit.words = t; }
   go(a) { this.free(); this.act = a; a.t = 0; a.T = a.T ?? rnd(...(PASTIMES[a.k] || [6, 12])); a.go = !a.here; if (a.spot) a.spot.by = this; this.stuck = 0; this.mv = null; if (this.wasSit) { this.wasSit = 0; this.rig.first = true; } return a; }
   free() { const s = this.act?.spot; if (s && s.by === this) s.by = null; this.act = null; }
   // walking there, round whatever is in the way
