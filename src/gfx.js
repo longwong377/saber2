@@ -115,6 +115,9 @@ void main(){ oV=vec4(vV,1.);
  if(uKiln>.5&&uSee.w>.5){ // uSee is where you stand: what crowds the eye melts away in front of you
   vec3 e=uSee.xyz-uCam,q=vW-uCam; float L=length(e),t=dot(q,e)/max(L,.01),tt=uSee.w>1.5?min(t,7.):t; if(t<L-1.){ if(!gl_FrontFacing&&vC0>.999&&vC1>.999&&t<3.) discard; float r=length(q-e*(t/max(L,.01))); float k=max(smoothstep(.35+tt*.34,.1+tt*.22,r),smoothstep(2.5,1.3,length(q))); if(k>.02&&fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))<k*.97) discard; } }
 #endif
+#ifdef CLOTH
+ { float d=length(vW-uCam),k=smoothstep(2.1,.9,d); if(k>.02&&fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))<k) discard; } // a cloak that sweeps past the eye
+#endif
  vec3 n=normalize(vN),V=normalize(uCam-vW); float row=(floor(vP.x)+.5)/${ROWS}.;
  int s=0,s2=-1; float m=vS.x,m2=-9.; if(vS.y>m){m2=m;s2=s;m=vS.y;s=1;}else{m2=vS.y;s2=1;} if(vS.z>m){m2=m;s2=s;m=vS.z;s=2;}else if(vS.z>m2){m2=vS.z;s2=2;} if(vS.w>m){m2=m;s2=s;m=vS.w;s=3;}else if(vS.w>m2){m2=vS.w;s2=3;}
  // where two colours meet: how far off the seam is, in metres, with the wander of a hand in it
