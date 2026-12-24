@@ -4,24 +4,19 @@ Read `CLAUDE.md` first: it says how to talk to the player and how to ship.
 
 ## Where it stands
 
-- Wolfnote is live. Every feature on the old game's list is built, except the
-  space station, which is left out on purpose. `REPORT.md` has the comparison.
-- Nothing is running or unmerged. What is left is in `GAMEPLAN.md`, steps 6 to 9.
+- Wolfnote is live. `GAMEPLAN.md` says what the game is about. Start there.
+- The old game is not a model for this one: not for its looks, and not as a list of
+  features to match. An earlier session worked that way, and it was a mistake.
 - **No person has played it.** Scripts have. Treat all feel, sound, difficulty
   and price numbers as first guesses, and believe the player over the code.
 
-## What to do next
+## Not proven
 
-`GAMEPLAN.md` is the full list, in order. Start there.
-
-1. Get the player's notes from playing, and fix those before anything else.
-2. If there are none yet, check what is unproven:
-   - frame rate on a real graphics card
-   - how it sounds. Levels were measured, never heard
-   - co-op over the internet. Only tried with windows on one machine
-   - a real phone, and a real gamepad at the Camp
-   - machines with three or more players
-   - lesson times. A script got full marks every time, so they may be too easy
+- frame rate on a real graphics card
+- how it sounds. Levels were measured, never heard
+- co-op over the internet. Only tried with windows on one machine
+- a real phone, and a real gamepad
+- fights with three or four players
 
 ## What the player wants
 
@@ -44,6 +39,12 @@ are told to refresh.
 
 ## Where the newer things live
 
+- The beat: `crowd.js` (when anybody may strike, and the warning before it). Every blow on its way is in `inc`.
+- The song: `deeds.js` (what a verse can do), `verses.js` (the verses), `song.js` (notes, bars, how loud, the howl),
+  `songpage.js` (writing it), `songhud.js` (on the glass). The camp's book keeps every hunt's song.
+- The last fight: `finale.js`. With friends the leader decides the next bar and tells the rest (`tell`, `heard`);
+  each plays it to their own music and reports back (`poll`, `vote`).
+- Lessons: `lessons.js`. Nothing that `modes.js` imports may import `lessons.js`, `ui.js` or `kinpage.js`.
 - Bosses: `conductor.js`, `echo.js`, `finals.js` (the five last fields), `stage.js`
   (entrances and deaths), `rivals.js` (the Hollow).
 - Music: `orchestra.js` (instruments), `pieces.js` (the tunes), `score.js` (plays them).
@@ -78,6 +79,7 @@ are told to refresh.
 
 ```bash
 npm test                                # quick, no browser
+node --import ./tools/lab-hook.mjs tools/lab-fight.mjs parry:cull:canyon:5 --n 4 --miss 0.15   # a fight, no browser
 node dev/bots/hunt.mjs 7 270 0          # plays a hunt by itself
 node dev/bots/friends.mjs               # three friends, out and home again
 ```
