@@ -8,11 +8,11 @@ export const FLY = 34, AIM = 0.85; // how fast a shot travels, and how long they
 export class Crowd {
   constructor(g) { this.g = g; this.t = 3; this.v = null; this.n = 0; this.now = 0; this.pos = 0; this.dp = 0; this.R = null; this.inc = []; }
   // ---- the beat. The music leads; with no music the field counts for itself
-  tick(dt) { const g = this.g, c = g.au?.place?.(), k = c?.k || (PIECES[g.w.key] ? g.w.key : 'theme'), s = g.mode?.stage ?? 0; const key = k + s + g.players.length; if (this.key !== key) { this.key = key; this.R = rhythm(k, this.every(s)); } const R = this.R, N = R.n * 2; let now, pos; if (c) { now = c.t; pos = c.i; } else { now = g.time; pos = (g.time / R.st) % N; } let d = pos - this.pos; if (d < -N / 2) d += N; this.dp = d > 0 && d < 1 ? d : Math.min(1, dt / R.st); this.pos = pos;
+  tick(dt) { const g = this.g, c = g.au?.place?.(), k = c?.k || (g.finale ? 'last' : PIECES[g.w.key] ? g.w.key : 'theme'), s = g.mode?.stage ?? 0; const key = k + s + g.players.length; if (this.key !== key) { this.key = key; this.R = rhythm(k, this.every(s)); } const R = this.R, N = R.n * 2; let now, pos; if (c) { now = c.t; pos = c.i; } else { now = g.time; pos = (g.time / R.st) % N; } let d = pos - this.pos; if (d < -N / 2) d += N; this.dp = d > 0 && d < 1 ? d : Math.min(1, dt / R.st); this.pos = pos;
     // another tune, or none: the clock jumps, and whatever is on its way jumps with it
     const j = now - this.now - dt; this.now = now; if (Math.abs(j) > 0.25) { for (const b of this.inc) { b.land += j; b.t0 += j; } for (const f of g.fighters) if (f.atk?.land) f.atk.land += j; for (const p of g.players) if (p.landAt !== undefined) p.landAt += j; if (this.v) this.v.land += j; } this.src = c ? 1 : 0;
     // every blow on its way to somebody. The edge is heard before it falls
-    if (this.inc.length) this.inc = this.inc.filter(b => { const l = b.land - now; if (b.f.dead || b.a && b.f.atk !== b.a || !b.a && b.f.stagT > 0 || l < -0.12) return false; if (!b.gl && l < this.ting + (c?.lat || 0)) { b.gl = 1; g.au.play('glint', b.f.pos, 1); } return true; }); }
+    if (this.inc.length) this.inc = this.inc.filter(b => { const l = b.land - now; if (b.off || b.f.dead || b.a && b.f.atk !== b.a || !b.a && !b.fin && b.f.stagT > 0 || l < -0.12) return false; if (!b.gl && l < this.ting + (c?.lat || 0)) { b.gl = 1; g.au.play('glint', b.f.pos, 1); } return true; }); }
   // it has begun
   call(f, wait) { const g = this.g, b = f.inc_ = { f, p: f.tgt, a: f.atk || null, t0: this.now, land: this.now + wait, gl: 0 }; if (b.p?.isPlayer) { this.inc.push(b); g.telegraph(f, wait); } return b.land; }
   // is that drum still free on this one's account? Then it is taken

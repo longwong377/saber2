@@ -12,7 +12,7 @@ const skip = (g) => { const h = g.app?.input?.hit; return h && (h.has('attack') 
 // the way round with the least standing in it
 const clear = (w, f, a0, l) => { let best = l[0], bn = 1e9; for (const [i, o] of l.entries()) { const a = a0 + o[0], x = Math.sin(a) * o[1], z = Math.cos(a) * o[1]; let n = i * 0.4; for (const s of w.statics) { if (s.gone || !(s.fr > 0.3) && !(s.r > 1.5)) continue; const dx = s.x - f.pos.x, dz = s.z - f.pos.z, u = (dx * x + dz * z) / (o[1] * o[1]); if (u < 0.12 || u > 1.08) continue; const m = Math.hypot(dx - x * u, dz - z * u), r = Math.max(s.fr || 0, 0.8) + 1.3; if (m < r) n += 1 + u * 2; } if (n < bn) { bn = n; best = o; } } return best; };
 // one camera move that owns the players it takes, and always gives them back
-function take(g, T, shot, end) {
+export function take(g, T, shot, end) {
   const l = local(g); if (!l.length) return end?.(); const t0 = g.app.now; let over = false; g.scene = 1; const done = () => { if (over) return; over = true; g.scene = 0; for (const p of l) { p.camOverride = null; p.away = p.away0 ?? false; p.camIn = { p: g.gfx.cam.position.clone(), q: g.gfx.cam.quaternion.clone(), t: 0 }; p.inv = Math.max(p.inv, 0.8); } end?.(); };
   for (const p of l) { p.release(); p.act = null; p.away0 = false; p.away = true; p.vel.set(0, 0, 0); p.camOverride = (cam) => { g.gfx.soft = 0.15; const t = g.app.now - t0; if (t >= T || (t > 0.35 && skip(g))) { shot(cam, 1); done(); return; } shot(cam, t / T); const k = g.shk * g.shk; cam.rotateX(Math.sin(t * 40) * 0.025 * k); cam.updateMatrixWorld(); }; }
   g.after(T * 3 + 1, done); return done;

@@ -16,7 +16,7 @@ export class Song {
 }
 
 // the wolf in the sky. It keeps to the left of where you are looking, and is never in a hurry to get there
-export function skywolf(g, dt) { const P = g.P, S = P?.wsong, u = g.gfx.pComp?.u; if (!u || !S) return; const t = g.time - S.full, on = t < 3.4; S.lit = Math.max(0, S.lit - dt * 2.4); const want = P.away || g.scene || P.dead ? 0 : on || S.n || g.combat > 0.2 ? 1 : 0.4; vis = damp(vis, want, 4, dt);
+export function skywolf(g, dt) { const P = g.P, S = P?.wsong, u = g.gfx.pComp?.u; if (!u || !S) return; const t = g.time - S.full, on = t < 3.4; S.lit = Math.max(0, S.lit - dt * 2.4); const want = g.finale?.end ? 1 : P.away || g.scene || P.dead ? 0 : on || S.n || g.combat > 0.2 ? 1 : 0.4; vis = damp(vis, want, 4, dt);
   let o = P.ay + 0.42 - yaw; o = Math.atan2(Math.sin(o), Math.cos(o)); if (Math.abs(o) > 1.4 && !S.n && !on) yaw += o; else if (Math.abs(o) > 0.12) yaw += (o - Math.sign(o) * 0.12) * (1 - Math.exp(-3 * dt)); el = damp(el, clamp(0.265 + (P.ap || 0) * 0.45, 0.19, 0.75), 2, dt);
   const F = on ? smooth(0, 0.25, t) * smooth(3.3, 2.3, t) : 0, big = 1 + 0.42 * (on ? smooth(0, 0.7, t) * smooth(3.4, 2.6, t) : 0), e = Math.max(0.12, el - (big - 1) * 0.11), s = Math.sin(yaw), c = Math.cos(yaw); u.uWfC.value.set(s * Math.cos(e), Math.sin(e), c * Math.cos(e)); u.uWfR.value.set(-c, 0, s); u.uWf.value.set(on ? 12 : S.n, S.lit, F, vis); u.uWg.value.set(on ? 0 : S.fell, clamp((g.time - (S.fallT ?? -9)) / 0.9), on ? t : 0, big); }
 export const nowolf = (gfx) => { const u = gfx.pComp?.u; if (u) { u.uWf.value.w = 0; u.uSk.value.set(0, 9, 0, 0); } vis = hush = 0; };
