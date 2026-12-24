@@ -42,30 +42,34 @@ export class Sculpt {
     if (this.disp) d += this.disp[0] * noise3(x * this.disp[1], y * this.disp[1], z * this.disp[1], this.disp[2]);
     this.slot = slot; return d;
   }
+  // which parts matter near one spot: a part so far from everything that no point within `r` can feel it is left out. Same answer, a fraction of the sums. The sums are generous (2.4 times the reach), and every shape in the game was checked to come out bit for bit as it did without
+  close(x, y, z, r, out) { if (this.sym) x = Math.abs(x); const ops = this.ops, m = r * 2.4; let d = 1e9, n = 0; for (let i = 0; i < ops.length; i++) { const o = ops[i], op = o.op; if (op === 'paint') continue; const e = o.f(x, y, z), k = o.k; if (op === 'u') { if (e - d > k + m) continue; const h = k - Math.abs(d - e); d = Math.min(d, e) - (h > 0 ? h * h * 0.25 / k : 0); } else if (op === 's') { if (d + e > k + m) continue; const h = k - Math.abs(d + e); d = Math.max(d, -e) + (h > 0 ? h * h * 0.25 / k : 0); } else { if (d - e > m) continue; d = Math.max(d, e); } out[n++] = o; } out.length = n; return d; }
+  at(ops, x, y, z) { if (this.sym) x = Math.abs(x); let d = 1e9; for (let i = 0; i < ops.length; i++) { const o = ops[i], e = o.f(x, y, z), op = o.op; if (op === 'u') { const k = o.k, h = k - Math.abs(d - e); d = Math.min(d, e) - (h > 0 ? h * h * 0.25 / k : 0); } else if (op === 's') { const k = o.k, m = -e, h = k - Math.abs(d - m); d = Math.max(d, m) + (h > 0 ? h * h * 0.25 / k : 0); } else d = Math.max(d, e); } if (this.disp) d += this.disp[0] * noise3(x * this.disp[1], y * this.disp[1], z * this.disp[1], this.disp[2]); return d; }
   // how far this spot is inside each colour, in metres. The biggest wins, and where two are level the paint changes
   paint(x, y, z, w) { if (this.sym) x = Math.abs(x); w[0] = 9; w[1] = w[2] = w[3] = -9; let d = 1e9; for (const o of this.ops) { const e = o.f(x, y, z), k = o.k; let g;
     if (o.op === 'u') { g = (d - e) * 0.5; const h = k - Math.abs(d - e); d = Math.min(d, e) - (h > 0 ? h * h * 0.25 / k : 0); } else if (o.op === 's') { g = (k * 0.4 - e - d) * 0.5; const h = k - Math.abs(d + e); d = Math.max(d, -e) + (h > 0 ? h * h * 0.25 / k : 0); if (!o.slot) continue; } else if (o.op === 'i') { d = Math.max(d, e); continue; } else g = -e;
     for (let q = 0; q < 4; q++) if (q === o.slot) { if (g > w[q]) w[q] = g; } else if (-g < w[q]) w[q] = -g; } return w; }
   // res = cells along the longest side. fat = how far (in cells) to swell the shape while finding its skin: thin parts stay whole in a coarse mesh, and the skin still settles on the true surface
   mesh(res = 40, fat = 0) {
+    const own = this.eval !== Sculpt.prototype.eval; if (own) this.at = (q, x, y, z) => this.eval(x, y, z); // clay with its own way of measuring keeps it
     const pad = 0.03 + (this.disp ? this.disp[0] : 0), lo = this.lo.map(v => v - pad), hi = this.hi.map(v => v + pad); const L = Math.max(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]); const s = L / res;
     for (let i = 0; i < 3; i++) { lo[i] -= s * 1.5; }
     const nx = Math.ceil((hi[0] - lo[0]) / s) + 3, ny = Math.ceil((hi[1] - lo[1]) / s) + 3, nz = Math.ceil((hi[2] - lo[2]) / s) + 3;
-    const F = new Float32Array(nx * ny * nz).fill(1), B = 4;
+    const F = new Float32Array(nx * ny * nz).fill(1), B = 4, all = this.ops.filter(o => o.op !== 'paint'), many = !own && all.length > 3;
     for (let bz = 0; bz < nz; bz += B) for (let by = 0; by < ny; by += B) for (let bx = 0; bx < nx; bx += B) {
-      const c = this.eval(lo[0] + (bx + 1.5) * s, lo[1] + (by + 1.5) * s, lo[2] + (bz + 1.5) * s); const skip = Math.abs(c) > s * 6;
-      for (let z = bz; z < Math.min(nz, bz + B); z++) for (let y = by; y < Math.min(ny, by + B); y++) for (let x = bx; x < Math.min(nx, bx + B); x++) F[x + nx * (y + ny * z)] = skip ? c : this.eval(lo[0] + x * s, lo[1] + y * s, lo[2] + z * s) - fat * s;
+      const c = this.eval(lo[0] + (bx + 1.5) * s, lo[1] + (by + 1.5) * s, lo[2] + (bz + 1.5) * s); const skip = Math.abs(c) > s * 6; let L_ = all; if (!skip && many) { this.close(lo[0] + (bx + 1.5) * s, lo[1] + (by + 1.5) * s, lo[2] + (bz + 1.5) * s, s * 2.65, L_ = []); }
+      for (let z = bz; z < Math.min(nz, bz + B); z++) for (let y = by; y < Math.min(ny, by + B); y++) for (let x = bx; x < Math.min(nx, bx + B); x++) F[x + nx * (y + ny * z)] = skip ? c : this.at(L_, lo[0] + x * s, lo[1] + y * s, lo[2] + z * s) - fat * s;
     }
-    const idx = new Int32Array(nx * ny * nz).fill(-1), P = [], N = [], W = [], A = [], I = []; const pw = [0, 0, 0, 0], dyi = nx, dzi = nx * ny; const e = s * 0.35, e2 = s * 0.9;
+    const idx = new Int32Array(nx * ny * nz).fill(-1), P = [], N = [], W = [], A = [], I = []; const pw = [0, 0, 0, 0], dyi = nx, dzi = nx * ny; const e = s * 0.35, e2 = s * 0.9, c = new Float64Array(8), nr = [], fr = [];
     for (let z = 0; z < nz - 1; z++) for (let y = 0; y < ny - 1; y++) for (let x = 0; x < nx - 1; x++) {
-      const o = x + nx * (y + ny * z); let m = 0; const c = [F[o], F[o + 1], F[o + dyi], F[o + dyi + 1], F[o + dzi], F[o + dzi + 1], F[o + dzi + dyi], F[o + dzi + dyi + 1]]; for (let i = 0; i < 8; i++) if (c[i] < 0) m |= 1 << i; if (m === 0 || m === 255) continue;
+      const o = x + nx * (y + ny * z), n0 = F[o] < 0; if (n0 === F[o + 1] < 0 && n0 === F[o + dyi] < 0 && n0 === F[o + dyi + 1] < 0 && n0 === F[o + dzi] < 0 && n0 === F[o + dzi + 1] < 0 && n0 === F[o + dzi + dyi] < 0 && n0 === F[o + dzi + dyi + 1] < 0) continue; c[0] = F[o]; c[1] = F[o + 1]; c[2] = F[o + dyi]; c[3] = F[o + dyi + 1]; c[4] = F[o + dzi]; c[5] = F[o + dzi + 1]; c[6] = F[o + dzi + dyi]; c[7] = F[o + dzi + dyi + 1];
       let px = 0, py = 0, pz = 0, n = 0;
-      for (let i = 0; i < 8; i++) for (const b of [1, 2, 4]) { const j = i | b; if (j === i) continue; if ((c[i] < 0) === (c[j] < 0)) continue; const t = c[i] / (c[i] - c[j]); px += (i & 1) + (b === 1 ? t : 0); py += ((i >> 1) & 1) + (b === 2 ? t : 0); pz += ((i >> 2) & 1) + (b === 4 ? t : 0); n++; }
+      for (let i = 0; i < 8; i++) for (let b = 1; b < 5; b *= 2) { const j = i | b; if (j === i) continue; if ((c[i] < 0) === (c[j] < 0)) continue; const t = c[i] / (c[i] - c[j]); px += (i & 1) + (b === 1 ? t : 0); py += ((i >> 1) & 1) + (b === 2 ? t : 0); pz += ((i >> 2) & 1) + (b === 4 ? t : 0); n++; }
       let wx = lo[0] + (x + px / n) * s, wy = lo[1] + (y + py / n) * s, wz = lo[2] + (z + pz / n) * s;
-      let gx, gy, gz, gl, d0; for (let it = 0; it < 2; it++) { d0 = this.eval(wx, wy, wz); gx = this.eval(wx + e, wy, wz) - this.eval(wx - e, wy, wz); gy = this.eval(wx, wy + e, wz) - this.eval(wx, wy - e, wz); gz = this.eval(wx, wy, wz + e) - this.eval(wx, wy, wz - e); gl = len3(gx, gy, gz) || 1; gx /= gl; gy /= gl; gz /= gl; if (it === 0) { const mv = Math.max(-s * 0.5, Math.min(s * 0.5, d0)); wx -= gx * mv; wy -= gy * mv; wz -= gz * mv; } }
+      if (many) { this.close(wx, wy, wz, s * 2.2, nr); this.close(wx, wy, wz, L * 0.14 + s * 1.2, fr); } const Q = many ? nr : all, Q2 = many ? fr : all; let gx = 0, gy = 0, gz = 0, gl = 0, d0 = 0; for (let it = 0; it < 2; it++) { d0 = this.at(Q, wx, wy, wz); gx = this.at(Q, wx + e, wy, wz) - this.at(Q, wx - e, wy, wz); gy = this.at(Q, wx, wy + e, wz) - this.at(Q, wx, wy - e, wz); gz = this.at(Q, wx, wy, wz + e) - this.at(Q, wx, wy, wz - e); gl = len3(gx, gy, gz) || 1; gx /= gl; gy /= gl; gz /= gl; if (it === 0) { const mv = Math.max(-s * 0.5, Math.min(s * 0.5, d0)); wx -= gx * mv; wy -= gy * mv; wz -= gz * mv; } }
       this.paint(wx - gx * e * 0.5, wy - gy * e * 0.5, wz - gz * e * 0.5, pw); const top = Math.max(pw[0], pw[1], pw[2], pw[3]), pk = 0.25 / s;
-      let ao = 0; const u = L * 0.035; for (let i = 1; i <= 4; i++) { const r = u * i; ao += Math.max(0, r - this.eval(wx + gx * r, wy + gy * r, wz + gz * r)) / r * (1.1 - i * 0.2); }
-      const lap = (this.eval(wx + e2, wy, wz) + this.eval(wx - e2, wy, wz) + this.eval(wx, wy + e2, wz) + this.eval(wx, wy - e2, wz) + this.eval(wx, wy, wz + e2) + this.eval(wx, wy, wz - e2) - 6 * d0) / e2;
+      let ao = 0; const u = L * 0.035; for (let i = 1; i <= 4; i++) { const r = u * i; ao += Math.max(0, r - this.at(Q2, wx + gx * r, wy + gy * r, wz + gz * r)) / r * (1.1 - i * 0.2); }
+      const lap = (this.at(Q, wx + e2, wy, wz) + this.at(Q, wx - e2, wy, wz) + this.at(Q, wx, wy + e2, wz) + this.at(Q, wx, wy - e2, wz) + this.at(Q, wx, wy, wz + e2) + this.at(Q, wx, wy, wz - e2) - 6 * d0) / e2;
       idx[o] = P.length / 3; P.push(wx, wy, wz); N.push(gx, gy, gz); for (let i = 0; i < 4; i++) W.push(Math.max(0, 1 + (pw[i] - top) * pk)); A.push(Math.max(0, 1 - ao * 0.55), Math.max(0, Math.min(1, (lap - 0.15) * 1.1)));
     }
     const q = (a, b, c, d, f) => { if (a < 0 || b < 0 || c < 0 || d < 0) return; if (f) I.push(a, b, c, a, c, d); else I.push(a, c, b, a, d, c); };

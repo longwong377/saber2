@@ -5,7 +5,7 @@ import { palette, pal } from './gfx.js';
 import { TYPES } from './fighters.js';
 const SOOT = hex(0x120d14), wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 export class Second {
-  constructor(g, at) { palette('ink2', [0x0d0a10, 0x2c2631, 0x070508, 0x16111a]); const f = this.f = new TYPES.conductor.cls(g, 'conductor', at.x, at.z, 1, { yaw: 0 }); this.g = g; f.row = pal('ink2'); f.dz = 1; this.z = 1; this.on = 0; this.was = at.clone(); this.gone = false; g.actors.push(this); }
+  constructor(g, at) { palette('ink2', [0x0d0a10, 0x2c2631, 0x070508, 0x16111a]); const f = this.f = new TYPES.conductor.cls(g, 'conductor', at.x, at.z, 1, { yaw: 0 }); this.g = g; f.row = pal('ink2'); f.rowsA = null; f.dz = 1; this.z = 1; this.on = 0; this.was = at.clone(); this.gone = false; g.actors.push(this); }
   // stand here, look this way, and be this far into this blow
   move(dt, at, yaw, b, now) { const f = this.f; this.on = 1; if (this.z > 0.97) { this.was.copy(at); f.yaw = yaw; f.cloak?.reset?.(); }
     f.pos.copy(at); f.vel.subVectors(at, this.was).multiplyScalar(1 / Math.max(dt, 1e-3)).setY(0).clampLength(0, 7); this.was.copy(at); f.yaw += wrap(yaw - f.yaw) * (1 - Math.exp(-14 * dt)); f.dir.set(Math.sin(f.yaw), 0, Math.cos(f.yaw)); f.tgt = this.g.P; f.age += dt; f.grounded = true;

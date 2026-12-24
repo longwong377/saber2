@@ -10,47 +10,24 @@ import { CAMPKIT } from './campkit.js';
 import { RELKIT } from './relickit.js';
 import { RIGKIT } from './rigkit.js';
 import { WOLFKIT } from './wolfkit.js';
+import { MUTEKIT } from './mutekit.js';
+import { BRUTEKIT } from './brutekit.js';
+import { KINKIT } from './kinkit.js';
+import { GREATKIT } from './greatkit.js';
+import { RVKIT } from './rvkit.js';
 import { sculpt } from './sdf.js';
 import { noise3, noise2, Rng, v3 } from './util.js';
 const crack = (s, f, w, seed, slot = 1) => s.fn((x, y, z) => Math.abs(noise3(x * f + seed, y * f, z * f, seed)) - w, 0, { op: 'paint', slot });
 export const S = {};
 // ---------------------------------------------------------------- the Mute: porcelain, gold seams
-S.huskHead = () => crack(sculpt().ball(0, 0.13, 0, [0.095, 0.145, 0.115]).ball(0, 0.02, 0.035, [0.055, 0.07, 0.06], { k: 0.05 }).ball(0, 0.2, -0.05, [0.085, 0.09, 0.1], { k: 0.05 }).cyl(0, -0.04, -0.01, 0.12, 0.035, 0.04, { slot: 2 }).box(0, 0.14, 0.12, 0.007, 0.1, 0.05, 0.004, { op: 's', slot: 2, k: 0.01 }).ring(0, 0.25, -0.03, 0.055, 0.012, { slot: 1, axis: 'y' }), 9, 0.03, 3);
-S.huskChest = () => crack(sculpt().ball(0, 0.17, 0, [0.165, 0.18, 0.12]).ball(0, 0.0, 0, [0.095, 0.12, 0.08], { k: 0.09 }).ball(0.17, 0.26, 0, [0.075, 0.07, 0.075], { k: 0.03 }).ball(-0.17, 0.26, 0, [0.075, 0.07, 0.075], { k: 0.03 }).box(0, 0.15, 0.13, 0.012, 0.14, 0.03, 0.006, { op: 's', slot: 2, k: 0.015 }).ring(0, 0.31, 0, 0.07, 0.022, { slot: 1 }).ball(0, 0.18, -0.12, [0.05, 0.12, 0.04], { slot: 2, k: 0.03 }), 6, 0.032, 5);
-S.huskPelvis = () => crack(sculpt().ball(0, 0, 0, [0.125, 0.1, 0.095]).ball(0, 0.1, 0, 0.06, { slot: 2, k: 0.03 }).box(0, -0.2, 0.085, 0.07, 0.2, 0.018, 0.015, { slot: 3, rot: [-0.08, 0, 0] }).box(0, -0.18, -0.08, 0.085, 0.18, 0.018, 0.015, { slot: 3, rot: [0.1, 0, 0] }).ring(0, 0.02, 0, 0.115, 0.018, { slot: 1 }), 8, 0.03, 8);
 const limb = (L, r0, r1, seed, o = {}) => { const s = sculpt().ball(0, 0, 0, r0 * 0.82, { slot: 2 }).cap(0, -L * 0.13, 0, 0, -L * 0.86, 0, r0, r1, { k: 0.02 }); if (o.calf) s.ball(0, -L * 0.3, -r0 * 0.35, [r0 * 0.95, L * 0.2, r0 * 0.9], { k: 0.05 }); if (o.cuff) s.ring(0, -L * 0.84, 0, r1 * 0.98, 0.012, { slot: 1 }); if (o.plate) s.ball(0, -L * 0.42, r0 * 0.55, [r0 * 0.85, L * 0.3, r0 * 0.7], { k: 0.012, slot: o.plate }); s.ball(0, -L, 0, r1 * 0.85, { slot: 2, k: 0.015 }); return o.nocrack ? s : crack(s, 8, 0.032, seed); };
-S.huskUArm = () => limb(0.3, 0.048, 0.04, 11, { cuff: 1 }); S.huskFArm = () => limb(0.28, 0.046, 0.032, 13, { cuff: 1 });
-S.huskThigh = () => limb(0.46, 0.078, 0.052, 17); S.huskShin = () => limb(0.46, 0.055, 0.036, 19, { calf: 1, cuff: 1 });
-S.hand = () => sculpt().ball(0, -0.045, 0.005, [0.026, 0.05, 0.036]).cap(0, -0.08, 0.03, 0, -0.11, 0.005, 0.014, 0.012, { k: 0.012 }).cap(0.0, -0.085, 0.01, 0, -0.115, -0.012, 0.014, 0.012, { k: 0.012 }).cap(0, -0.03, 0.03, 0, -0.07, 0.055, 0.013, 0.011, { k: 0.012 });
-S.huskFoot = () => sculpt().ball(0, 0, 0, 0.04, { slot: 2 }).cap(0, -0.05, -0.02, 0, -0.065, 0.13, 0.035, 0.022, { k: 0.03 }).box(0, -0.085, 0.05, 0.035, 0.012, 0.11, 0.01, { k: 0.02, slot: 1 });
-// Bulwark: a kiln walking
-S.bulHead = () => crack(sculpt().ball(0, 0.08, 0.03, [0.13, 0.12, 0.14]).box(0, 0.09, 0.15, 0.1, 0.012, 0.06, 0.004, { op: 's', slot: 2 }).cyl(0, 0.2, -0.03, 0.12, 0.06, 0.045, { slot: 1 }).cyl(0, 0.26, -0.03, 0.08, 0.03, 0.03, { op: 's', slot: 3 }), 8, 0.03, 23);
-S.bulChest = () => crack(sculpt().lathe(0, -0.12, 0, [[0, 0.2], [0.18, 0.31], [0.38, 0.33], [0.52, 0.2]]).ball(0.33, 0.3, 0, [0.17, 0.15, 0.17], { k: 0.03 }).ball(-0.33, 0.3, 0, [0.17, 0.15, 0.17], { k: 0.03 }).cyl(0, 0.12, 0.3, 0.1, 0.12, 0.12, { op: 's', slot: 2, k: 0.02 }).ball(0, 0.12, 0.21, 0.1, { slot: 3 }).ring(0, 0.12, 0.3, 0.13, 0.024, { slot: 1, axis: 'z' }).cap(0.14, 0.25, -0.28, 0.16, 0.62, -0.32, 0.055, 0.045, { slot: 1 }).cap(-0.14, 0.25, -0.28, -0.16, 0.52, -0.32, 0.055, 0.045, { slot: 1 }).ring(0, 0.0, 0, 0.29, 0.025, { slot: 1 }), 4, 0.035, 29);
-S.bulPelvis = () => crack(sculpt().ball(0, 0, 0, [0.22, 0.15, 0.18]).box(0, -0.2, 0.17, 0.13, 0.2, 0.02, 0.012, { slot: 1 }).box(0.2, -0.15, 0, 0.02, 0.16, 0.13, 0.012, { slot: 0 }).box(-0.2, -0.15, 0, 0.02, 0.16, 0.13, 0.012, { slot: 0 }).ball(0, 0.13, 0, 0.13, { slot: 2 }), 6, 0.03, 31);
-S.bulUArm = () => limb(0.34, 0.105, 0.09, 33, { cuff: 1 }); S.bulFArm = () => limb(0.32, 0.12, 0.105, 35, { cuff: 1 }); S.bulThigh = () => limb(0.42, 0.14, 0.11, 37); S.bulShin = () => limb(0.42, 0.125, 0.14, 39, { cuff: 1 });
-S.bulFoot = () => sculpt().ball(0, 0, 0, 0.08, { slot: 2 }).box(0, -0.055, 0.04, 0.11, 0.05, 0.17, 0.03, { k: 0.03 });
-S.bulHand = () => sculpt().ball(0, -0.08, 0.01, [0.075, 0.1, 0.085]).cap(0, -0.13, 0.06, 0, -0.17, 0.01, 0.034, 0.03, { k: 0.02 });
-S.shield = () => crack(sculpt().fn((x, y, z) => { const r = Math.hypot(x / 0.62, y / 1.05); const c = z + (x * x) * 0.55 + y * y * 0.12; return Math.max((r - 1) * 0.55, Math.abs(c) - 0.035); }, [-0.62, -1.05, -0.35, 0.62, 1.05, 0.08]).ball(0, 0.1, 0.02, [0.16, 0.16, 0.09], { slot: 1 }).fn((x, y, z) => Math.abs(Math.hypot(x / 0.62, y / 1.05) - 0.88) - 0.05, 0, { op: 'paint', slot: 1 }), 3.5, 0.03, 41);
-// Cantor: the ones who took voices. Tall, narrow, crowned
-S.canHead = () => crack(sculpt().ball(0, 0.15, 0.01, [0.08, 0.17, 0.1]).ball(0, 0.0, 0.04, [0.035, 0.08, 0.04], { k: 0.04 }).ball(0.032, 0.17, 0.1, [0.016, 0.034, 0.03], { op: 's', slot: 2 }).ball(-0.032, 0.17, 0.1, [0.016, 0.034, 0.03], { op: 's', slot: 2 }).ball(0, 0.03, 0.09, [0.012, 0.045, 0.03], { op: 's', slot: 2 }).cap(0.05, 0.26, -0.02, 0.15, 0.48, -0.08, 0.018, 0.004, { slot: 1 }).cap(0.0, 0.29, -0.02, 0.0, 0.6, -0.08, 0.02, 0.004, { slot: 1 }).cap(-0.05, 0.26, -0.02, -0.15, 0.48, -0.08, 0.018, 0.004, { slot: 1 }).cap(0.07, 0.2, -0.03, 0.21, 0.3, -0.08, 0.014, 0.004, { slot: 1 }).cap(-0.07, 0.2, -0.03, -0.21, 0.3, -0.08, 0.014, 0.004, { slot: 1 }), 10, 0.024, 43);
-S.canChest = () => crack(sculpt().ball(0, 0.18, 0, [0.14, 0.2, 0.1]).ball(0, -0.02, 0, [0.075, 0.13, 0.065], { k: 0.09 }).box(0.2, 0.31, -0.01, 0.12, 0.018, 0.1, 0.014, { slot: 0, rot: [0, 0, -0.25] }).box(-0.2, 0.31, -0.01, 0.12, 0.018, 0.1, 0.014, { slot: 0, rot: [0, 0, 0.25] }).box(0.19, 0.27, -0.01, 0.1, 0.015, 0.09, 0.012, { slot: 1, rot: [0, 0, -0.45] }).box(-0.19, 0.27, -0.01, 0.1, 0.015, 0.09, 0.012, { slot: 1, rot: [0, 0, 0.45] }).cap(0, 0.3, 0, 0, 0.42, 0, 0.034, 0.03, { slot: 2 }).cap(0, 0.32, 0.09, 0, 0.0, 0.08, 0.012, 0.006, { slot: 1 }), 7, 0.03, 47);
-S.canPelvis = () => crack(sculpt().ball(0, 0, 0, [0.11, 0.09, 0.085]).cap(0, 0.04, 0, 0, 0.23, 0, 0.072, 0.068, { k: 0.05 }).lathe(0, -0.75, 0, [[0, 0.24], [0.35, 0.17], [0.74, 0.1]], { wall: 0.024, slot: 3 }).ring(0, 0.02, 0, 0.11, 0.02, { slot: 1 }), 5, 0.02, 53);
 // Kite: a hung mask with paper wings
-S.kiteBody = () => crack(sculpt().ball(0, 0, 0, [0.16, 0.28, 0.12]).ball(0, 0.02, 0.09, [0.06, 0.06, 0.06], { op: 's', slot: 2 }).ball(0, 0.02, 0.07, 0.045, { slot: 3 }).ring(0, 0, -0.06, 0.3, 0.026, { slot: 1, axis: 'z' }).cap(0, -0.25, 0, 0, -0.75, -0.05, 0.03, 0.005, { slot: 1 }), 7, 0.03, 59);
-S.kiteWing = () => sculpt().fn((x, y, z) => { const w = 0.42 * Math.sqrt(Math.max(0, 1 - x / 1.35)) * (1 + 0.12 * Math.sin(x * 11)); const cz = Math.abs(z + 0.1 * x) - w * 0.7; return Math.max(Math.max(-x, x - 1.3), cz * 0.7, Math.abs(y - 0.12 * Math.sin(x * 2)) - 0.03); }, [0, -0.12, -0.7, 1.35, 0.22, 0.5], { slot: 3 }).cap(0, 0.0, 0.2, 1.3, 0.07, -0.05, 0.022, 0.01, { slot: 1 });
 // Urn walker (bomb), silence bell, needles
-S.urn = () => crack(sculpt().lathe(0, -0.35, 0, [[0, 0.1], [0.2, 0.3], [0.42, 0.32], [0.6, 0.14], [0.7, 0.17]]).ring(0, 0.35, 0, 0.16, 0.025, { slot: 1 }).ring(0, 0.04, 0, 0.32, 0.02, { slot: 1 }).ball(0, 0.36, 0, [0.13, 0.05, 0.13], { slot: 3 }), 4, 0.05, 61, 3);
-S.urnLeg = () => limb(0.5, 0.035, 0.018, 0, { nocrack: 1 });
-S.bell = () => crack(sculpt().lathe(0, -0.9, 0, [[0, 0.85], [0.18, 0.72], [0.7, 0.52], [1.3, 0.44], [1.6, 0.2]], { wall: 0.06 }).ball(0, 0.72, 0, [0.22, 0.1, 0.22]).ring(0, 0.95, 0, 0.16, 0.045, { slot: 1, axis: 'z' }).ring(0, -0.76, 0, 0.8, 0.04, { slot: 1 }).ring(0, 0.18, 0, 0.5, 0.03, { slot: 1 }).cap(0, 0.5, 0, 0, -0.8, 0, 0.03, 0.03, { slot: 2 }).ball(0, -0.85, 0, 0.14, { slot: 3 }), 2.4, 0.04, 67);
 S.needler = () => sculpt().box(0, 0.0, 0.1, 0.022, 0.045, 0.24, 0.015, { slot: 2 }).cap(0.0, 0.02, 0.3, 0, 0.03, 0.82, 0.018, 0.012, { slot: 0 }).cap(0, -0.035, 0.3, 0, -0.02, 0.66, 0.012, 0.009, { slot: 1 }).box(0, -0.09, 0.02, 0.016, 0.06, 0.03, 0.012, { slot: 2, rot: [0.3, 0, 0] }).box(0, -0.03, -0.2, 0.018, 0.05, 0.1, 0.014, { slot: 0 }).ball(0, 0.03, 0.12, [0.03, 0.03, 0.09], { slot: 3 });
 S.lance = () => sculpt().box(0, 0, 0.1, 0.03, 0.05, 0.3, 0.018, { slot: 2 }).cap(0, 0.02, 0.3, 0, 0.02, 1.5, 0.022, 0.012, { slot: 0 }).ring(0, 0.02, 0.7, 0.06, 0.012, { slot: 1, axis: 'z' }).ring(0, 0.02, 1.0, 0.05, 0.01, { slot: 1, axis: 'z' }).ring(0, 0.02, 1.3, 0.04, 0.009, { slot: 1, axis: 'z' }).ball(0, 0.09, 0.05, [0.03, 0.035, 0.09], { slot: 3 }).box(0, -0.04, -0.28, 0.02, 0.06, 0.12, 0.016, { slot: 0 });
 S.pike = () => sculpt().cap(0, 0, -0.9, 0, 0, 1.0, 0.025, 0.024, { slot: 2 }).fn((x, y, z) => { const t = (z - 1.0) / 0.55; const w = t < 0 ? 0.1 : 0.09 * (1 - t); return Math.max(Math.abs(x) - 0.012, (Math.abs(y) - w) * 0.8, 0.95 - z, z - 1.55); }, [-0.05, -0.1, 0.95, 0.05, 0.1, 1.56], { slot: 0 }).ring(0, 0, 0.94, 0.045, 0.016, { slot: 1, axis: 'z' });
 S.mblade = () => sculpt().cap(0, 0, -0.16, 0, 0, 0.12, 0.018, 0.02, { slot: 2 }).ring(0, 0, 0.13, 0.06, 0.014, { slot: 1, axis: 'z' });
 // ---------------------------------------------------------------- the giant and the Conductor
-S.carBody = () => crack(sculpt().lathe(0, -5, 0, [[0, 4.6], [0.7, 4.2], [3.2, 3.1], [6.6, 2.7], [8.2, 1.4]], { wall: 0.3 }).ball(0, 3.2, 0, [1.5, 0.6, 1.5]).ring(0, -4.4, 0, 4.4, 0.25, { slot: 1 }).ring(0, -1, 0, 3.05, 0.2, { slot: 1 }).ring(0, 4.4, 0, 0.9, 0.24, { slot: 1, axis: 'z' }).cyl(0, -1.2, 0, 1.0, 3.7, 3.7, { slot: 2, sides: 8 }).cap(3, -1.2, 3, 4.3, -1.0, 4.3, 0.8, 0.7, { slot: 2 }).cap(-3, -1.2, 3, -4.3, -1.0, 4.3, 0.8, 0.7, { slot: 2 }).cap(3, -1.2, -3, 4.3, -1.0, -4.3, 0.8, 0.7, { slot: 2 }).cap(-3, -1.2, -3, -4.3, -1.0, -4.3, 0.8, 0.7, { slot: 2 }), 0.42, 0.035, 71);
-S.carHeart = () => crack(sculpt().ball(0, 0, 0, [1.15, 1.5, 1.15], { slot: 3 }).ring(0, 0.1, 0, 1.25, 0.13, { slot: 1 }).ring(0, 0.1, 0, 1.25, 0.13, { slot: 1, axis: 'z' }), 1.2, 0.06, 73);
-S.carLeg = () => crack(sculpt().ball(0, 0, 0, 0.95, { slot: 2 }).cap(0, -0.8, 0, 0, -7, 0, 0.8, 0.55, { k: 0.2 }).ball(0, -2.2, 0.25, [0.95, 1.7, 0.8], { k: 0.3 }).ring(0, -4.4, 0, 0.72, 0.14, { slot: 1 }).ring(0, -6.4, 0, 0.62, 0.12, { slot: 1 }).ball(0, -7.6, 0, 0.75, { slot: 2, k: 0.1 }), 0.6, 0.03, 79);
-S.carShin = () => crack(sculpt().ball(0, 0, 0, 0.7, { slot: 2 }).cap(0, -0.7, 0, 0, -7.4, 0, 0.62, 0.42, { k: 0.2 }).ring(0, -2.4, 0, 0.62, 0.12, { slot: 1 }).lathe(0, -8.6, 0, [[0, 1.35], [0.5, 1.1], [1.6, 0.45]]).ring(0, -8.3, 0, 1.28, 0.12, { slot: 1 }), 0.6, 0.03, 83);
 // ---------------------------------------------------------------- the Borz
 S.heroHead = () => sculpt() // a face under half a wolf skull, wrapped at the jaw
   .ball(0, 0.12, 0, [0.085, 0.115, 0.1], { slot: 2 }).ball(0, 0.04, 0.03, [0.06, 0.06, 0.065], { slot: 3, k: 0.03 }).cyl(0, -0.02, 0, 0.12, 0.062, 0.055, { slot: 3 })
@@ -98,14 +75,14 @@ S.shard = () => sculpt().fn((x, y, z) => Math.max(Math.abs(z + x * x) - 0.03, x 
 // name: [hi res, lo res, kiln] — kiln 1 molten inside, 0 solid stone/wood, -1 not cuttable
 const CHAR = [30, 11, 1], HERO = [44, 16, -1];
 export const SPEC = {
-  huskHead: [30, 9, 1], huskChest: [32, 10, 1], huskPelvis: [32, 11, 1], huskUArm: CHAR, huskFArm: CHAR, huskThigh: CHAR, huskShin: CHAR, hand: [20, 7, 1], huskFoot: [18, 8, 1],
-  bulHead: [28, 10, 1], bulChest: [38, 13, 1], bulPelvis: [30, 11, 1], bulUArm: [24, 9, 1], bulFArm: [24, 9, 1], bulThigh: [24, 9, 1], bulShin: [24, 9, 1], bulFoot: [18, 8, 1], bulHand: [16, 7, 1], shield: [44, 18, 1],
-  canHead: [44, 14, 1], canChest: [40, 12, 1], canPelvis: [44, 16, 1], kiteBody: [36, 14, 1], kiteWing: [50, 18, 1], urn: [34, 13, 1], urnLeg: [26, 11, 1], bell: [46, 18, 1], needler: [52, 20, 1], lance: [70, 26, 1], pike: [80, 30, 1], mblade: [30, 14, 1],
-  carBody: [58, 30, 1], carHeart: [34, 20, 1], carLeg: [56, 24, 1], carShin: [60, 26, 1],
+  
+  
+  needler: [52, 20, 1], lance: [70, 26, 1], pike: [80, 30, 1], mblade: [30, 14, 1],
+  
   heroHead: [56, 20, -1], heroChest: [54, 20, -1], heroPelvis: HERO, heroUArm: HERO, heroFArm: HERO, heroThigh: HERO, heroShin: HERO, heroFoot: [30, 12, -1], fang: [64, 24, -1], jaw: [100, 40, -1], maul: [84, 30, -1],
   rockA: [36, 13, 0], rockB: [40, 14, 0], rockC: [40, 14, 0], mesa: [58, 24, 0], pillar: [64, 22, 0], arch: [66, 28, 0], greatBell: [46, 22, 0], hand2: [62, 24, 0], face: [54, 22, 0], obelisk: [56, 20, 0], jar: [30, 11, 0], crate: [36, 12, 0], basalt: [50, 22, 0], pipe: [70, 30, 0], crystal: [66, 26, 0], trunk: [70, 28, 0], coral: [62, 24, 0], banner: [70, 26, 0], pod: [50, 26, 0], shard: [12, 6, 1],
 };
-for (const q of [KIT, FOEKIT, GUISE, CALLKIT, CRITKIT, GROUNDKIT, CAMPKIT, RELKIT, RIGKIT, WOLFKIT]) for (const k in q) { S[k] = q[k][0]; SPEC[k] = q[k].slice(1); }
+for (const q of [KIT, FOEKIT, GUISE, CALLKIT, CRITKIT, GROUNDKIT, CAMPKIT, RELKIT, RIGKIT, WOLFKIT, MUTEKIT, BRUTEKIT, KINKIT, GREATKIT, RVKIT]) for (const k in q) { S[k] = q[k][0]; SPEC[k] = q[k].slice(1); }
 // how loosely a shape may be meshed: the big things in the field are drawn far off
 export const fat = (n) => n in GROUNDKIT && n !== 'cFin' && n !== 'bMount' ? 0.42 : 0;
 export const lazy = (n) => n in GROUNDKIT;

@@ -1,6 +1,11 @@
-// The score, written down. One tune runs through all of it: up a fifth, and home by steps, the way a wolf calls.
+// The score, written down.
+// The themes. Four of them, and everything in the game is made of these.
+//  the wolf's call   up a fifth, and home by steps: 1 5 4 3 4 3 2. Yours. Section W of every land is that land singing it
+//  home              up through the chord to the sixth, and it leans on the second: 1 3 5 6 5 3 5 2. The Camp. Section C, wherever a land opens into a major key
+//  the Quiet         a note, its neighbour, the note again, and then nothing: 5 6 5 . . . Every rest is longer than the last. Section K
+//  the Conductor     three even steps up, and the floor goes: 1 2 3 7, He never lets it land. Sections U and X of the great ones
 //  digits are steps of the scale, ' an octave up, , an octave down, # b bend it, _ holds, . rests, | is a bar line
-//  chords: a step of the scale. M raises the third, o leaves it out, s hangs it, a/b splits the bar
+//  chords: a step of the scale. M raises the third, o leaves it out, s hangs it, a/b splits the bar, 7 adds the seventh and 9 the ninth
 const M = { minor: [0, 2, 3, 5, 7, 8, 10], harm: [0, 2, 3, 5, 7, 8, 11], dorian: [0, 2, 3, 5, 7, 9, 10], phryg: [0, 1, 3, 5, 7, 8, 10], hijaz: [0, 1, 4, 5, 7, 8, 10], lydian: [0, 2, 4, 6, 7, 9, 11], mixo: [0, 2, 4, 5, 7, 9, 10], major: [0, 2, 4, 5, 7, 9, 11] };
 
 const WOLF_A = '1 _ 5 _ _ _ 4 3 | 4 _ _ 3 2 _ _ _ | 1 _ 5 _ _ _ 6 7 | 5 _ _ _ _ _ . . | 1\' _ 7 _ 5 _ 6 7 | 6 _ 5 _ 3 _ 4 5 | 4 _ 3 _ 2 _ 1 2 | 1 _ _ _ _ _ . .';
@@ -41,6 +46,134 @@ export const PIECES = {
   // the last piece. It opens as nothing but the tap of his stick. Each land you took back brings its own player in, and it ends as the wolf's tune
   last: { root: 38, mode: 'minor', e: 152, n: 8, o: 24, boss: 1, keep: 1, parts: 1, form: 'VH', V: ['1o 1o 6 7', '. . . . . . . . | . . . . . . . . | . . . . . . . . | . . . . . . . .'], H: ['1 7/4 1/6 5 1 6/3 4/5M 1', WOLF_A], dr: { stk: '5.5.5.5.' } },
 };
+// ------------------------------------------------ what else each piece has to say
+// A section: [chords, tune, what is different here]. k: moved so many half steps. m: another scale. o: how high the tune sits. ld: who leads
+//  A B are the land's own. C is another key. K is nearly nothing. U climbs back out of it. W is the call. X Y come in when a great one is half gone
+const MORE = {
+  theme: { ld: 'ney fid horn', fs: 'fid horn fid', cm: 'horn',
+    C: ['1 1/5 1 6 4 2 1/5 5', '1 _ 3 _ 5 _ 6 5 | 3 _ 5 _ 2 _ _ _ | 1 _ 3 _ 5 _ 1\' 7 | 6 _ 5 _ 3 _ _ _ | 4 _ 6 _ 1\' _ 6 5 | 4 _ 3 _ 2 _ 3 _ | 5 _ 3 _ 2 _ _ 3 | 5 _ _ _ _ _ . .', { k: 3, m: 'major', lead: 'horn', arp: ['harp', '0.2.4.3.5.3.4.2.'] }],
+    D: ['1 6 3 7 4 1 6 5M', "5 _ _ 6 5 _ 3 _ | 1 _ _ _ 3 _ 6 _ | 5 _ _ 4 3 _ _ _ | 2 _ _ _ 4 _ 7 _ | 6 _ _ 5 4 _ 1' _ | 5 _ _ _ 3 _ 1 _ | 6 _ 1' _ 3' _ 1' _ | 2' _ _ _ 7# _ _ _", { k: 5, o: 12, lead: 'fid' }],
+    K: ['1 1 3 3 6 6/1 4 5', "5 _ _ _ _ _ 6 _ | 5 _ _ _ . . . . | 5 _ _ _ _ _ 6 _ | 5 _ . . . . . . | 1' _ _ _ _ _ 2' _ | 1' _ _ _ 5 _ _ _ | 6 _ _ _ . . . . | 5 _ _ _ . . . .", { lead: 'oo' }],
+    U: ['1 1 3 3 4 4 5M 5M', "1 _ _ _ 5 _ _ _ | 1 _ 5 _ 3 4 5 _ | 3 _ _ _ 7 _ _ _ | 3 _ 7 _ 5 6 7 _ | 4 _ _ _ 1' _ _ _ | 4 _ 1' _ 6 7 1' _ | 5 _ 7# _ 2' _ 4' _ | 5' _ _ _ 2' _ 7# _"],
+    H: ['1 1/5 1 6 4 1 4/5 1', "1 _ 3 _ 5 _ 6 5 | 3 _ 5 _ 2 _ _ _ | 1 _ 3 _ 5 _ 1' 7 | 6 _ _ _ 3 _ _ _ | 4 _ 6 _ 1' _ 3' 2' | 1' _ 5 _ 3 _ 5 _ | 4 _ 6 _ 5 _ 2 _ | 1 _ _ _ _ _ . .", { m: 'major', lead: 'ah', fl: 'fid' }] },
+  saffron: { ld: 'ney dud fid', fs: 'fid dud brass', cm: 'horn',
+    C: ['1 4 6 5 1 6 4 5', "1 _ _ 5 _ 4 3 | 4 _ _ 1 _ _ _ | 3 _ _ 6 _ 5 4 | 5 _ _ _ _ . . | 1' _ _ 5 _ 4 3 | 6 _ 5 3 _ _ _ | 4 _ _ 6 _ 4 3 | 2 _ _ 5 _ . .", { k: 5, m: 'harm', o: 12, pad: 'str', arp: ['harp', '0.23.4.'] }],
+    K: ['1o 1o 2 1o 1o 4 2 1o', "5 _ _ _ _ 6 _ | 5 _ _ _ _ . . | 2 _ _ _ _ 1 _ | 1 _ _ . . . . | 5 _ _ _ _ 6 _ | 5 _ _ 4 _ . . | 2 _ _ . . . . | 1 _ _ . . . .", { lead: 'dud' }],
+    U: ['1 1 2 2 4 4 7 2', "1 _ _ 5 _ . . | 1 _ _ 5 _ 4 3 | 2 _ _ 6 _ . . | 2 _ _ 6 _ 5 4 | 4 _ _ 1' _ . . | 4 _ _ 1' _ 7 6 | 4 _ _ 7 _ 1' 2' | 2' _ _ _ _ 1' 7"],
+    W: ['1 2 1 1 1 4 2 1', "1 _ _ 5 _ 4 3 | 4 _ 3 2 _ _ _ | 1 _ _ 5 _ 6 7 | 5 _ _ _ _ . . | 1' _ 7 5 _ 6 7 | 6 _ 5 4 _ 3 4 | 4 _ 3 2 _ 1 2 | 1 _ _ _ _ . ."] },
+  glass: { ld: 'glas ney oo', fs: 'ah fid horn', cm: 'oo',
+    C: ['1 6 3 7 4 1 6 7', "5 _ _ 1' _ 7 | 6 _ 5 3 _ _ | 5 _ _ 3' _ 2' | 2' _ _ 7 _ _ | 1' _ _ 4' _ 3' | 3' _ 1' 5 _ _ | 6 _ _ 1' _ 3' | 2' _ _ _ _ .", { k: 4, m: 'minor', o: 12 }],
+    K: ['1 2 1 2 1 1 3 1', "5 _ _ _ _ _ | 4 _ 5 _ . . | 5 _ _ _ _ _ | 4 _ _ . . . | 1' _ _ _ _ _ | 7 _ 1' _ . . | 7 _ _ . . . | 5 _ _ . . .", { lead: 'glas' }],
+    U: ['1 1 2 2 3 3 2 5', "1 _ _ 5 _ _ | 1 _ 5 _ 4 3 | 2 _ _ 6 _ _ | 2 _ 6 _ 5 4 | 3 _ _ 7 _ _ | 3 _ 7 _ 6 5 | 4 _ 6 _ 2' _ | 5 _ 7 _ 2' _"],
+    W: ['1 2 1 5 1 6 2 1', "1 _ 5 _ 4 3 | 4 _ 3 2 _ _ | 1 _ 5 _ 6 7 | 5 _ _ _ _ . | 1' _ 7 5 6 7 | 6 _ 5 3 4 5 | 4 _ 3 2 1 2 | 1 _ _ _ _ ."] },
+  ashen: { ld: 'oo dud horn', fs: 'ah brass horn', cm: 'horn',
+    C: ['1 5 6 4 1 4 2 5', "1 _ _ _ 3 _ 5 _ | 5 _ _ 3 2 _ _ _ | 6 _ _ _ 3 _ 1 _ | 4 _ _ _ _ _ _ _ | 5 _ _ _ 1' _ 3' _ | 1' _ _ _ 6 _ 4 _ | 2 _ _ _ 4 _ 6 _ | 5 _ _ _ _ _ . .", { k: -4, m: 'major', pad: 'str' }],
+    K: ['1o 1o 1o 1o 1o 1o 2 1o', '1 _ _ _ 2 _ _ _ | 1 _ _ _ . . . . | 1 _ _ _ 2 _ _ _ | 1 _ . . . . . . | 5 _ _ _ 6 _ _ _ | 5 _ . . . . . . | 2 _ _ _ . . . . | 1 _ . . . . . .', { lead: 'dud' }],
+    U: ['1 1 2 2 4 4 7 2', "1 _ 5 _ . . . . | 1 _ 5 _ 4 _ 3 _ | 2 _ 6 _ . . . . | 2 _ 6 _ 5 _ 4 _ | 4 _ 1' _ . . . . | 4 _ 1' _ 7 _ 6 _ | 4 _ 7 _ 2' _ 7 _ | 2' _ _ _ 6 _ 4 _"],
+    W: ['1 2 1 3 1 6 2 1', "1 _ 5 _ _ _ 4 3 | 4 _ _ 3 2 _ _ _ | 1 _ 5 _ _ _ 6 7 | 5 _ _ _ _ _ . . | 1' _ 7 _ 5 _ 6 7 | 6 _ 5 _ 3 _ 4 5 | 4 _ 3 _ 2 _ 1 2 | 1 _ _ _ _ _ . ."] },
+  firs: { ld: 'ney fid dud', fs: 'fid horn ney', cm: 'horn',
+    C: ['1 5 1 6 4 1 2 5', "1 _ 3 5 _ 6 | 5 _ 3 2 _ _ | 1 _ 3 5 _ 1' | 6 _ 5 3 _ _ | 4 _ 6 1' _ 6 | 5 _ 3 1 _ 3 | 2 _ 4 6 _ 4 | 5 _ _ _ . .", { k: 3, m: 'major', o: 12, lead: 'horn' }],
+    K: ['1 6 1 1 6 7 5 5', '5 _ _ _ _ _ | 6 _ 5 _ . . | 5 _ _ _ _ _ | . . . . . . | 3 _ _ _ _ _ | 2 _ 1 _ . . | 5, _ _ _ _ _ | . . . . . .', { lead: 'ney' }],
+    U: ['6 6 7 7 1 1 4 5M', "6, _ 3 _ _ . | 6, _ 3 _ 2 1 | 7, _ 4 _ _ . | 7, _ 4 _ 3 2 | 1 _ 5 _ _ . | 1 _ 5 _ 6 7 | 6 _ 1' _ 4' _ | 5 _ 7# _ 2' _"],
+    W: ['1 7 1 5 1 6 4/5M 1', "1 _ 5 _ 4 3 | 4 _ 3 2 _ _ | 1 _ 5 _ 6 7 | 5 _ _ _ _ . | 1' _ 7 5 6 7 | 6 _ 5 3 4 5 | 4 _ 3 2 1 2 | 1 _ _ _ _ ."] },
+  nave: { ld: 'oo ney ah', fs: 'ah horn fid', cm: 'ney',
+    C: ['1 1/5 1 6 4 2 5 5', "1 _ 3 _ 5 _ 6 5 | 3 _ 5 _ 2 _ _ _ | 1 _ 3 _ 5 _ 1' 7 | 6 _ 5 _ 3 _ _ _ | 4 _ 6 _ 1' _ 6 5 | 4 _ 3 _ 2 _ 4 _ | 7 _ 6 _ 5 _ 4 _ | 2 _ _ _ _ _ . .", { k: -2, m: 'major' }],
+    K: ['1 3 3 5 1 3 7 1', '3 _ _ _ 2 _ _ _ | 3 _ _ _ . . . . | 3 _ _ _ 2 _ _ _ | 2 _ . . . . . . | 5 _ _ _ _ _ 4 _ | 3 _ . . . . . . | 2 _ _ _ . . . . | 1 _ _ _ . . . .', { lead: 'ney' }],
+    U: ['1 1 2 2 3 3 4 7', "1 _ _ _ 5 _ _ _ | 1 _ 5 _ 3 _ 4 _ | 2 _ _ _ 6 _ _ _ | 2 _ 6 _ 4 _ 5 _ | 3 _ _ _ 7 _ _ _ | 3 _ 7 _ 5 _ 6 _ | 4 _ 6 _ 1' _ 3' _ | 2' _ _ _ 7 _ 4 _"],
+    W: ['1 7 1 5 1 4/3 7 1', "1 _ 5 _ _ _ 4 3 | 4 _ _ 3 2 _ _ _ | 1 _ 5 _ _ _ 6 7 | 5 _ _ _ _ _ . . | 1' _ 7 _ 5 _ 6 7 | 6 _ 5 _ 3 _ 4 5 | 4 _ 3 _ 2 _ 1 2 | 1 _ _ _ _ _ . ."] },
+  tide: { ld: 'ney fid dud', fs: 'fid ney horn', cm: 'horn',
+    C: ['1 7 1 5 1 7 6 7', "5 _ 5 1' _ 2' | 2' _ 7 4 _ 7 | 1' _ 5 3 _ 5 | 5 _ 4 2 _ _ | 1' _ 2' 3' _ 1' | 2' _ 7 7 _ 4 | 6 _ 1' 3' _ 1' | 2' _ _ 7 _ .", { k: 2, m: 'minor', o: 12, lead: 'fid' }],
+    K: ['1 1 4 4 1 4 7 1', '5 _ _ _ _ _ | 5 _ 3 _ _ . | 4 _ _ _ _ _ | 4 _ 1 _ _ . | 5 _ _ _ _ _ | 6 _ 5 _ _ . | 2 _ _ _ _ _ | 1 _ _ _ . .', { lead: 'ney' }],
+    U: ['1 1 2 2 4 4 7 5', "1 _ 5 5 3 4 | 1 _ 5 5 _ . | 2 _ 6 6 4 5 | 2 _ 6 6 _ . | 4 _ 1' 1' 6 7 | 4 _ 1' 1' _ . | 7 _ 2' 4' _ 2' | 5 _ 7 2' _ 7"],
+    W: ['1 7 1 5 1 6 7 1', "1 _ 5 5 6 5 | 4 _ 3 2 _ _ | 1 _ 5 5 6 7 | 5 _ _ 5 _ . | 1' _ 7 5 6 7 | 6 _ 5 3 4 5 | 4 _ 3 2 1 2 | 1 _ _ 1 _ ."] },
+  canyon: { ld: 'ney dud fid', fs: 'horn fid dud', cm: 'fid',
+    C: ['1 2 3 1 1 2 5 2', "5 _ _ 1' _ _ 2' _ | 2' _ _ _ 4' _ 6 _ | 7 _ _ 5 _ _ 3 _ | 5 _ _ _ _ _ . . | 1' _ _ 3' _ _ 5' _ | 4' _ _ _ 2' _ 6 _ | 7 _ _ 2' _ _ 5 _ | 6 _ _ _ _ _ . .", { k: 3, m: 'lydian', o: 12, pad: 'str' }],
+    K: ['1 7 1 7 1 7 3/5 1', '5 _ _ _ _ _ _ _ | 4 _ 5 _ . . . . | 5 _ _ _ _ _ _ _ | 4 _ 2 _ . . . . | 1 _ _ _ _ _ _ _ | 7, _ 1 _ . . . . | 3 _ _ _ 2 _ _ _ | 1 _ _ _ . . . .', { lead: 'dud' }],
+    U: ['1 1 3 3 4 4 7 5', "1 _ _ 5 _ _ 4 _ | 1 _ _ 5 _ _ _ _ | 3 _ _ 7 _ _ 5 _ | 3 _ _ 7 _ _ _ _ | 4 _ _ 1' _ _ 6 _ | 4 _ _ 1' _ _ _ _ | 7 _ _ 2' _ _ 4' _ | 5' _ _ 2' _ _ 7 _"],
+    W: ['1 7 1 5 1 4/3 7 1', "1 _ _ 5 _ 5 4 3 | 4 _ _ 3 2 _ _ _ | 1 _ _ 5 _ 5 6 7 | 5 _ _ _ _ _ . . | 1' _ _ 7 5 _ 6 7 | 6 _ _ 5 3 _ 4 5 | 4 _ _ 3 2 _ 1 2 | 1 _ _ _ _ _ . ."] },
+  marsh: { ld: 'ney oo dud', fs: 'fid dud horn', cm: 'dud',
+    C: ['1 5 6 4 1 4 2 5', "1 _ 3 _ 5 _ 5 _ 6 _ | 5 _ _ _ 3 _ 2 _ _ _ | 1 _ 3 _ 5 _ 6 _ 3 _ | 4 _ _ _ _ _ 6 _ _ _ | 5 _ _ _ 3 _ 1' _ 3' _ | 1' _ _ _ 6 _ 4 _ _ _ | 2 _ _ _ 4 _ 6 _ 4 _ | 5 _ _ _ _ _ _ _ . .", { k: 3, m: 'major', o: 12, lead: 'horn', pad: 'str' }],
+    K: ['1 5 1 5 1 6 5 1', "1 _ _ _ _ _ _ _ _ _ | 2 _ 1 _ . . . . . . | 1 _ _ _ _ _ _ _ _ _ | 7, _ 1 _ . . . . . . | 5 _ _ _ _ _ _ _ _ _ | 6 _ 5 _ . . . . . . | 5 _ _ _ . . 7 _ _ _ | 1' _ _ _ . . . . . .", { lead: 'dud' }],
+    U: ['1 1 4 4 6 6 5 5', "1 _ _ _ 4 _ 5 _ 3 _ | 1 _ _ _ 5 _ _ _ . . | 4 _ _ _ 7 _ 1' _ 6 _ | 4 _ _ _ 1' _ _ _ . . | 6 _ _ _ 2' _ 3' _ 1' _ | 6 _ _ _ 3' _ _ _ . . | 5 _ _ _ 2' _ 7 _ 2' _ | 5' _ _ _ 4' _ 2' _ 7 _"],
+    W: ['1 4/5 1 5 1 6 4/5 1', "1 _ _ _ _ _ 5 _ 4 3 | 4 _ _ _ 3 _ 2 _ _ _ | 1 _ _ _ _ _ 5 _ 6 7 | 5 _ _ _ _ _ _ _ . . | 1' _ _ _ 7 _ 5 _ 6 7 | 6 _ _ _ 5 _ 3 _ 4 5 | 4 _ _ _ 3 _ 2 _ 1 2 | 1 _ _ _ _ _ _ _ . ."] },
+  ribs: { ld: 'fid horn oo', fs: 'fid horn ah', cm: 'horn',
+    C: ['1 3 4 1 6 4 2 5', "1 _ 3 _ 5 _ _ _ | 7 _ _ _ 5 _ 3 _ | 6 _ _ _ 4 _ 1 _ | 5 _ _ _ _ _ _ _ | 1' _ _ _ 6 _ 3 _ | 4 _ 6 _ 1' _ _ _ | 6 _ _ 5 4 _ 2 _ | 5 _ _ _ _ _ . .", { k: 3, m: 'major', lead: 'horn' }],
+    K: ['1/6 1 1/4 1 6/4 6 5 1', '5 _ _ _ 6 _ _ _ | 5 _ _ _ . . . . | 5 _ _ _ 6 _ _ _ | 5 _ . . . . . . | 3 _ _ _ 4 _ _ _ | 3 _ . . . . . . | 2 _ _ _ . . . . | 1 _ _ _ . . . .', { lead: 'fid' }],
+    U: ['6 6 7 7 1 1 4 5M', "6, _ _ _ 3 _ _ _ | 6, _ 3 _ 1 _ 2 _ | 7, _ _ _ 4 _ _ _ | 7, _ 4 _ 2 _ 3 _ | 1 _ _ _ 5 _ _ _ | 1 _ 5 _ 3 _ 4 _ | 4 _ 6 _ 1' _ 4' _ | 5 _ 7# _ 2' _ 5' _"],
+    W: ['1 7 1 5 1 6 4/5M 1', "1 _ _ _ 5 _ 4 3 | 4 _ _ _ 2 _ _ _ | 1 _ _ _ 5 _ 6 7 | 5 _ _ _ _ _ _ _ | 1' _ _ _ 5 _ 6 7 | 6 _ _ _ 3 _ 4 5 | 4 _ _ _ 2 _ 1 2 | 1 _ _ _ _ _ . ."] },
+  bells: { ld: 'ney dud glas', fs: 'fid horn dud', cm: 'oo',
+    C: ['1 5 2 1 1/6 4 5 1', "5 _ 3 _ 1 _ 5 _ | 2 _ 7, _ 5, _ 7, _ | 6, _ 2 _ 4 _ 6 _ | 5 _ _ _ 3 _ _ _ | 1' _ 7 _ 6 _ 5 _ | 6 _ 4 _ 1' _ _ _ | 7 _ 5 _ 2' _ _ _ | 1' _ _ _ _ _ . .", { k: -4, m: 'major', pad: 'str', lead: 'horn' }],
+    K: ["1o 2/1o 1o 1o 1o 6/1o 2 1o", "1' _ _ _ _ _ _ _ | 2' _ _ _ 1' _ _ _ | 5 _ _ _ . . . . | . . . . . . . . | 1' _ _ _ _ _ _ _ | 6 _ _ _ 5 _ _ _ | 2 _ _ _ . . . . | 1 _ _ _ . . . .", { lead: 'ney' }],
+    U: ['1o 1o 2 2 4 4 7 2', "1 _ 4 _ 5 _ . . | 1 _ 4 _ 5 _ 4 _ | 2 _ 4 _ 6 _ . . | 2 _ 4 _ 6 _ 4 _ | 4 _ 6 _ 1' _ . . | 4 _ 6 _ 1' _ 6 _ | 7 _ 2' _ 4' _ 2' _ | 2' _ _ _ 6 _ 4 _"],
+    W: ['1o 2 1o 3 1o 6 2 1o', "1 _ 5 _ 5 _ 4 3 | 4 _ 4 3 2 _ _ _ | 1 _ 5 _ 5 _ 6 7 | 5 _ _ _ _ _ . . | 1' _ 1' 7 5 _ 6 7 | 6 _ 6 5 3 _ 4 5 | 4 _ 4 3 2 _ 1 2 | 1 _ _ _ _ _ . ."] },
+  wheat: { ld: 'fid ney dud', fs: 'fid horn ney', cm: 'horn',
+    C: ['1 1 7 1 4 1 7 5', "5 _ 5 1' 7 6 | 5 _ 3 1 _ 3 | 4 _ 2 7 _ 2' | 1' _ 5 3 _ _ | 6 _ 6 1' _ 4' | 3' _ 1' 5 _ 3 | 4 _ 2 7, _ 2 | 5 _ _ 5 _ .", { k: 5, m: 'mixo', o: 12, pad: 'str' }],
+    K: ['1 7 3 5 1 7 5 1', '1 _ _ _ _ _ | 7, _ 1 _ _ . | 3 _ _ _ _ _ | 2 _ 1 _ _ . | 5 _ _ _ _ _ | 4 _ 3 _ _ . | 2 _ _ _ _ _ | 1 _ _ _ . .', { lead: 'dud' }],
+    U: ['1 1 3 3 4 4 7 5', "1 _ 5 1 _ 5 | 1 _ 5 3 4 5 | 3 _ 7 3 _ 7 | 3 _ 7 5 6 7 | 4 _ 1' 4 _ 1' | 4 _ 1' 6 7 1' | 7 _ 2' 4' _ 2' | 5 _ 7 2' _ 5'"],
+    W: ['1 7 1 5 1 4/3 7 1', "1 5 _ 5 4 3 | 4 _ 2 2 _ . | 1 5 _ 5 6 7 | 5 _ 5 5 _ . | 1' _ 5 5 6 7 | 6 _ 3 3 4 5 | 4 _ 2 2 1 2 | 1 _ 1 1 _ ."] },
+  coast: { ld: 'horn fid ney', fs: 'fid horn fid', cm: 'ney',
+    C: ['1 5 1 6 4 2 5 5', "1 _ _ 3 _ _ 5 _ _ _ 6 5 | 5 _ _ 3 _ _ 2 _ _ _ _ _ | 1 _ _ 3 _ _ 5 _ _ _ 1' 7 | 6 _ _ 5 _ _ 3 _ _ _ _ _ | 4 _ _ 6 _ _ 1' _ _ _ 6 5 | 4 _ _ 3 _ _ 2 _ _ _ _ _ | 7 _ _ 6 _ _ 5 _ _ 4 _ _ | 5 _ _ _ _ _ _ _ _ _ . .", { k: 3, m: 'major', lead: 'fid' }],
+    K: ['1/6 1 4/1 6 1/4 1 7 1', '5 _ _ _ _ _ 6 _ _ _ _ _ | 5 _ _ _ _ _ . . . . . . | 4 _ _ _ _ _ 5 _ _ _ _ _ | 3 _ _ _ _ _ . . . . . . | 5 _ _ _ _ _ 6 _ _ _ _ _ | 5 _ _ _ _ _ . . . . . . | 2 _ _ _ _ _ _ _ _ _ _ _ | 1 _ _ _ _ _ . . . . . .', { lead: 'ney' }],
+    U: ['1 1 6 6 4 4 5 5M', "1 _ _ _ _ _ 5 _ _ _ _ _ | 1 _ _ 5 _ _ 5 _ _ 4 _ 3 | 6, _ _ _ _ _ 3 _ _ _ _ _ | 6, _ _ 3 _ _ 3 _ _ 2 _ 1 | 4 _ _ _ _ _ 1' _ _ _ _ _ | 4 _ _ 1' _ _ 1' _ _ 7 _ 6 | 5 _ _ 7 _ _ 2' _ _ 4' _ _ | 2' _ _ 7# _ _ 5 _ _ 2' _ _"],
+    W: ['1 7 1 5 1 6 4/5M 1', "1 _ _ 5 _ _ 5 _ _ 4 _ 3 | 4 _ _ 3 _ _ 2 _ _ _ _ _ | 1 _ _ 5 _ _ 5 _ _ 6 _ 7 | 5 _ _ _ _ _ _ _ _ _ . . | 1' _ _ 7 _ _ 5 _ _ 6 _ 7 | 6 _ _ 5 _ _ 3 _ _ 4 _ 5 | 4 _ _ 3 _ _ 2 _ _ 1 _ 2 | 1 _ _ _ _ _ _ _ _ _ . ."] },
+  giant: { ld: 'bell horn brass', fs: 'brass horn fid', cm: 'horn',
+    C: ['1 4 5 1 6 4 5 5', "1 _ 2 _ 3 _ 1 _ | 4 _ _ 3 1 _ _ _ | 5 _ _ 5 7 _ 2' _ | 1' _ _ _ 5 _ _ _ | 3' _ _ 2' 1' _ 6 _ | 4 _ 6 _ 1' _ 6 _ | 7 _ _ 5 2 _ 4 _ | 5 _ _ _ 5, _ . .", { k: 5, o: 12, fl: 'fid' }],
+    K: ['1o 5 1o 5 1o 6 4 5', '1 _ _ _ _ _ _ _ | 2 _ 1 _ . . . . | 1 _ _ _ _ _ _ _ | 7, _ _ _ . . . . | 5 _ _ _ _ _ _ _ | 6 _ 5 _ . . . . | 4 _ _ _ . . . . | 5 _ _ _ . . . .', { fl: 'horn' }],
+    U: ['1 1 4 4 5 5 5 5', "1 _ 2 _ 3 _ 7, _ | 1 _ 2 _ 3 _ _ _ | 4 _ 5 _ 6 _ 3 _ | 4 _ 5 _ 6 _ _ _ | 5 _ 6 _ 7 _ 4 _ | 5 _ 6 _ 7 _ _ _ | 5 7 2' 7 5 7 2' 5' | 5' _ 4' _ 2' _ 7 _"],
+    X: ['1 1 4 4 5 5 6 5', "1 2 3 7, 1 2 3 7, | 1 _ 3 _ 5 _ _ _ | 4 5 6 3 4 5 6 3 | 4 _ 6 _ 1' _ _ _ | 5 6 7 4 5 6 7 4 | 5 _ 7 _ 2' _ _ _ | 3' 2' 1' 7 6 5 4 3 | 2 _ 5 _ 7 _ 2' _"],
+    Y: ['1 57 6 5 1 4 5 1', "1 _ 5 _ 5 _ 4 3 | 4 _ _ 3 2 _ _ _ | 3 _ 1' _ 1' _ 7 6 | 5 _ _ _ 2 _ _ _ | 1' _ 5 _ 3' _ 2' 1' | 6 _ _ _ 1' _ 4' _ | 2' _ _ 1' 7 _ 5 _ | 1' _ _ _ _ _ . .", { fl: 'fid' }] },
+  bore: { ld: 'brass dud horn', fs: 'brass horn dud', cm: 'horn',
+    C: ['1o 2 1o 7 1o 2 3 1o', "5 _ _ 3 _ 1 _ | 2 _ _ 4 _ 6 _ | 5 _ _ 1' _ 5 _ | 4 _ _ 2 _ 7, _ | 1' _ _ 5 _ 1' _ | 2' _ _ 6 _ 4 _ | 3 _ _ 5 _ 7 _ | 1' _ _ _ _ . .", { k: 5, o: 12, fl: 'horn' }],
+    K: ['1o 2 1o 1o 1o 6 2 1o', '1 _ _ _ _ _ _ | 2 _ _ 1 _ . . | 1 _ _ _ _ _ _ | . . . . . . . | 5 _ _ _ _ _ _ | 6 _ _ 5 _ . . | 2 _ _ _ _ _ _ | 1 _ _ . . . .', { fl: 'dud' }],
+    U: ['1 1 2 2 4 4 7 2', "1 _ _ 3 _ 5 _ | 1 _ _ 3 _ 5 3 | 2 _ _ 4 _ 6 _ | 2 _ _ 4 _ 6 4 | 4 _ _ 6 _ 1' _ | 4 _ _ 6 _ 1' 6 | 7 _ _ 2' _ 4' _ | 2' _ _ 6 _ 4 2"],
+    X: ['1 1 2 2 6 6 2 7', "1 _ 2 3 _ 7, _ | 1 _ 2 3 _ 5 _ | 2 _ 3 4 _ 1 _ | 2 _ 3 4 _ 6 _ | 6 _ 7 1' _ 5 _ | 6 _ 7 1' _ 3' _ | 2' _ 1' 6 _ 4 _ | 2 _ 1 7, _ 2 _"],
+    Y: ['1o 2 1o 3 1o 6 2 1o', "1 _ _ 5 _ 4 3 | 4 _ _ 2 _ _ _ | 1 _ _ 5 _ 6 7 | 5 _ _ _ _ . . | 1' _ _ 5 _ 6 7 | 6 _ _ 3 _ 4 5 | 4 _ _ 2 _ 1 2 | 1 _ _ 1 _ . .", { fl: 'horn' }] },
+  king: { ld: 'horn ney fid', fs: 'ah horn fid', cm: 'horn',
+    C: ['1 1 4 5 6 2 5 5', "5 _ 1' _ _ 2' | 3' _ 1' _ _ _ | 4' _ 1' _ _ 6 | 2' _ _ _ 5 _ | 6 _ 1' _ _ 3' | 2' _ 6 _ _ 4 | 5 _ 7 _ _ 2' | 5 _ _ _ . .", { k: 3, m: 'major', o: 12 }],
+    K: ['1 6 1 4 1 5 5 5', '5 _ _ _ _ _ | 6 _ 5 _ . . | 5 _ _ _ _ _ | 4 _ 3 _ . . | 1 _ _ _ _ _ | 2 _ 1 _ . . | 7, _ _ _ . . | 5, _ _ _ . .', { lead: 'ney', fl: 'ney' }],
+    U: ['1 1 4 4 6 6 5 5', "1 _ 2 _ 3 _ | 1 _ 3 _ 5 _ | 4 _ 5 _ 6 _ | 4 _ 6 _ 1' _ | 6 _ 7 _ 1' _ | 6 _ 1' _ 3' _ | 5 _ 7 _ 2' _ | 5' _ 2' _ 7 _"],
+    X: ['1 5 1 1 4 6 57 5', "1 _ 2 _ 3 _ | 7, _ _ _ _ _ | 1 _ 2 _ 3 _ | 5 _ _ _ _ _ | 4 _ 5 _ 6 _ | 3 _ _ _ _ _ | 2 _ 4 _ 7 _ | 2' _ _ _ 7 _", { fl: 'brass' }],
+    Y: ['1 57 1 5 1 6 57 1', "1 _ 5 _ 4 3 | 4 _ 2 _ _ _ | 1 _ 5 _ 6 7 | 5 _ _ _ _ _ | 1' _ 5 _ 6 7 | 6 _ 3 _ 4 5 | 4 _ 2 _ 1 2 | 1 _ _ _ . .", { fl: 'fid' }] },
+  organG: { ld: 'org ney fid', fs: 'org brass horn', cm: 'horn',
+    C: ['1 2 5 6 4 1 2 5', "1 _ _ 2 3 _ 5 _ | 4 _ 3 _ 2 _ _ _ | 5 _ _ 6 7 _ 2' _ | 1' _ 7 _ 6 _ _ _ | 4 _ 6 _ 1' _ 4' _ | 3' _ 1' _ 5 _ 3 _ | 2 _ 4 _ 6 _ 1' _ | 7 _ _ _ 5 _ _ _", { k: 3, m: 'major', o: 12 }],
+    K: ['1 5 1 5 1 5 57 5', '5 _ _ _ _ _ _ _ | 4 _ 5 _ . . . . | 3 _ _ _ _ _ _ _ | 2 _ 3 _ . . . . | 1 _ _ _ _ _ _ _ | 7, _ 1 _ . . . . | 2 _ _ _ . . . . | 5, _ _ _ . . . .', { lead: 'ney', fl: 'ney' }],
+    U: ['1 1 4 4 6 6 5 5', "1 3 5 3 1' 5 3 5 | 1 3 5 3 1' _ _ _ | 4 6 1' 6 4' 1' 6 1' | 4 6 1' 6 4' _ _ _ | 6 1' 3' 1' 6 1' 3' 1' | 6 1' 3' 1' 6' _ _ _ | 5 7 2' 7 5' 2' 7 2' | 5' 4' 2' 7 5 4 2 7,"],
+    X: ['1 1 1 4 4 5 6 5', "1 2 3 7, 1 2 3 5 | 1 _ 5 _ 3 _ _ _ | 1 2 3 7, 1 2 3 5 | 6 _ 1' _ 4 _ _ _ | 4 5 6 3 4 5 6 1' | 2' _ 7 _ 5 _ _ _ | 6 7 1' 5 6 7 1' 3' | 2' _ 7 _ 5 _ 7 _"],
+    Y: ['1 57 1 5 1 6 57 1', "1 _ 5 _ _ _ 4 3 | 4 _ _ 3 2 _ _ _ | 1 _ 5 _ _ _ 6 7 | 5 _ _ _ 2 _ _ _ | 1' _ 7 _ 5 _ 6 7 | 6 _ 5 _ 3 _ 4 5 | 4 _ 3 _ 2 _ 1 2 | 1 _ _ _ _ _ . .", { fl: 'horn' }] },
+  queen: { ld: 'ah fid ney', fs: 'fid ney horn', cm: 'horn',
+    C: ['1 5 4 1 6 2 5 5', "5 _ _ 3 _ 1' | 7 _ _ 5 _ _ | 6 _ _ 4 _ 1' | 5 _ _ 3 _ _ | 6 _ 1' 3' _ 1' | 2' _ _ 6 _ 4 | 5 _ _ 7 _ 2' | 5 _ _ _ _ .", { k: 3, m: 'major', o: 12 }],
+    K: ['1 4/1 1 4 1 7/1 5M 5M', "5 _ _ _ _ _ | 6 _ _ 5 _ . | 5 _ _ _ _ _ | 6 _ . . . . | 1' _ _ _ _ _ | 2' _ _ 1' _ . | 7# _ _ _ _ _ | 5 _ . . . .", { lead: 'ney', fl: 'ney' }],
+    U: ['1 1 4 4 6 6 5M 5M', "1 _ 3 5 _ . | 1 _ 3 5 4 3 | 4 _ 6 1' _ . | 4 _ 6 1' 7 6 | 6 _ 1' 3' _ . | 6 _ 1' 3' 2' 1' | 5 _ 7# 2' _ 4' | 5' _ 2' 7# _ 5"],
+    X: ['1 1 4 4 5M 5M 4 5M', "1 _ 2 3 _ 7#, | 1 _ 2 3 _ 5 | 4 _ 5 6 _ 3 | 4 _ 5 6 _ 1' | 5 _ 6 7# _ 2' | 5' _ _ 2' _ _ | 1' _ 6 4 _ 1 | 2 _ 5 7# _ 2'"],
+    Y: ['1 7 6 5 1 6 4/5M 1', "1 _ 5 _ 4 3 | 4 _ 3 2 _ _ | 3 _ 1' _ 7 6 | 5 _ _ _ _ _ | 1' _ 7 5 6 7 | 6 _ 5 3 4 5 | 4 _ 3 2 1 2 | 1 _ _ _ _ .", { fl: 'horn' }] },
+  rival: { ld: 'fid dud ney', fs: 'fid horn dud', cm: 'horn',
+    D: ['1 1/5 6/1 4 1 4 2 5', "1 _ 3 _ 5 _ 6 5 | 3 _ 5 _ 2 _ _ _ | 6 _ _ _ 5 _ 3 _ | 4 _ _ _ 1 _ _ _ | 1 _ 3 _ 5 _ 1' 7 | 6 _ _ _ 4 _ _ _ | 2 _ 4 _ 6 _ 4 _ | 5 _ _ _ _ _ . .", { k: 3, m: 'major', o: 12, lead: 'ney', pad: 'str' }],
+    K: ['4 1 4 1 6/1 4 5 5', "1' _ 4 _ _ _ _ _ | 5 _ _ _ . . . . | 1' _ 4 _ _ _ _ _ | 3 _ _ _ . . . . | 6 _ _ _ 5 _ _ _ | 4 _ _ _ . . . . | 2 _ _ _ . . . . | 5 _ _ _ . . . .", { lead: 'dud', fl: 'dud' }],
+    U: ['4 1 5M 1 4 4 5M 5M', "1' _ 4 _ 6 _ 4 _ | 5 _ 1' _ 3' _ _ _ | 2' _ 5 _ 7# _ 5 _ | 1' _ 3' _ 5' _ _ _ | 1' _ 4 _ 6 _ 1' _ | 4' _ 6 _ 1' _ 4' _ | 2' _ 5 _ 7# _ 2' _ | 5' _ 4' _ 2' _ 7# _"],
+    X: ['1 1/7 1 5M 4 6 5M 1', "1 _ 5 _ 1' _ 4 _ | 5 _ 4 3 4 _ 2 _ | 1 _ 5 _ 1' _ 6 _ | 5 _ _ _ 7# _ _ _ | 1' _ 4 _ 6 _ 1' _ | 3' _ 1' _ 6 _ 3 _ | 2 _ 4 _ 5 _ 7# _ | 1' _ _ _ _ _ . ."],
+    Y: ['1 4 3 4 7 6 5M7 1', "5 _ 5 4 3 _ 1 _ | 6 _ 6 5 4 _ 1 _ | 7 _ 7 6 5 _ 3 _ | 1' _ 1' 7 6 _ 4 _ | 2' _ 2' 1' 7 _ 4 _ | 3' _ 3' 2' 1' _ 6 _ | 4' _ 2' _ 7# _ 5 _ | 1' _ _ _ _ _ . ."] },
+  conductor: { ld: 'fid horn brass', fs: 'brass fid horn', cm: 'horn',
+    C: ['1 4 5 1 6 4 5 5', "5 _ _ _ 1' _ 3' _ 2' _ | 1' _ _ _ 6 _ 4 _ _ _ | 5 _ _ _ 7 _ 2' _ 4' _ | 3' _ _ _ 1' _ 5 _ _ _ | 6 _ _ _ 1' _ 3' _ 1' _ | 4' _ _ _ 1' _ 6 _ _ _ | 5 _ 7 _ 2' _ 5' _ 2' _ | 7 _ _ _ _ _ 5 _ . .", { k: 5, o: 12 }],
+    K: ['1 1/5 1 1 4 6 5 5', '1 _ _ _ 2 _ _ _ . . | 3 _ _ _ 7, _ _ _ . . | 1 _ _ _ 2 _ _ _ . . | 3 _ _ _ _ _ _ _ . . | 4 _ _ _ 5 _ _ _ . . | 6 _ _ _ 3 _ _ _ . . | 2 _ _ _ _ _ _ _ . . | 5 _ _ _ . . . . . .', { fl: 'fid' }],
+    U: ['1 1 4 4 5 5 5 5', "1 _ 2 _ 3 _ 3 _ 7, _ | 1 _ 2 _ 3 _ 5 _ _ _ | 4 _ 5 _ 6 _ 6 _ 3 _ | 4 _ 5 _ 6 _ 1' _ _ _ | 5 _ 6 _ 7 _ 7 _ 4 _ | 5 _ 6 _ 7 _ 2' _ _ _ | 5 7 2' 5' 2' 7 5 7 2' 7 | 5' _ 4' _ 2' _ 7 _ 5 _"],
+    X: ['1 1 4 4 5 5 1 5', "1 2 3 _ 7, _ 1 2 3 _ | 5 _ _ _ 3 _ 1 _ _ _ | 4 5 6 _ 3 _ 4 5 6 _ | 1' _ _ _ 6 _ 4 _ _ _ | 5 6 7 _ 4 _ 5 6 7 _ | 2' _ _ _ 7 _ 5 _ _ _ | 1' 2' 3' _ 7 _ 1' 2' 3' _ | 2' _ _ _ 7 _ 2' _ _ _"],
+    Y: ['1 57 1 5 1 6 57 1', "1 _ _ _ 5 _ 5 _ 4 3 | 4 _ _ _ 3 _ 2 _ _ _ | 1 _ _ _ 5 _ 5 _ 6 7 | 5 _ _ _ _ _ 2 _ _ _ | 1' _ _ _ 7 _ 5 _ 6 7 | 6 _ _ _ 5 _ 3 _ 4 5 | 4 _ _ _ 3 _ 2 _ 1 2 | 1 _ _ _ _ _ 1 _ . .", { fl: 'horn' }] },
+  voices: { ld: 'ah oo ney', fs: 'ah horn fid', cm: 'fid',
+    C: ['1 5 4 1 6 4 5 5', "5 _ 3 1 _ 3 | 5 _ _ 2 _ _ | 6 _ 4 1 _ 4 | 5 _ _ 3 _ _ | 6 _ 1' 3' _ 1' | 6 _ _ 4 _ _ | 5 _ 7 2' _ 7 | 5 _ _ _ _ .", { k: 3, m: 'major', o: 12 }],
+    K: ['1o 5 1o 1o 5 1o 5 5', '1 _ _ _ _ _ | 2 _ 1 _ . . | . . . . . . | 1 _ _ _ _ _ | 7, _ 1 _ . . | . . . . . . | 5 _ _ _ . . | 5 _ _ . . .', { lead: 'oo', fl: 'oo' }],
+    U: ['1 1 4 4 6 6 5 5', "1 _ 2 3 _ 7, | 1 _ 3 5 _ _ | 4 _ 5 6 _ 3 | 4 _ 6 1' _ _ | 6 _ 7 1' _ 5 | 6 _ 1' 3' _ _ | 5 _ 7 2' _ 4' | 5' _ 2' 7 _ 5"],
+    X: ['1 6 4 5 1 6 57 1', "1' _ 5 _ _ 4 | 3 _ _ 6 _ _ | 1' _ 6 _ _ 4 | 5 _ _ 7 _ _ | 3' _ 1' _ _ 5 | 6 _ _ 1' _ _ | 4' _ 2' _ _ 7 | 1' _ _ _ . ."],
+    Y: ['1 57 1 5 1 6 57 1', "1 _ 5 _ 4 3 | 4 _ 3 2 _ _ | 1 _ 5 _ 6 7 | 5 _ _ 2 _ _ | 1' _ 7 5 6 7 | 6 _ 5 3 4 5 | 4 _ 3 2 1 2 | 1 _ _ _ _ .", { fl: 'fid' }] },
+  silence: { C: ['1o 1o 1o 5o 1o 6 5o 5o', '. . . . . . . . | 1 _ 3 _ 5 _ _ _ | . . . . . . . . | 5 _ _ _ 2 _ _ _ | . . . . . . . . | 6, _ _ _ 1 _ _ _ | 5, _ _ _ _ _ _ _ | . . . . . . . .', { lead: 'ney' }],
+    D: ['1o 1o 1o 1o 1o 1o 5o 1o', '5 _ _ _ 6 _ _ _ | 5 _ _ _ . . . . | . . . . . . . . | 5 _ _ _ 6 _ . . | . . . . . . . . | . . . . . . . . | 5 _ _ _ . . . . | . . . . . . . .', { lead: 'dud' }] },
+};
+// the orders a piece may go round in. It never takes the same one twice running
+const WAYS = {
+  land: ['aABCKUBW', 'BACBKUWA', 'WABKUCAB', 'ACWBKUBA', 'BWACKUWB', 'CABWKUAC'], theme: ['aABKUADCH', 'BACDKUHA', 'ACDBKUHB', 'DABCKUAH'],
+  boss: ['ABCKUBA', 'CABKUBC', 'BACUBAK'], half: ['XYBKUXC', 'YXAKUYB', 'XCYKUXA', 'BXYUXYK'], rival: ['ABDCKUAB', 'BACKUDBA'], silence: ['ABCD', 'CADB', 'DBAC'],
+  camp: ['ABACDCB', 'ACBADBC', 'DABCACB'], night: ['ABKA', 'BAKB'], win: ['ABCAB', 'BCAB'], dirge: ['ABK', 'AKB'],
+};
+
 // what each land plays in it. r: a run on the chord  m: a line of its own  c: held chords  d: drums  b: a bell on every bar
 const PART = {
   saffron: [['r', 'saz', '0.23.234', 12, 0.62]], glass: [['r', 'glas', '0.2.4.3.', 24, 0.5]], ashen: [['d', 'anv', '..5...7.'], ['r', 'brass', '0..0..0.', 0, 0.42]], nave: [['c', 'org', 0.42]], canyon: [['d', 'tai', '9..6..7.'], ['d', 'dum', '..5.5..5']], marsh: [['r', 'bass', '0.00.02.', -12, 0.8]], ribs: [['c', 'ah', 0.5, 12]],
@@ -60,59 +193,159 @@ export function rhythm(k, T) {
   let best = opts[0], m = 9; for (const q of opts) { const w = Math.abs(Math.log(2 * n * st / q.length / T)); if (w < m) { m = w; best = q; } }
   return { n, st, blows: new Set(best), all: new Set([...at(3.9), ...at(3.9, n)]), big: new Set([...at(lv[0] - 2), ...at(lv[0] - 2, n)]) }; }
 // the wolf's tune in this piece's own key, as notes in a row
-export function tune(k) { const p = PIECES[k] || PIECES.theme, sc = M[p.mode]; return [WOLF_A, WOLF_B].flatMap(l => line(l, 8).map(([, d, i, b, o]) => [p.root + 24 + deg(sc, i) + (k === 'theme' ? b : 0) + 12 * o, d])); }
+export function tune(k, now) { const p = PIECES[k] || PIECES.theme, sc = now?.sc || M[p.mode], R = now?.root ?? p.root; return [WOLF_A, WOLF_B].flatMap(l => line(l, 8).map(([, d, i, b, o]) => [R + 24 + deg(sc, i) + (k === 'theme' && !now ? b : 0) + 12 * o, d])); }
 
 const tok = (t) => { const m = /^(\d)([#b]?)(['|,]*)$/.exec(t); if (!m) throw new Error('note ' + t); let o = 0; for (const c of m[3]) o += c === "'" ? 1 : -1; return [+m[1] - 1, m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0, o]; };
 // a line of the notation to [start, length, step of the scale, bend, octave]
 export function line(s, n) { const out = []; let at = 0; s.split('|').forEach((b, i) => { const l = b.trim().split(/\s+/); if (l.length !== n) throw new Error('bar ' + (i + 1) + ' has ' + l.length); for (const t of l) { if (t === '_') { if (out.length) out[out.length - 1][1]++; } else if (t !== '.') out.push([at, 1, ...tok(t)]); else if (out.length) out[out.length - 1].shut = 1; at++; } }); return out; }
 const deg = (sc, i) => sc[((i % 7) + 7) % 7] + 12 * Math.floor(i / 7);
-export function chord(sc, c) { const i = +c[0] - 1, q = c[1]; const r = deg(sc, i), t = q === 'M' ? r + 4 : q === 's' ? r + 5 : q === 'o' ? r + 7 : deg(sc, i + 2), f = q === 'o' ? r + 12 : r + (q === 'M' ? 7 : deg(sc, i + 4) - r); return [r, t, f]; }
+export function chord(sc, c) { const i = +c[0] - 1, z = c.slice(1), r = deg(sc, i), t = z.includes('M') ? r + 4 : z.includes('s') ? r + 5 : z.includes('o') ? r + 7 : deg(sc, i + 2), f = z.includes('o') ? r + 12 : r + (z.includes('M') ? 7 : deg(sc, i + 4) - r), l = [r, t, f]; if (z.includes('7')) l.x = deg(sc, i + 6); else if (z.includes('9')) l.x = deg(sc, i + 8); return l; }
 
 // The whole piece as a list of blows by step. [step, layer, player, note, length, strength]
 // layers: 0 calm, 1 the calm tune, 2 the fight, 3 the danger
 // who takes the tune over the second time round
 export const ALT = { ney: 'fid', fid: 'ney', horn: 'fid', oo: 'ney', ah: 'horn', brass: 'horn', bell: 'harp', glas: 'ney', org: 'horn' };
 // layers here: 0 the stick and your heart, 1 the tune as he plays it, 2 the lands (each note signed with its land), 3 everybody
-function arrangeLast(p) {
+// z: which way round this time. The bars and the tune stay where he and you count them, the chords and the figures under it do not
+const VZ = ['1o 1o 6 7', '1o 6 4 5M', '6 7 1o 5M'], HZ = ['1 7/4 1/6 5 1 6/3 4/5M 1', '1 4/7 1/4 3 6/3 4/6 7/5M 1', '1 7/4 6/4 3 1/6 4/3 4/5M 1'];
+function arrangeLast(p, z = 0) {
   const sc = M[p.mode], n = p.n, R = p.root, ev = [], put = (s, l, i, m, d, v, w) => ev.push([s, l, i, m, d, v, w]), lad = (c, i) => c[((i % 3) + 3) % 3] + 12 * Math.floor(i / 3); let at = 0; const secs = [];
-  for (const F of p.form) { const S = p[F], cs = S[0].split(' '), H = F === 'H'; secs.push([F, at]);
+  for (const F of p.form) { const S = p[F], H = F === 'H', cs = (H ? HZ : VZ)[z].split(' '); secs.push([F, at]);
     const drum = (b, l, d, q, w) => { const u = n / q.length; for (let i = 0; i < q.length; i++) if (q[i] !== '.') put(at + b * n + i * u, l, d, -1, 1, +q[i] / 10, w); };
     for (let b = 0; b < cs.length; b++) { const t0 = at + b * n, ch = cs[b].split('/').map(c => chord(sc, c)), C = (s) => ch[Math.min(ch.length - 1, s / Math.ceil(n / ch.length) | 0)], half = n / ch.length;
-      const run = (l, i, q, o, v, w) => { const u = n / q.length; for (let j = 0; j < q.length; j++) { if (q[j] === '.') continue; let d = 1; while (HOLD.has(i) && j + d < q.length && q[j + d] === '.') d++; let m = R + o + lad(C(j * u), +q[j]); if (o < 0 && m < 26) m += 12; if (o < 0 && m > R + 2) m -= 12; put(t0 + j * u, l, i, m, u * d * 0.95, v * (j % 4 ? 0.7 : 1), w); } };
+      const run = (l, i, q, o, v, w) => { const u = n / q.length; for (let j = 0; j < q.length; j++) { if (q[j] === '.') continue; let d = 1; while (HOLD.has(i) && j + d < q.length && q[j + d] === '.') d++; const x_ = +q[j]; let m = R + o + lad(C(j * u), z === 1 && x_ && b % 2 ? 5 - Math.min(5, x_) : z === 2 && b % 2 ? x_ + 1 : x_); if (o < 0 && m < 26) m += 12; if (o < 0 && m > R + 2) m -= 12; put(t0 + j * u, l, i, m, u * d * 0.95, v * (j % 4 ? 0.7 : 1), w); } };
       const held = (l, i, v, o, w) => ch.forEach((c, h) => { for (const x of c) { let m = R + 12 + x; while (m > 66) m -= 12; while (m < 53) m += 12; put(t0 + h * half, l, i, m + (o || 0), half, v, w); } });
       drum(b, 0, 'stk', H ? '4.3.4.3.' : '5.4.4.4.'); put(t0, 0, 'stp', -1, 1, 0.55); put(t0 + 1, 0, 'stp', -1, 1, 0.38); put(t0, 0, 'low', R + (H ? C(0)[0] - (C(0)[0] > 5 ? 12 : 0) : 0), n, 0.26);
-      for (const w in PART) for (const [k, i, q, o, v] of PART[w]) { if (k === 'r') run(2, i, q, o, v, w); else if (k === 'c') { held(2, i, q, o, w); if (i === 'org') put(t0, 2, 'org', R - 12 + C(0)[0] + (C(0)[0] < 2 ? 0 : 0), n, 0.5, w); } else if (k === 'd') drum(b, 2, i, q, w); else if (k === 'b') put(t0, 2, i, R + 12 + C(0)[0] - (C(0)[0] > 6 ? 12 : 0), 6, q, w); else if (H) run(2, i, i === 'fid' ? '01232123' : '2...1...', i === 'horn' ? 12 : 24, v, w); }
+      for (const w in PART) for (const [k, i, q, o, v] of PART[w]) { if (k === 'r') run(2, i, q, o, v, w); else if (k === 'c') { held(2, i, q, o, w); if (i === 'org') put(t0, 2, 'org', R - 12 + C(0)[0] + (C(0)[0] < 2 ? 0 : 0), n, 0.5, w); } else if (k === 'd') drum(b, 2, i, q, w); else if (k === 'b') put(t0, 2, i, R + 12 + C(0)[0] - (C(0)[0] > 6 ? 12 : 0), 6, q, w); else if (H || z) run(2, i, i === 'fid' ? '01232123' : '2...1...', i === 'horn' ? 12 : 24, v, w); }
       run(3, 'str', H ? '0121321012132123' : '0121012101210121', 12, 0.6); drum(b, 3, 'tai', H ? '9...6.7.' : '7.......'); if (b % 4 === 0) put(t0, 3, 'cra', -1, 1, 0.7); if (H) { held(3, 'ah', 0.42, 12); put(t0, 3, 'brass', R + C(0)[0] - (C(0)[0] > 6 ? 12 : 0), n * 0.5, 0.7); drum(b, 3, 'stp', '9...7...'); } if (b % 4 === 3) for (let i = 0; i < 8; i++) put(t0 + n / 2 + i / 2, 3, 'tom', -1, 1, 0.3 + i * 0.07);
     }
-    if (!H) for (const w in PART) for (const [k, i, q, o, v] of PART[w]) if (k === 'm') for (const [st, d, g, bend, oc] of line(q, n)) put(at + st, 2, i, R + o + deg(sc, g) + bend + 12 * oc, d, v, w);
+    if (!H && !z) for (const w in PART) for (const [k, i, q, o, v] of PART[w]) if (k === 'm') for (const [st, d, g, bend, oc] of line(q, n)) put(at + st, 2, i, R + o + deg(sc, g) + bend + 12 * oc, d, v, w);
     // the tune: he plays the first half of it with the blade, and it is yours to answer. The second half is everybody's
     if (H) for (const [st, d, g, bend, oc] of line(S[1], n)) { const m = R + p.o + deg(sc, g) + bend + 12 * oc; if (st < n * 4) put(at + st, 1, 'str', m, d, 0.5); else { put(at + st, 1, 'horn', m - 12, d, 0.95); put(at + st, 1, 'ah', m, d, 0.7); put(at + st, 1, 'fid', m, d, 0.7); put(at + st, 1, 'brass', m - 12, d, 0.7); } }
+    if (H && z) { const at_ = (s) => { const h = cs[Math.min(cs.length - 1, s / n | 0)].split('/').map(c => chord(sc, c)); return h[Math.min(h.length - 1, (s % n) / Math.ceil(n / h.length) | 0)]; }; for (const [s, d, m] of under(line(S[1], n), sc, R, p.o, at_, cs.length, n, 52, 66)) put(at + s, 3, 'horn', m, d * 0.96, 0.5); }
     at += cs.length * n; }
   const steps = Array.from({ length: at }, () => []); for (const e of ev) { const q = Math.min(at - 1, Math.floor(e[0] + 1e-6)); steps[q].push([e[0] - q, ...e.slice(1)]); } return { p, len: at, steps, step: 60 / p.e, secs, players: new Set(ev.map(e => e[2])), sc, loop: [0, 4 * n] };
 }
 const HOLD = new Set(['brass', 'ney', 'fid', 'horn', 'str', 'org', 'ah']);
+// ---- one section, dressed for this visit. v: how often you have been here. Always an even number of bars, so the beat the fight counts on never slips
+// nobody plays below what they have
+const FLOOR = { fid: 55, ney: 56, dud: 51 };
+const LOWV = new Set(['horn', 'oo', 'brass']);
+const abs = (q) => q[2] + 7 * q[4];
+// the tune, with the small notes a player puts in the second time
+function ornament(mel, n) { const out = []; mel.forEach((q, i) => { const x = mel[i + 1], [s, d] = q; if (!x || q[3] || x[3] || q.shut || x[0] !== s + d || d < 2 || (i * 7 + s) % 5 > 2) { out.push(q); return; } const a = abs(q), b = abs(x), z = Math.abs(b - a) > 1 && Math.abs(b - a) < 4 ? a + Math.sign(b - a) : b === a ? a + 1 : a + (b > a ? -1 : 1), w = d > 3 ? 1 : 0.5; void n; out.push([s, d - w, q[2], 0, q[4]], [s + d - w, w, ((z % 7) + 7) % 7, 0, Math.floor(z / 7)]); }); return out; }
+// a second voice under the tune: what fits the chord, moves by steps, goes the other way, and never walks beside the tune in bare fifths or octaves
+function under(mel, sc, R, o, at, bars, n, lo, hi) {
+  const H = [0, n === 7 ? 3 : n === 10 ? 6 : n / 2], T = []; for (let b = 0; b < bars; b++) for (const h of H) T.push(b * n + h); const top = T.map(t => { const q = mel.find(x => x[0] <= t && x[0] + x[1] > t); return q ? R + o + deg(sc, q[2]) + q[3] + 12 * q[4] : null; });
+  const C = []; for (let m = lo; m <= hi; m++) if (sc.includes((((m - R) % 12) + 12) % 12)) C.push(m); let row = C.map(m => [0, [m]]);
+  T.forEach((t, i) => { const c = at(t).map(x => ((x % 12) + 12) % 12), U = top[i], W = top[i - 1]; row = C.map(m => { const pc = (((m - R) % 12) + 12) % 12; let k = c.includes(pc) ? 0 : 7; if (U !== null) { const iv = Math.abs(U - m) % 12; k += [2, 8, 3, 0, 0, 1.2, 3, 0.6, 0, 0, 3, 8][iv]; if (m > U - 3) k += 7; } k += Math.abs(m - (lo + hi) / 2) * 0.05; let best = 1e9, from = null; for (const q of row) { const p = q[1][q[1].length - 1], d = m - p, a = Math.abs(d); let z = q[0] + (i ? a === 0 ? 1.1 : a < 3 ? 0 : a < 5 ? 0.5 : a < 8 ? 1.4 : 4 : 0); if (i && U !== null && W !== null && d) { const e = U - W; if (e && Math.sign(e) === Math.sign(d)) z += [0, 7].includes(Math.abs(U - m) % 12) ? 6 : 0.7; } if (z < best) { best = z; from = q; } } return [best + k, i ? [...from[1], m] : [m]]; }); });
+  const l = row.reduce((a, b) => b[0] < a[0] ? b : a)[1], out = []; for (let i = 0; i < l.length; i++) { const s = T[i], e = i + 1 < l.length ? T[i + 1] : bars * n, x = l[i + 1], g = e - s; if (x !== undefined && g > 2 && Math.abs(x - l[i]) > 2 && Math.abs(x - l[i]) < 6) { const p = C.find(m => m > Math.min(x, l[i]) && m < Math.max(x, l[i])); if (p) { out.push([s, g - 1, l[i]], [e - 1, 1, p]); continue; } } const z = out[out.length - 1]; if (z && z[2] === l[i] && z[0] + z[1] === s && s % n) z[1] += g; else out.push([s, g, l[i]]); } return out;
+}
+// how a section ends on the drums. [half steps back from the end, player, strength]
+const FILL = [
+  (n) => { const m = Math.ceil(n / 2) * 2; return Array.from({ length: m }, (_, i) => [m - i, i % 2 ? 'dum' : 'tom', 0.3 + 0.5 * i / m]); },
+  (n) => [[n > 7 ? 8 : 6, 'dum', 0.7], [6, 'tek', 0.4], [5, 'tek', 0.45], [4, 'tom', 0.6], [3, 'tek', 0.4], [2, 'tom', 0.75], [1, 'tom', 0.6]],
+  () => [[6, 'tom', 0.8], [4, 'tom', 0.8], [2, 'dum', 0.85]],
+  (n) => { const m = n > 7 ? 12 : 8; return Array.from({ length: m }, (_, i) => [m - i, i % 4 === 0 ? 'dum' : 'tek', 0.24 + 0.42 * i / m + (i % 4 ? 0 : 0.2)]); },
+  (n) => { const m = n > 7 ? 8 : 6; return Array.from({ length: m }, (_, i) => [m - i, i < m / 3 ? 'stk' : i < m * 0.7 ? 'tek' : 'tom', 0.4 + 0.35 * i / m]); },
+];
+const SLOT = { A: 0, B: 1, C: 2, D: 1, K: 2, U: 0, W: 0, X: 1, Y: 0, H: 1 };
+// which drums, on which steps, a crowd may strike on: they are never left out, however thin it gets
+export const strikes = (p) => p.stk_ ||= pulse(p).map(x => x >= 3.9 ? x : 0);
+export function sect(k, F, v = 0) {
+  const p = PIECES[k], kept = p.kept_ ||= {}, id = F + v; if (kept[id]) return kept[id]; if (p.hand) return kept[id] = byHand(p, F, v);
+  const Z = F.toUpperCase(), S = p[Z], o = S[2] || {}, sing = F === Z, n = p.n, sc = M[o.m || p.mode], R = p.root + (o.k || 0), P = { ...p, ...o }, cs = S[0].split(' '), bars = sing ? cs.length : 4, thin = Z === 'K', up = Z === 'U', big = Z === 'W' || Z === 'Y' || Z === 'H';
+  const ld = (p.ld || [p.lead, ALT[p.lead]].filter(Boolean).join(' ')).split(' '), fs = (p.fs || p.fl || '').split(' ').filter(Boolean), sl = SLOT[Z] ?? 0, pick = (l, a) => l[(sl + a) % l.length], L1 = o.lead && v % 2 === 0 ? o.lead : pick(ld, v), L2 = o.lead && v % 2 === 0 ? pick(ld, v) : pick(ld, v + 1), G1 = o.fl && v % 2 === 0 ? o.fl : fs.length ? pick(fs, v) : null, G2 = fs.length ? pick(fs, v + 1) : null;
+  const ev = [], put = (s, l, i, m, d, a, own, tag) => ev.push([s, l, i, m, d, a, own, tag]), mel0 = line(S[1], n).filter(q => q[0] < bars * n), mel = v % 4 === 3 && !thin ? ornament(mel0, n) : mel0, lines = [];
+  const CH = cs.map(c => c.split('/').map(x => chord(sc, x))), at = (s) => { const h = CH[Math.min(CH.length - 1, s / n | 0)]; return h[Math.min(h.length - 1, (s % n) / Math.ceil(n / h.length) | 0)]; }, lad = (c, i) => c[((i % 3) + 3) % 3] + 12 * Math.floor(i / 3), low = (x) => { let m = R - 12 + x; while (m > 40) m -= 12; while (m < 26) m += 12; return m; };
+  const pitch = mel0.map(q => R + (P.o ?? 24) + deg(sc, q[2]) + q[3] + 12 * q[4]), mean = pitch.reduce((a, b) => a + b, 0) / Math.max(1, pitch.length), deep = Math.min(...pitch), oct = (i) => LOWV.has(i) && mean > 66 || i === 'dud' && mean > 77 && deep > 63 ? -12 : !LOWV.has(i) && (i !== 'dud' && mean < 62 || deep < (FLOOR[i] || 0)) ? 12 : 0, leadLow = sing && G1 && LOWV.has(G1) && mean > 66;
+  // where in the hall of notes there is room: the octave whose middle is furthest from the tune
+  const tmean = mean + (leadLow ? -12 : 0), room = (m, half, lo, hi) => { let b = 12, w = -99; for (const x of [0, 12, 24, 36, 48]) { const c = R + x + half; if (c < lo || c > hi) continue; const s = Math.min(9, Math.abs(c - m)) - Math.abs(c - (lo + hi) / 2) * 0.1; if (s > w) { w = s; b = x; } } return b; }, top = Math.max(60, Math.min(69, Math.round(tmean) - 4));
+  // loud and soft over the whole of it
+  const E = (b) => up ? 0.62 + 0.42 * b / bars : thin ? 0.8 : (big ? 1.06 : 0.95) * (0.93 + 0.1 * Math.sin(Math.PI * (b + 0.5) / bars)); let pv = null;
+  for (let b = 0; b < bars; b++) { const t0 = b * n, hs = CH[b], half = Math.ceil(n / hs.length), C = (s) => at(t0 + s), turn = b % 4 === 3, end = b === bars - 1, e = E(b);
+    hs.forEach((c, h) => { const T = t0 + h * half, L = h === hs.length - 1 ? n - h * half : half;
+      // the four voices of the pad. Each goes to the nearest note of the next chord
+      const opt = c.slice(0, 3).map(x => { const l = []; for (let m = top - 17; m <= top; m++) if ((((m - R - x) % 12) + 12) % 12 === 0) l.push(m); return l; }); let w = null, best = 1e9; for (const x of opt[0]) for (const y of opt[1]) for (const z of opt[2]) { const q = [x, y, z].sort((a, c_) => a - c_), sp = q[2] - q[0]; let d = pv ? Math.abs(q[0] - pv[0]) + Math.abs(q[1] - pv[1]) + Math.abs(q[2] - pv[2]) : Math.abs(q[1] - top + 8); if (sp > 16) d += 5; if (sp < 6) d += 4; if (pv) for (const [i, j] of [[0, 1], [0, 2], [1, 2]]) { const a = q[j] - q[i], a0 = pv[j] - pv[i]; if (a === a0 && [7, 12, 19].includes(a) && q[i] !== pv[i]) d += 5; } if (d < best) { best = d; w = q; } } pv = w; const v4 = c.x === undefined ? w : [...w, (() => { let m = R + c.x; while (m < top - 12) m += 12; while (m > top) m -= 12; return m; })()];
+      if (P.pad && !(thin && b % 8 < 6)) { const lo = P.pad === 'low'; for (const m of lo ? [R + c[0], R + c[2] - (c[2] > 9 ? 12 : 0)] : v4) put(T, 0, P.pad, m, L, 0.34 * e); if (!lo) put(T, 0, 'low', low(c[0]) + 12 > 48 ? low(c[0]) : low(c[0]) + 12, L, 0.3 * e); } else if (thin && P.pad && h === 0 && b % 2 === 0) put(T, 0, 'low', low(c[0]) + 12 > 46 ? low(c[0]) : low(c[0]) + 12, n * 2, 0.24);
+      if (P.ch && (!thin || b % 4 === 0) && (!up || b >= 4)) for (const m of v4) put(T, 3, thin ? 'oo' : P.ch, m + (P.ch === 'ah' && !thin && tmean < 67 ? 12 : 0), thin ? n * 1.6 : L, (thin ? 0.24 : 0.4 + 0.12 * (h === 0)) * e); });
+    // the calm: a plucked figure. It leaves out notes, turns round, or climbs, from one visit to the next
+    if (P.arp && !(thin && b % 4 > 1)) { const q = P.arp[1], w = q.length > n ? n / q.length : 1, reps = q.length > n ? 1 : n / q.length; for (let r = 0; r < reps; r++) for (let i = 0; i < q.length; i++) if (q[i] !== '.') { const s = r * q.length + i * w; if (s >= n || thin && i % 4) continue; let x = +q[i]; if (v % 4 === 1 && b % 2) x = x ? 6 - x : 0; else if (v % 4 === 2 && b % 4 > 1) x += i % 3 === 2 ? 1 : 0; if (v % 4 === 3 && i % 4 === 2 && b % 2 === 0) continue; put(t0 + s, 0, P.arp[0], R + 12 + (P.arp[2] ?? 0) + lad(C(s), x), 2, (0.3 + 0.14 * (i === 0)) * (thin ? 0.8 : e)); } }
+    // the bass. On the way to another chord it walks there
+    if (P.bass) { const q = P.bass[1], on = [...q].map((x, i) => x === '.' ? -1 : i).filter(i => i >= 0), nx = end ? null : low(CH[b + 1][0][0]), walk = nx !== null && !thin && (v % 2 || turn || Z !== 'A') && CH[b + 1][0][0] !== hs[hs.length - 1][0], bass = P.bass[0]; if (thin) put(t0, 2, bass, low(C(0)[0]), n * 0.9, 0.62); else if (up && b < 4) for (let i = 0; i < n; i += 2) put(t0 + i, 2, bass, low(cs[b][0] === cs[0][0] ? C(0)[0] : C(i)[0]), 1.2, (i ? 0.5 : 0.8) * e); else { let l = on.map(i => [i, low(q[i] === 'f' ? C(i)[2] : C(i)[0]), q[i] === 'R' ? half : 1.6]); if (walk) { const st = [], g = sc.map(x => (R + x) % 12), pcs = (m) => g.includes(((m % 12) + 12) % 12), from = l[0][1], dir = nx >= from ? -1 : 1; let m = nx; while (st.length < 2) { m += dir; if (pcs(m)) st.unshift(m); } const s2 = [n - 2, n - 1]; l = [...l.filter(x => x[0] < n - 2).map(x => [x[0], x[1], Math.min(x[2], n - 2 - x[0])]), [s2[0], st[0], 1], [s2[1], st[1], 1]]; } for (const [i, m, d] of l) put(t0 + i, 2, bass, m < 26 ? m + 12 : m, d, (i ? 0.62 : 0.86) * e); } }
+    // the running figure. Under a high tune it runs low, under a low one it runs high
+    const run = (q0, l, a, base, fl) => { const q = q0[1], w = n / q.length; for (let i = 0; i < q.length; i++) { if (q[i] === '.') continue; const s = i * w; let x = +q[i]; if (fl) { if (v % 4 === 1 && x > 0) x = Math.max(0, 5 - x); else if (v % 4 === 2 && b % 2) x = Math.max(0, x + (i % 8 > 3 ? 1 : 0)); else if (v % 4 === 3 && i % 4 === 3 && b % 4 !== 3) continue; if (turn && i >= q.length * 0.75) x = Math.min(5, Math.round((i - q.length * 0.75) / (q.length * 0.25) * 4) + 1); } let m = base + lad(C(s), x); put(t0 + s, l, q0[0], m, w * 0.95, a * (i % 4 === 0 ? 1 : 0.68) * e); } };
+    if (P.ost && !thin && !(up && b < 2)) run(P.ost, 2, up ? 0.42 : 0.5, P.ost[2] === 0 || P.ost[0] === 'low' ? R - (R > 41 ? 12 : 0) : R + room(tmean, 8, 57, 80), P.ost[0] !== 'low');
+    if (P.hi && !(up && b < 4)) { const st = P.hi[0] === 'str'; if (thin) { if (b % 2 === 0) put(t0, 3, 'str', R + 24 + C(0)[0] - (C(0)[0] > 6 ? 12 : 0), n * 2, 0.4); } else run(P.hi, 3, st ? 0.72 : 0.36, R + room(tmean, 9, 66, 86), 1); }
+    if (P.hr && !thin && !(up && b < 6)) { const q = P.hr[1]; for (let i = 0; i < q.length; i++) { if (q[i] === '.') continue; let d = 1; while (i + d < q.length && q[i + d] === '.' && d < 4) d++; const c = C(i); let m = R + 12 * P.hr[2] + (q[i] === 'f' ? c[2] : c[0]); while (m > 52) m -= 12; const f = c[2] - c[0]; put(t0 + i, 3, P.hr[0], m, d * 0.9, (i ? 0.6 : 0.8) * e); put(t0 + i, 3, P.hr[0], m + f, d * 0.9, (i ? 0.4 : 0.55) * e); } }
+    // the skins. What a crowd strikes on is always there. When it is thin the big hand plays only that, with its palm
+    if (thin) strikes(p).forEach((x, i) => { if (x) put(t0 + i, 2, i === 0 || x > 6.5 ? 'dum' : 'tom', -1, 1, x / 10 * (i ? 0.55 : 0.72)); });
+    else for (const [D, l] of [[p.dr, 2], [p.td, 3]]) for (const d in D || {}) { const q = D[d], w = q.length <= n ? 1 : n / Math.min(q.length, n * 2), reps = q.length < n ? Math.ceil(n / q.length) : 1; if (q.length > n * 2 && b % 2 || l === 3 && up && b < 4) continue; for (let r = 0; r < reps; r++) for (let i = 0; i < q.length; i++) { if (q[i] === '.') continue; const s = r * q.length + i * w; if (s >= n && q.length <= n * 2) continue; if (d === 'cra' && b % 4 || d === 'shk' && up && b < 2) continue; if (d === 'bel') { put(t0 + s, l, 'bell', R + 12 + C(0)[0] - (C(0)[0] > 6 ? 12 : 0), 6, 0.5); continue; } put(t0 + s, l, d, -1, 1, +q[i] / 10 * (d === 'shk' ? 0.8 : 1)); } }
+    // the small strokes between, a different hand each visit
+    if (p.dr && !thin && !up && p.ost) for (let i = 1; i < n * 2; i += 2) if ((i * 5 + b * 3 + v * 7) % 11 < 2 + v % 3) put(t0 + i / 2, 2, v % 2 ? 'stk' : 'tek', -1, 1, 0.16 + 0.05 * ((i + b) % 3));
+    if (p.dr && p.ost && !thin) { if (turn && !end) for (const [s, i, a] of FILL[(v + b + sl) % 5](n).filter(q => q[0] <= 4)) put(t0 + n - s / 2, 2, i, -1, 1, a * 0.85); if (end && up) { for (let i = 0; i < n * 2; i++) put(t0 + i / 2, 2, i % 2 ? 'tek' : 'tom', -1, 1, 0.26 + 0.6 * i / (n * 2)); } else if (end) for (const [s, i, a] of FILL[(v * 2 + Z.charCodeAt(0)) % 5](n)) put(t0 + n - s / 2, 2, i, -1, 1, a); if (end) put(t0 + n - Math.min(n, Math.ceil(p.e / 60 * 1.9)), up ? 2 : 3, 'swl', -1, 1, up ? 0.75 : 0.6); } }
+  if (big && p.dr && p.ost) put(0, 2, 'cra', -1, 1, 0.55);
+  // the tune. tag: which line it belongs to, so that a player who has the whole line in one breath can take it over
+  const sayIt = (l, i, a, from, to, add = 0) => { if (!i) return; const id_ = lines.length, ns = []; mel.forEach((q, j) => { if (q[0] < from || q[0] >= to) return; const m = R + (P.o ?? 24) + deg(sc, q[2]) + q[3] + 12 * q[4] + oct(i) + add, x = mel[j + 1], breath = q.shut || !x || (x[0] % (n * 2) === 0 && q[1] > 1) ? 0.4 : 0, a_ = a * E(q[0] / n | 0) * (0.94 + 0.08 * (q[0] % n === 0)); ns.push([q[0], q[1] - breath, m, a_]); put(q[0], l, i, m, q[1] - breath, a_, undefined, id_ + 1); }); lines.push({ l, i, ns }); };
+  if (sing) { const N = bars * n, H = v % 4 === 2 && !thin ? Math.ceil(bars / 2) * n : N, cl = p.keep ? 0 : 1; sayIt(cl, L1, 0.62, 0, H); if (H < N) sayIt(cl, L2, 0.62, H, N); if (G1) { sayIt(2, G1, thin ? 0.66 : 0.75, 0, H); if (H < N) sayIt(2, G2, 0.75, H, N); } if (P.dbl && !thin) sayIt(3, P.dbl, 0.62, 0, N, LOWV.has(P.dbl) && mean > 66 ? 0 : 0); if (big && G1 !== 'horn' && P.dbl && p.ost) sayIt(2, 'horn', 0.42, 0, N, mean > 66 ? 0 : 0);
+    // the second voice
+    if (!thin && !up && p.ld && (v || Z === 'B' || Z === 'C' || big)) { const taken = [G1, G2], ci = [p.cm, 'horn', 'fid', 'oo'].find(x => x && !taken.includes(x)), base = mean + (leadLow ? -12 : 0) , lo = Math.round(base - 15), hi = Math.round(base - 3); const l = under(mel0, sc, R, P.o ?? 24, at, bars, n, Math.max(48, lo, FLOOR[ci] || 0), Math.max(58, hi, (FLOOR[ci] || 0) + 9)); const id_ = lines.length; for (const [s, d, m] of l) put(s, 2, ci, m, d * 0.97, 0.44 * E(s / n | 0), undefined, id_ + 1); lines.push({ l: 2, i: ci, ns: l.map(([s, d, m]) => [s, d * 0.97, m, 0.44]) }); if (v > 1 || Z === 'C') { const c1 = [p.cm, 'horn', 'oo', 'fid'].find(x => x && x !== L1 && x !== L2); for (const [s, d, m] of l) put(s, 1, c1, m < (FLOOR[c1] || 0) ? m + 12 : m, d * 0.97, 0.34); } } }
+  else if (P.fl) for (let b = 0; b < bars; b++) put(b * n, 2, 'horn', R + 12 + CH[b][0][1], n * 0.95, 0.5);
+  const len = bars * n, steps = Array.from({ length: len }, () => []); for (const e of ev) { if (e[0] >= len) continue; const s = Math.min(len - 1, Math.floor(e[0] + 1e-6)); steps[s].push([e[0] - s, ...e.slice(1)]); }
+  return kept[id] = { F, v, len, steps, sc, root: R, lines, at, up, thin, players: new Set(ev.map(e => e[2])) };
+}
+// what comes after what. No order twice running, and nobody says the same thing twice in a row
+export function next(k, st, rnd = Math.random) { const p = PIECES[k], W = st.half && p.ways2 || p.ways; st.q ||= []; if (!st.q.length) { const last = st.last || '', ok = W.map((_, i) => i).filter(i => (W.length < 2 || i !== st.w) && W[i][0].toUpperCase() !== last.toUpperCase()), l = ok.length ? ok : W.map((_, i) => i); st.w = l[rnd() * l.length | 0]; st.q = [...W[st.w]]; } const F = st.q.shift(), Z = F.toUpperCase(), n = (st.n ||= {}); n[Z] = (n[Z] ?? (st.fresh ? -1 : (rnd() * 4 | 0) - 1)) + 1; st.last = F; return sect(k, F, n[Z] % 4); }
+// ------------------------------------------------ the Camp, the end of a hunt, and the other end of it
+Object.assign(PIECES, {
+  // home. hand: each part is played by the so-many-th pair of hands, and comes in when there are that many
+  camp: { root: 38, mode: 'major', e: 168, n: 8, o: 24, hand: 1, ways: WAYS.camp, dr: { dum: '8.....4.' }, ld: 'saz harp oud',
+    A: ['1 1/5 1 1/6 4 1 2/5 1 1 6/1 4 1 4 1 2/5 1', "1 _ 3 _ 5 _ 6 5 | 3 _ 5 _ 2 _ _ _ | 1 _ 3 _ 5 _ 1' 7 | 5 _ _ _ 3 _ _ _ | 4 _ 6 _ 1' _ 6 5 | 5 _ 3 _ 1 _ 3 _ | 4 _ 2 _ 7, _ 2 _ | 1 _ _ _ _ _ . . | 5 _ 6 _ 5 _ 3 _ | 6 _ 1' _ 5 _ _ _ | 4 _ 5 _ 4 _ 1 _ | 3 _ 5 _ 1 _ _ _ | 1' _ 2' _ 1' _ 6 _ | 5 _ 6 _ 3 _ _ _ | 4 _ 2 _ 7, _ 2 _ | 1 _ _ _ _ _ . ."],
+    B: ['1 1 4 1 1 5 4/2 5 1 4 5 1 4 1 2 5', "5 _ _ 3 5 _ 6 _ | 1' _ _ _ 5 _ _ _ | 6 _ _ 4 6 _ 1' _ | 5 _ _ _ _ _ _ _ | 5 _ _ 3 5 _ 1' _ | 2' _ _ _ 7 _ _ _ | 1' _ 6 _ 4 _ 2 _ | 5 _ _ _ _ _ . . | 3' _ _ 2' 1' _ 5 _ | 6 _ _ _ 1' _ _ _ | 2' _ _ 1' 7 _ 5 _ | 3 _ _ _ 5 _ _ _ | 4 _ 6 _ 1' _ 6 _ | 5 _ 3 _ 1 _ 3 _ | 2 _ 4 _ 6 _ 4 _ | 2 _ _ _ 5 _ . .", { k: 5, o: 12 }],
+    C: ['1 7 1 5 6 3 4 5 3 7 3 7 6 4 3 7', "1 _ 5 _ _ _ 4 3 | 4 _ _ 3 2 _ _ _ | 1 _ 5 _ _ _ 6 7 | 5 _ _ _ _ _ . . | 1' _ _ _ 6 _ 3 _ | 5 _ _ _ 7 _ _ _ | 6 _ 5 _ 4 _ 1 _ | 2 _ _ _ _ _ . . | 3 _ _ 4 5 _ 7 _ | 7 _ _ 6 4 _ _ _ | 5 _ _ 6 7 _ 3' _ | 2' _ _ _ 7 _ _ _ | 1' _ _ 7 6 _ 3 _ | 4 _ 5 _ 6 _ 4 _ | 3 _ _ _ 5 _ 7 _ | 7 _ _ _ _ _ . .", { k: -3, m: 'minor' }],
+    D: ['1 7 1 4/1 1 4/7 4/1 7/1 1 7 1 5 1 4 7 1', "1 3 5 3 5 6 5 3 | 2 3 4 2 7, _ _ _ | 1 3 5 3 5 6 5 3 | 6 5 4 6 5 _ _ _ | 1' 7 5 7 1' _ 5 _ | 4 5 6 4 7 _ _ _ | 6 5 4 6 5 4 3 5 | 4 2 7, 2 1 _ . . | 5 _ 5 6 5 3 1 3 | 4 _ 4 5 4 2 7, 2 | 3 _ 3 4 3 1 5, 1 | 2 _ 7, _ 5, _ _ _ | 5 _ 5 6 5 3 1' 3 | 4 _ 4 5 4 6 1' 6 | 7 5 4 2 4 5 7 2' | 1' _ _ 5 1 _ . .", { m: 'mixo', dance: 1 }] },
+  // the same people, after dark, with the little ones asleep
+  hush: { root: 38, mode: 'major', e: 132, n: 8, o: 24, hand: 2, ways: WAYS.night, dr: { stp: '4.......' }, ld: 'harp ney',
+    A: ['1 1/6 6/3 5 1 1 4/1 6 4 4 2/1 5 1 5 4/1 1', "1 _ _ _ 3 _ _ _ | 5 _ _ _ 6 _ 5 _ | 3 _ _ _ 5 _ _ _ | 2 _ _ _ _ _ . . | 1 _ _ _ 3 _ _ _ | 5 _ _ _ 1' _ 7 _ | 6 _ _ _ 5 _ _ _ | 3 _ _ _ _ _ . . | 4 _ _ _ 6 _ _ _ | 1' _ _ _ 6 _ 5 _ | 4 _ _ _ 3 _ _ _ | 2 _ _ _ _ _ . . | 5 _ _ _ 3 _ _ _ | 2 _ _ _ 5, _ _ _ | 1 _ _ _ _ _ _ _ | 1 _ _ _ . . . ."],
+    B: ['1 1 4 4 3 3 7 1 6 7 1 3 4 7 3 7', "5 _ _ _ _ _ 4 _ | 3 _ _ _ 1 _ _ _ | 6 _ _ _ _ _ 5 _ | 4 _ _ _ _ _ . . | 5 _ _ _ _ _ 7 _ | 7 _ _ _ 5 _ _ _ | 4 _ _ _ 2 _ _ _ | 1 _ _ _ _ _ . . | 1 _ _ _ 3 _ _ _ | 2 _ _ _ 4 _ _ _ | 3 _ _ _ 5 _ 3 _ | 5 _ _ _ _ _ . . | 6 _ _ _ 4 _ _ _ | 7 _ _ _ 4 _ _ _ | 5 _ _ _ _ _ _ _ | 2 _ _ _ . . . .", { k: -3, m: 'minor' }],
+    K: ['1 1 4/1 1 4 1 5 5', "5 _ _ _ _ _ _ _ | . . . . . . . . | 6 _ _ _ 5 _ _ _ | . . . . . . . . | 1' _ _ _ _ _ _ _ | 5 _ _ _ . . . . | 2 _ _ _ _ _ _ _ | 5, _ _ _ . . . ."] },
+  // the hunt is won. Home, sung by everybody, and the wolf's call with the weight taken off it
+  win: { root: 38, mode: 'major', e: 152, n: 8, o: 24, boss: 1, ways: WAYS.win, pad: 'str', arp: ['harp', '0.2.3.4.5.4.3.2.'], lead: 'fid', ld: 'fid horn ney', fs: 'horn fid ah', cm: 'horn', bass: ['bass', 'r..r..f.'], ost: ['harp', '0.2.3.2.4.3.2.3.', 12], fl: 'fid', dr: { dum: '9..5..7.', tek: '..4...5.', shk: '4343' }, hr: ['horn', 'r.......', 1], ch: 'ah', hi: ['str', '0121321012132123', 24], td: { tai: '9.....6.7.......', cra: '7...............' }, dbl: 'horn',
+    A: ['1 1/5 1 6 4 1 4/5 1', "1 _ 3 _ 5 _ 6 5 | 3 _ 5 _ 2 _ _ _ | 1 _ 3 _ 5 _ 1' 7 | 6 _ _ _ 3 _ _ _ | 4 _ 6 _ 1' _ 3' 2' | 1' _ 5 _ 3 _ 5 _ | 4 _ 6 _ 5 _ 2 _ | 1 _ _ _ _ _ . .", { lead: 'horn', fl: 'ah' }],
+    B: ['1 6 4 5 1 6 4/5 1', "1 _ 5 _ _ _ 6 5 | 6 _ _ 5 3 _ _ _ | 4 _ 6 _ _ _ 5 4 | 5 _ _ _ 2 _ _ _ | 1 _ 5 _ _ _ 6 7 | 1' _ _ 7 6 _ _ _ | 4 _ 6 _ 5 _ 2 _ | 1 _ _ _ _ _ . ."],
+    C: ['6 4 1 5 6 4 5 1', "3' _ _ 2' 1' _ 6 _ | 1' _ _ 6 4 _ _ _ | 5 _ _ 3 5 _ 1' _ | 2' _ _ _ 7 _ _ _ | 3' _ _ 2' 1' _ 6 _ | 4' _ _ 3' 1' _ _ _ | 2' _ 7 _ 5 _ 7 _ | 1' _ _ _ _ _ . ."] },
+  // you are down. The call, and nobody answers it. Then a few notes of home
+  dirge: { root: 38, mode: 'minor', e: 132, n: 8, o: 24, boss: 1, keep: 1, ways: WAYS.dirge, pad: 'str', arp: ['harp', '0.......2.......'], lead: 'ney', ld: 'ney oo fid', bass: null, ost: null, fl: null, dr: { stp: '4.......' }, hr: null, ch: null, hi: null, td: {},
+    A: ['1 7 1 1 6 4/5 1 1', '1 _ 5 _ _ _ 4 3 | 4 _ _ 3 2 _ _ _ | 1 _ 5 _ _ _ _ _ | . . . . . . . . | 6 _ _ _ 5 _ 3 _ | 4 _ _ _ 2 _ _ _ | 1 _ _ _ _ _ _ _ | . . . . . . . .'],
+    B: ['1 1 5 5 6 1/5 5 5', '1 _ _ _ 3 _ _ _ | 5 _ _ _ 3 _ _ _ | 2 _ _ _ _ _ _ _ | . . . . . . . . | 6, _ _ _ 1 _ _ _ | 3 _ _ _ 2 _ _ _ | 5, _ _ _ _ _ _ _ | . . . . . . . .', { k: 3, m: 'major', o: 12, lead: 'fid' }],
+    K: ['1 1 1 1 4 1 5 5', '5 _ _ _ _ _ 6 _ | 5 _ _ _ . . . . | . . . . . . . . | . . . . . . . . | 6 _ _ _ 5 _ _ _ | 5 _ . . . . . . | . . . . . . . . | . . . . . . . .', { lead: 'oo' }] },
+});
+for (const k in MORE) Object.assign(PIECES[k], MORE[k]);
+for (const k in PIECES) { const p = PIECES[k]; if (p.parts || p.ways) continue; if (p.boss) { p.ways = k === 'silence' ? WAYS.silence : k === 'rival' ? WAYS.rival : WAYS.boss; if (p.X) p.ways2 = WAYS.half; } else p.ways = k === 'theme' ? WAYS.theme : WAYS.land; }
+
+// the Camp's own way of writing a section out: every part has a number, and is there when there are that many hands
+function byHand(p, F, v) {
+  const S = p[F.toUpperCase()], o = S[2] || {}, n = p.n, sc = M[o.m || p.mode], R = p.root + (o.k || 0), O = R + (o.o ?? p.o), cs = S[0].split(' '), bars = cs.length, night = p.hand === 2, thin = F === 'K', mel0 = line(S[1], n), mel = v % 4 > 1 ? ornament(mel0, n) : mel0, ev = [], lines = [], put = (s, i, m, d, a, own, tag) => ev.push([s, 1, i, m, d, a, own, tag]);
+  const CH = cs.map(c => c.split('/').map(x => chord(sc, x))), at = (s) => { const h = CH[Math.min(bars - 1, s / n | 0)]; return h[Math.min(h.length - 1, (s % n) / Math.ceil(n / h.length) | 0)]; }, lad = (c, i) => c[((i % 3) + 3) % 3] + 12 * Math.floor(i / 3), low = (x) => { let m = R - 12 + x; while (m > 38) m -= 12; while (m < 26) m += 12; return m; }, N = bars * n, E = (s) => 0.9 + 0.14 * Math.sin(Math.PI * ((s % (n * 8)) / (n * 8)));
+  // who sings: the string, then the pipe or the fiddle takes the second half when they are there
+  const say = (i, a, own, from, to, add = 0, src = mel) => { if (Math.min(...src.map(q => O + deg(sc, q[2]) + 12 * q[4])) + add < (FLOOR[i] || 0)) add += 12; const id = lines.length, ns = []; src.forEach((q, j) => { if (q[0] < from || q[0] >= to) return; const x = src[j + 1], br = q.shut || !x || x[0] % (n * 2) === 0 && q[1] > 1 ? 0.35 : 0, m = O + deg(sc, q[2]) + q[3] + 12 * q[4] + add; ns.push([q[0], q[1] - br, m, a * E(q[0])]); put(q[0], i, m, q[1] - br, a * E(q[0]), own, id + 1); }); lines.push({ l: 1, i, ns, own }); };
+  const lead = night ? 'harp' : ['saz', 'oud', 'saz', 'harp'][v % 4]; say(lead, night ? 0.5 : 0.55, 1, 0, N);
+  if (!thin) { const half = bars > 8 ? N / 2 : 0; if (night) say('ney', 0.42, 4, half, N); else if (o.dance) { say('fid', 0.5, 7, 0, N); say('ney', 0.36, 9, half, N, 12); } else { say(v % 2 ? 'fid' : 'ney', 0.5, 5, half, N); say('horn', 0.34, 9, half, N, O > 60 ? -12 : 0, mel0); }
+    const l = under(mel0, sc, R, O - R, at, bars, n, 55, Math.max(66, O + 6)), id = lines.length, c = night ? 'fid' : v % 2 ? 'ney' : 'fid'; for (const [s, d, m] of l) if (s < N / 2 || o.dance) put(s, c, m, d * 0.96, night ? 0.3 : 0.36, night ? 6 : 7, id + 1); lines.push({ l: 1, i: c, own: night ? 6 : 7, ns: l.filter(x => x[0] < N / 2 || o.dance).map(([s, d, m]) => [s, d * 0.96, m, night ? 0.3 : 0.36]) }); }
+  let pv = null; for (let b = 0; b < bars; b++) { const t0 = b * n, hs = CH[b], half = n / hs.length, C = (s) => at(t0 + s), turn = b % 4 === 3, e = E(t0);
+    hs.forEach((c, h) => { let w = null, best = 1e9; const opt = c.slice(0, 3).map(x => { const l = []; for (let m = 50; m <= 67; m++) if ((m - R - x) % 12 === 0) l.push(m); return l; }); for (const x of opt[0]) for (const y of opt[1]) for (const z of opt[2]) { const q = [x, y, z].sort((a, z_) => a - z_), d = (pv ? Math.abs(q[0] - pv[0]) + Math.abs(q[1] - pv[1]) + Math.abs(q[2] - pv[2]) : Math.abs(q[1] - 58)) + (q[2] - q[0] < 6 ? 4 : 0); if (d < best) { best = d; w = q; } } pv = w; for (const m of w) { put(t0 + h * half, 'oo', m, half, 0.26 * e, night ? 5 : 8); if (!thin) put(t0 + h * half, 'str', m, half, 0.2 * e, night ? 2 : 9); } });
+    if (night) { for (const [s, x] of [[0, 0], [2, 2], [4, 4], [6, 3]]) if (!thin && (b * 3 + s + v) % 4) put(t0 + s, 'glas', R + 24 + lad(C(s), x), 2, 0.2, 3); if (b % 2 === 0) put(t0, 'low', low(C(0)[0]) + 12, n * 2, 0.26, 2); if (b % 4 === 0) put(t0, 'stp', -1, 1, 0.34, 6); continue; }
+    const nx = b < bars - 1 ? low(CH[b + 1][0][0]) : null, r = low(C(0)[0]), walk = nx !== null && (turn || (b + v) % 2) && nx !== r; put(t0, 'bass', r, 3, 0.62 * e, 2); put(t0 + 3, 'bass', low(C(3)[2]), 1, 0.4 * e, 2); put(t0 + 4, 'bass', low(C(4)[0]), 2, 0.5 * e, 2); if (walk) { let m = nx, st = []; const dir = nx >= r ? -1 : 1; while (st.length < 2) { m += dir; if (sc.includes((((m - R) % 12) + 12) % 12)) st.unshift(m); } put(t0 + 6, 'bass', st[0], 1, 0.42 * e, 2); put(t0 + 7, 'bass', st[1], 1, 0.46 * e, 2); }
+    put(t0, 'dum', -1, 1, 0.5 * e, 3); put(t0 + (b % 2 ? 5 : 3), 'dum', -1, 1, 0.3 * e, 3); if (turn) { put(t0 + 6, 'dum', -1, 1, 0.34, 3); put(t0 + 7, 'dum', -1, 1, 0.42, 3); }
+    for (const [s, x] of b % 2 ? [[1, 2], [3, 3], [5, 4], [7, 3]] : [[1, 3], [2, 4], [5, 2], [6, 3]]) put(t0 + s, v % 2 ? 'sant' : 'harp', R + (R > 41 ? 12 : 24) + lad(C(s), x), 2, 0.3 * e, 4);
+    const tk = o.dance ? '..5.5.545.5.5455' : ['..4..4..', '..4.3.44', '....5..4', '..4..434'][(b + v) % 4]; for (let i = 0; i < tk.length; i++) if (tk[i] !== '.') put(t0 + i * n / tk.length, 'tek', -1, 1, +tk[i] / 14 * e, 6); for (let i = 0; i < n; i++) put(t0 + i, 'shk', -1, 1, i % 2 ? 0.2 : 0.12, 8); if (o.dance) { put(t0 + 4, 'clp', -1, 1, 0.34, 7); if (b % 2) put(t0 + 6, 'clp', -1, 1, 0.24, 7); } }
+  const len = N, steps = Array.from({ length: len }, () => []); for (const e of ev) { if (e[0] >= len) continue; const s = Math.min(len - 1, Math.floor(e[0] + 1e-6)); steps[s].push([e[0] - s, ...e.slice(1)]); }
+  return { F, v, len, steps, sc, root: R, lines, at, thin, players: new Set(ev.map(e => e[2])) };
+}
+
+// everything a piece needs before it starts: its people, its pace, its scale. The sections themselves are written out as they come
 export function arrange(k) {
-  if (PIECES[k].parts) return arrangeLast(PIECES[k]);
-  const p = PIECES[k], sc = M[p.mode], n = p.n, ev = [], R = p.root; let at = 0, pv = null; const put = (s, l, i, m, d, v) => ev.push([s, l, i, m, d, v]);
-  [...p.form].forEach((F, si) => {
-    const S = p[F.toUpperCase()], sing = F === F.toUpperCase(), cs = S[0].split(' '), mel = line(S[1], n), last = si === p.form.length - 1;
-    for (let b = 0; b < cs.length; b++) { const hs = cs[b].split('/'), t0 = at + b * n, end = b === cs.length - 1, turn = b % 4 === 3;
-      const ch = hs.map(c => chord(sc, c)), half = Math.ceil(n / hs.length); const C = (s) => ch[Math.min(ch.length - 1, s / half | 0)];
-      const lad = (c, i) => c[((i % 3) + 3) % 3] + 12 * Math.floor(i / 3);
-      ch.forEach((c, h) => { const T = t0 + h * half, L = h === hs.length - 1 ? n - h * half : half; let v = [c[0], c[1], c[2]].map(x => { let m = R + 12 + x; while (m > 66) m -= 12; while (m < 53) m += 12; return m; }).sort((x, y) => x - y); if (pv) { let best = 99, w = v; for (const z of [v, [v[0] + 12, v[1], v[2]], [v[0], v[1], v[2] - 12]]) { const q = [...z].sort((x, y) => x - y), d = Math.abs(q[0] - pv[0]) + Math.abs(q[1] - pv[1]) + Math.abs(q[2] - pv[2]); if (d < best && q[0] > 48 && q[2] < 71) { best = d; w = q; } } v = w; } pv = v;
-        if (p.pad) { const lo = p.pad === 'low'; for (const m of lo ? [R + c[0], R + c[2] - (c[2] > 9 ? 12 : 0)] : v) put(T, 0, p.pad, m, L, 0.34); if (!lo) put(T, 0, 'low', R + c[0] - (c[0] > 7 ? 12 : 0), L, 0.3); }
-        if (p.ch) for (const m of v) put(T, 3, p.ch, m + (p.ch === 'ah' ? 12 : 0), L, 0.4 + 0.12 * (h === 0)); });
-      if (p.arp) { const q = p.arp[1], u = n / (q.length / Math.max(1, Math.round(q.length / n / 2) || 1)); const w = q.length > n ? n / q.length : 1, reps = q.length > n ? 1 : n / q.length; void u; for (let r = 0; r < reps; r++) for (let i = 0; i < q.length; i++) if (q[i] !== '.') { const s = r * q.length + i * w; put(t0 + s, 0, p.arp[0], R + 12 + (p.arp[2] ?? 0) + lad(C(s), +q[i]), 2, (0.3 + 0.14 * (i === 0)) * (si % 2 && i % 4 === 2 ? 0.7 : 1)); } }
-      if (p.bass) { const q = p.bass[1]; for (let i = 0; i < q.length; i++) { const c = C(i), x = q[i]; if (x === '.') continue; let m = R - 12 + (x === 'f' ? c[2] : c[0]) + (x === 'o' ? 12 : 0); if (m > R + 2) m -= 12; if (m < 26) m += 12; put(t0 + i, 2, p.bass[0], m, x === 'R' ? half : 1.6, i ? 0.6 : 0.85); } }
-      const run = (o, l, v, sw) => { if (!o) return; const q = o[1], w = n / q.length; for (let i = 0; i < q.length; i++) { if (q[i] === '.') continue; const s = i * w; let x = +q[i]; if (sw && x > 0 && si % 2) x = 5 - x > 0 ? 5 - x : x; put(t0 + s, l, o[0], R + 12 + (o[2] - 12) + lad(C(s), x) + (o[2] ? 12 : 0) - (o[2] > 12 ? 0 : 0), w * 0.95, v * (i % 4 === 0 ? 1 : 0.68)); } };
-      run(p.ost, 2, 0.5, p.ost?.[0] !== 'low'); run(p.hi && [p.hi[0], p.hi[1], p.hi[2] - 12], 3, p.hi?.[0] === 'str' ? 0.72 : 0.36, 1);
-      if (p.hr) { const q = p.hr[1]; for (let i = 0; i < q.length; i++) { if (q[i] === '.') continue; let d = 1; while (i + d < q.length && q[i + d] === '.' && d < 4) d++; const c = C(i); let m = R + 12 * p.hr[2] + (q[i] === 'f' ? c[2] : c[0]); if (m > 52) m -= 12; put(t0 + i, 3, p.hr[0], m, d * 0.9, i ? 0.6 : 0.8); put(t0 + i, 3, p.hr[0], m + 7, d * 0.9, i ? 0.4 : 0.55); } }
-      for (const [D, l] of [[p.dr, 2], [p.td, 3]]) for (const d in D || {}) { const q = D[d], w = q.length <= n ? 1 : n / Math.min(q.length, n * 2), reps = q.length < n ? Math.ceil(n / q.length) : 1; if (q.length > n * 2 && b % 2) continue; for (let r = 0; r < reps; r++) for (let i = 0; i < q.length; i++) { if (q[i] === '.') continue; const s = r * q.length + i * w; if (s >= n && q.length <= n * 2) continue; if (d === 'cra' && b % 4) continue; if (d === 'bel') { put(t0 + s, l, 'bell', R + 12 + C(0)[0] - (C(0)[0] > 6 ? 12 : 0), 6, 0.5); continue; } put(t0 + s, l, d, -1, 1, +q[i] / 10 * (d === 'shk' ? 0.8 : 1)); } }
-      // every fourth bar ends on the drums, every eighth on more of them
-      if (turn && p.dr && p.ost) { const m = end ? Math.ceil(n / 2) : 2; for (let i = 0; i < m * 2; i++) put(t0 + n - m + i / 2, 2, end && i % 2 ? 'dum' : 'tom', -1, 1, 0.3 + 0.5 * i / (m * 2)); if (end) put(t0 + n - Math.min(n, Math.ceil(p.e / 60 * 1.9)), 3, 'swl', -1, 1, 0.6); }
-    }
-    for (const [s, d, i, bend, o] of mel) { const m = R + p.o + deg(sc, i) + bend + 12 * o, hold = d + (mel.shut ? 0 : 0); if (sing) { if (p.lead) put(at + s, p.keep ? 0 : 1, p.lead, p.lead === 'horn' || p.lead === 'oo' || p.lead === 'brass' ? m - 12 : m, hold, 0.62); if (p.fl) put(at + s, 2, p.fl, p.fl === 'horn' || p.fl === 'brass' ? m - 12 : m, hold, 0.75); if (p.dbl) put(at + s, 3, p.dbl, m - 12, hold, 0.7); } else if (p.fl && s % n === 0) { const c = chord(sc, cs[s / n | 0].split('/')[0]); put(at + s, 2, 'horn', R + 12 + c[1], n * 0.95, 0.5); } }
-    at += cs.length * n; void last;
-  });
-  let q0 = 0; const secs = [...p.form].map(F => { const o = q0; q0 += p[F.toUpperCase()][0].split(' ').length * n; return [F, o]; }); const steps = Array.from({ length: at }, () => []); for (const e of ev) { const s = Math.min(at - 1, Math.floor(e[0] + 1e-6)); steps[s].push([e[0] - s, ...e.slice(1)]); } return { p, len: at, steps, step: 60 / p.e, secs, players: new Set([...ev.map(e => e[2]), ...(p.lead && ALT[p.lead] ? [ALT[p.lead], 'tom', 'swl', 'cra'] : [])]), sc };
+  const p = PIECES[k]; if (p.parts) return p.arr_ ||= (() => { const l = [0, 1, 2].map(z => arrangeLast(p, z)); return { ...l[0], alts: l.map(x => x.steps) }; })(); if (p.arr_) return p.arr_;
+  const l = new Set(['str', 'low']), add = (...x) => x.forEach(q => q && String(q).split(' ').forEach(i => i !== 'bel' && l.add(i))); for (const q of [p, ...Object.keys(p).filter(q => /^[A-Z]$/.test(q)).map(q => p[q][2] || {})]) add(q.pad, q.lead, q.fl, q.ld, q.fs, q.cm, q.ch, q.dbl, q.arp?.[0], q.bass?.[0], q.ost?.[0], q.hr?.[0], q.hi?.[0], ...Object.keys(q.dr || {}), ...Object.keys(q.td || {})); if (p.td?.bel) add('bell'); if (p.ost) add('dum tek tom stk swl cra oo horn'); if (p.hand === 1) add('saz oud harp sant bass ney fid horn oo str dum tek shk clp'); if (p.hand === 2) add('harp ney glas fid oo str low stp');
+  return p.arr_ = { p, sc: M[p.mode], step: 60 / p.e, players: l };
 }

@@ -5,6 +5,7 @@
 import { v3, clamp, smooth, rnd, hex, UP, TAU } from './util.js';
 import { TYPES, Fighter } from './fighters.js';
 import { C } from './battle.js';
+import { palette, pal } from './gfx.js';
 import { Spire } from './modes.js';
 import { Echo } from './echo.js';
 import { heSays } from './tale.js';
@@ -26,7 +27,7 @@ export class Voice extends Spire {
 }
 
 export class Conductor extends Fighter {
-  constructor(...a) { super(...a); this.bossName = 'The Conductor'; this.phase = 1; this.bells = []; this.ec = new Echo(this); this.beatT = 0; this.spec = 5; this.T = { ...this.T }; this.cool = 1.6; }
+  constructor(...a) { super(...a); this.bossName = 'The Conductor'; palette('conF', [0xf3ece0, [0xe0a83c, 0.48], 0x140f18, [0xff5a30, 0.9]]); this.rowsA = Array(15).fill(this.row); this.rowsA[2] = this.rowsA[7] = this.rowsA[8] = pal('conF'); this.phase = 1; this.bells = []; this.ec = new Echo(this); this.beatT = 0; this.spec = 5; this.T = { ...this.T }; this.cool = 1.6; }
   line() { return this.phase === 2 && this.T.fly ? this.bells.length + (this.bells.length === 1 ? ' VOICE LEFT' : ' VOICES LEFT') : this.phase === 3 ? 'YOUR CUTS COME BACK' : ''; }
   // while its voices sing nothing touches it
   ward(d, o) { if (!this.T.fly || o.kind === 'end' || o.kind === 'land') return false; const g = this.g; if (d > 8 && !(this.wdT > g.time)) { this.wdT = g.time + 1.2; g.fx.ring(this.center(v3()), UP, 1, 3, 0.5, 0.35, VOICE, 1); g.au.play('toll', this.pos); if (o.src?.isPlayer) g.hud?.note(this.fin ? 'SEND THEM HOME' : 'BREAK THE VOICES'); } return true; }

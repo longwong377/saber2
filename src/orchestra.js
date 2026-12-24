@@ -38,6 +38,7 @@ export function bank() {
     low: [24, 55, 5, (m) => held(m, { src: saw(0.95, 26), bod: STR, voices: 5, cents: 9, vib: 0.08, vr: 4.6, secs: 3 })],
     fid: [48, 91, 4, (m) => held(m, { src: saw(0.85, 18), bod: FID, voices: 1, cents: 0, vib: 0, stereo: false, air: 0.018, airF: 5, airQ: 1 })],
     ney: [52, 91, 4, (m) => held(m, { src: (h) => [0, 1, 0.55, 0.3, 0.1, 0.07, 0.03][h] || 0.004, bod: () => 1, voices: 1, vib: 0, stereo: false, air: 0.11, airF: 2, airQ: 2.2 })],
+    dud: [50, 86, 4, (m) => held(m, { src: (h) => (h & 1 ? 1 : 0.16) * Math.pow(h, -0.9) / (1 + (h / 11) ** 4), bod: body([[480, 0.5, 1], [900, 0.4, 0.7], [1450, 0.4, 0.8]]), voices: 1, cents: 0, vib: 0, stereo: false, air: 0.03, airF: 2, airQ: 1.5 })],
     ah: [40, 80, 5, (m) => held(m, { src: saw(1.0, 16), bod: AH, voices: 7, cents: 18, vib: 0.3, vr: 5 })],
     oo: [36, 76, 5, (m) => held(m, { src: saw(1.15, 9), bod: OO, voices: 6, secs: 2.5, cents: 11, vib: 0.24, vr: 4.8 })],
     horn: [29, 74, 5, (m) => held(m, { src: saw(1.05, 9), bod: HRN, voices: 4, cents: 7, vib: 0.03 })],

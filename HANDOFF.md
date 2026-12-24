@@ -87,6 +87,15 @@ are told to refresh.
   back into the same field (`late()`). The host's hunt is kept in `save.runT`, never over the solo one.
 - What a cut sounds like comes from the name of the shape: `stuff()` in `audio.js`.
 - Scenes clear their own stage: `glade()` in `world.js`.
+- Enemies attack in pairs: `PAIRS` and `pair()` in `crowd.js`. A foe whose turn it is (`itsTurn()` in `fighters.js`) is left alone by the pack.
+- Half way through a field something arrives: `midway()` in `modes.js`. (`turn()` there belongs to the war field in `war.js`.)
+- What people say on which hunt, on which win, and to each other when you pass: `gossip.js`, used by `tale.js`.
+- A clean end and a scraped one read differently (`DONE` in `modes.js`, `scar` in `landgoals.js`).
+- Big buildings lose a corner first (`bite()` in `world.js`); large pieces break again when they land.
+- The wolf's body: `wolfkit.js`. Common enemies up close: `mutekit.js`. Beasts: `kinkit.js`. Rivals' masks: `rvkit.js`.
+- Work put off so that it never lands in the middle of a fight: `late.js`. Solo players in the music: `soloists.js`.
+- Pad rumble is `feel(name)` in `input.js`. A broken load goes back to the menu through `broke()` in `main.js`.
+- Physics has one change of ours, written at the top of `vendor/rapier/rapier.es.js`.
 - Reasons to come back: `mastery.js` (six moves per blade, three for bare hands), `vows.js` (eight builds that
   change the rules), `winters.js` (ladder after the first win, and field grades),
   `things.js` + `landgoals.js` (two goals per land), `roads.js` (meetings on the road),

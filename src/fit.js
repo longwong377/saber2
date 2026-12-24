@@ -85,7 +85,7 @@ export function girth(l) { const br = num(l, 'br'), mu = num(l, 'mu'), be = num(
 
 // ---------------------------------------------------------------- drawing many copies of anything
 class Rack { constructor(gfx) { this.gfx = gfx; this.mat = solidMat({ kiln: -1 }); this.m = new Map(); this.t = 0; } push(g, e, row, heat, flash, dis, c) { let b = this.m.get(g); if (!b) { b = new Batch(this.gfx, g, 4, this.mat); this.m.set(g, b); } b.used = this.t; b.push(e, row, heat, flash, dis, c); }
-  begin() { this.t++; for (const b of this.m.values()) b.begin(); } end() { for (const [g, b] of this.m) { b.end(); if (this.t - b.used > 240) { this.gfx.scene.remove(b.mesh); this.gfx.shadowScene.remove(b.sh); b.geo.dispose(); this.m.delete(g); } } } draw() {} }
+  begin() { this.t++; for (const b of this.m.values()) b.begin(); } end() { for (const [g, b] of this.m) { b.end(); if (this.t - b.used > 240) { this.gfx.scene.remove(b.mesh); this.gfx.shadowScene.remove(b.sh); b.geo.dispose(); b.sg?.dispose(); this.m.delete(g); } } } draw() {} }
 let rack = null; const rackFor = (gfx) => { if (!rack || rack.gfx !== gfx) { rack = new Rack(gfx); } M._fit = rack; return rack; };
 const scaled = (e, x, y, z, o = E1) => { for (let i = 0; i < 4; i++) { o[i] = e[i] * x; o[4 + i] = e[4 + i] * y; o[8 + i] = e[8 + i] * z; o[12 + i] = e[12 + i]; } return o; };
 

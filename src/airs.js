@@ -1,6 +1,8 @@
 // What each land sounds like when nobody is fighting: its wind, its small lives, the things that creak and ring far off
 import { rnd } from './util.js';
 const TAU = Math.PI * 2;
+// the ground we are standing on, so that a sound can be asked whether there is a wall in the way
+export const WALLS = { w: null };
 // wind: [colour Hz, loudness, gusts]. Then who speaks, and how many seconds between
 const LAND = {
   saffron: { wind: [420, 0.05, 0.3], bed: 'grass', day: { lark: 7, cric: 5, farbell: 26 }, night: { cric: 1.6, owl: 14, farbell: 34 } },
