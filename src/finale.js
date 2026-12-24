@@ -16,12 +16,12 @@ import { take } from './stage.js';
 const _a = v3();
 // a bar is eight steps. Which of them the tune falls on, and which note of the twelve each bar begins with
 const N = 8, STEPS = [[0, 2, 6, 7], [0, 3, 4], [0, 2, 6, 7], [0]], FIRST = [0, 4, 7, 11];
-// how he cuts each of them. The number is where the edge comes from. b: straight back the way it came.  t: a thrust.  R: a guard will not hold it.  B: both hands
+// how he cuts each of them. The number is where the edge comes from. b: straight back the way it came.  t: a thrust.  R: red, a guard is nothing to it, step aside or meet it with your point.  B: both hands
 const CUTS = {
-  1: ['0.2 2.9 0.5 b', '-1.45 2.9 b', '2.9 0.2 2.6 b', '-1.57B'],
-  2: ['0 0 0 0', '0 0 0', '0 0 0 0', '0B'],
-  3: ['0.2 tR 2.6 b', 'tR -0.7 b', '2.9 0.2 0.5 tR', '-1.57B'],
-  4: ['0.2 2.9 2.6 b', '-1.45 0.2 b', '2.9 tR 2.6 b', '-1.57B'],
+  1: [['0.2 2.9 0.5 b', '-1.45 2.9 b', '2.9 0.2 2.6 b', '-1.57B'], ['2.9 b 0.5 2.6', '0.2 -1.45 0.2', '0.5 2.6 b 2.9', '-1.57B'], ['-1.45 0.2 2.9 b', '2.6 0.5 b', '0.2 b 2.9 0.5', '-1.57B']],
+  2: [['0 0 0 0', '0 0 0', '0 0 0 0', '0B']],
+  3: [['0.2 tR 2.6 b', 'tR -0.7 b', '2.9 0.2 0.5 tR', '-1.57B'], ['tR 2.9 b 0.5', '2.6 0.2 tR', 'tR 2.6 tR b', '-1.57B'], ['2.9 b tR 0.2', '0.5 tR b', '0.2 tR 2.9 tR', '-1.57B']],
+  4: [['0.2 2.9 2.6 b', '-1.45 0.2 b', '2.9 tR 2.6 b', '-1.57B'], ['2.9 tR 0.5 b', '0.2 2.9 b', 'tR 0.5 2.9 b', '-1.57B'], ['0.5 b 2.9 tR', '2.6 0.2 b', '0.2 2.9 tR b', '-1.57B']],
 };
 // and where he stands to do it, once he will not stand still: how far round you, from straight ahead
 const SPOT = [[-0.6, 0.65, -0.2, -0.2], [0.7, -0.5, -0.5], [0.6, -0.7, 0.25, 0.25], [0]];
@@ -44,13 +44,13 @@ export function eight(m) { const r = new Rng((m.node?.seed ?? 7) + 77), won = [.
 export class Finale {
   // o: what the one who leads has already settled, for a guest
   constructor(f, m, o) { this.f = f; this.m = m; const g = this.g = f.g; this.lands = o?.lands || eight(m); this.tal = {}; this.said = {}; this.uid = 0; this.q = []; this.on = []; this.ray = this.lands.map(() => ({ o: 0, n: 0 })); this.top = o?.top || f.hp; this.mk = [0.7, 0.45, 0.12].map(k => k * this.top); this.L = 0; this.b = 0; this.fails = 0; this.miss = 0; this.bl = []; this.taps = []; this.nx = null; this.cur = null; this.now = 0; this.R = 0; this.r = 160; this.grey = 0; this.gT = 0; this.cx = f.pos.x; this.cz = f.pos.z; this.t = 0; this.end = 0; this.told = {}; this.vis = 0;
-    this.choir = m.node?.fin === 'choir'; this.bells = !['choir', 'mirror'].includes(m.node?.fin); this.dmg = f.dmg / 0.8; this.say_ = SAY[g.app.save ? actOf(g.app.save) : 0] || SAY[0]; this.sc = g.au.on ? g.au.score : null; const d = m.run?.diff; this.hurtK = { pup: 0.7, borz: 1, howl: 1.15, quiet: 1.25 }[d] ?? 1; this.kind = { pup: 0, howl: 2, quiet: 2 }[d] ?? 1; if (o) { this.choir = o.choir; this.bells = o.bells; this.dmg = o.dmg; this.hurtK = o.hurtK; this.kind = o.kind; this.say_ = SAY[o.act] || SAY[0]; } this.act = o?.act ?? Math.max(0, SAY.indexOf(this.say_)); }
+    this.choir = m.node?.fin === 'choir'; this.bells = !['choir', 'mirror'].includes(m.node?.fin); this.dmg = f.dmg / 0.8; this.tb = o?.tb ?? (m.node?.seed ?? 0) % 3; this.pf = {}; this.say_ = SAY[g.app.save ? actOf(g.app.save) : 0] || SAY[0]; this.sc = g.au.on ? g.au.score : null; const d = m.run?.diff; this.hurtK = { pup: 0.7, borz: 1, howl: 1.15, quiet: 1.25 }[d] ?? 1; this.kind = { pup: 0, howl: 2, quiet: 2 }[d] ?? 1; if (o) { this.choir = o.choir; this.bells = o.bells; this.dmg = o.dmg; this.hurtK = o.hurtK; this.kind = o.kind; this.say_ = SAY[o.act] || SAY[0]; } this.act = o?.act ?? Math.max(0, SAY.indexOf(this.say_)); }
   // ------------------------------------------------ when there are more of you
   // He stands in front of each of you at once, and everyone answers the same bar. If half of you have it, all of you have it.
   // Whoever leads says which bar comes next. Everyone else plays it to their own music and says how it went.
   get fol() { return !!this.g.net?.client; }
   get P() { const g = this.g; return g.net && g.P.dead ? g.players.find(p => !p.dead && !p.away) || g.P : g.P; }
-  opts() { return { lands: this.lands, choir: this.choir, bells: this.bells, dmg: this.dmg, hurtK: this.hurtK, kind: this.kind, act: this.act, top: this.top, on: this.on.length }; }
+  opts() { return { lands: this.lands, choir: this.choir, bells: this.bells, dmg: this.dmg, hurtK: this.hurtK, kind: this.kind, act: this.act, tb: this.tb, top: this.top, on: this.on.length }; }
   tell(n, x) { if (!this.g.net || this.fol) return; this.g.net.event('fin', { x, k: n.k, i: n.i, bb: n.b, len: n.len, ag: n.again ? 1 : 0, u: n.u, w: Math.round((n.T - this.now) * 1000) / 1000, L: this.L, b: this.b, f: this.fails }); }
   heard(d) { d.T = this.g.crowd_.now + d.w; this.q.push(d); }
   // a guest's own music is moved to where the bar begins, once. After that every bar falls on its lines
@@ -65,7 +65,7 @@ export class Finale {
   // 1: enough of you have it. -1: too few can. 0: not known yet
   verdict(k, late) { const l = this.g.players.filter(p => !p.dead && !p.away), t = this.tal[k] || {}, need = Math.ceil(l.length / 2), y = l.filter(p => t[p.id] === 1).length, n = l.filter(p => t[p.id] === 0).length; return l.length && y >= need ? 1 : late || l.length && n > l.length - need ? -1 : 0; }
   due(u, b, T) { return this.verdict(u * 10 + b, this.now > T + STEPS[b][STEPS[b].length - 1] * this.st + 1); }
-  halt(j) { const P = this.part; this.cut(); if (this.end) return; this.b = j; this.cur = { k: 'rest', again: 1, T: this.now, len: 99 }; this.nx = null; if (P) { P.duck = 1; P.tune = 0; } this.note(this.fails > 2 ? 'HOLD YOUR GUARD' : 'AGAIN'); }
+  halt(j) { const P = this.part; this.cut(); if (this.end) return; this.b = j; this.cur = { k: 'rest', again: 1, T: this.now, len: 99 }; this.nx = null; if (P) { P.duck = 1; P.tune = 0; } this.note(this.fails > 2 ? 'WATCH HIS HAND' : 'AGAIN'); }
   // it hit me, but not all of us
   slip(b) { if (!this.g.net) return this.fail(b.b); this.cut(b); this.g.au.play('struck', this.g.P.pos, 0.6); }
   // the one that stands in front of somebody else is only ink from here
@@ -93,7 +93,7 @@ export class Finale {
     if (this.end) return { k: 'rest' }; const again = { k: 'rest', again: 1, len: c.len < 1 ? 1 - c.len : 1 };
     if (c.k === 'in') return c.i ? { k: 'in', i: c.i - 1 } : this.choir ? (this.L = 2, this.b = 0, { k: 'rise' }) : (this.L = 1, this.b = 0, this.ask(1));
     if (c.k === 'call') return this.ask(0);
-    if (c.k === 'blow') return c.ok ? { k: 'open', len: c.len < 1 ? 2 - c.len : 1 } : again;
+    if (c.k === 'blow') return c.ok ? { k: 'open', pf: c.pf, len: c.len < 1 ? 2 - c.len : 1 } : again;
     if (c.k === 'song') return again;
     if (c.k === 'open') { this.fails = 0; this.b++; if (this.L === 2 && !this.up().length || this.L === 3 && this.f.hp <= this.mk[2] + 1) this.b = 9; return this.b < this.Q.length ? this.ask(0) : this.turn(); }
     if (c.k === 'rise') return this.ask(1);
@@ -104,8 +104,8 @@ export class Finale {
   ask(call) { if (this.L === 4) return { k: 'song', b: this.b, len: 4 - this.b }; const b = this.bar, n = this.L < 3 && b < 2 && !this.told[b]; if (n) this.told[b] = 1; return call || n ? { k: 'call', b } : { k: 'blow', b, len: b === 3 ? 0.25 : 1 }; }
   // a line is over
   turn() { this.b = 0; if (this.L === 1 && this.bells) { this.L = 2; return { k: 'rise' }; } if (this.L === 1) { this.L = 3; this.talk(3); return this.ask(0); } if (this.L === 2) return { k: 'fall' }; this.L = 4; return { k: 'hush' }; }
-  // was it answered? Most of it is enough. After three tries, standing up to it is
-  good(l) { const n = l.length, y = l.filter(b => b.r === 'yes').length, h = l.filter(b => b.r === 'held').length, k = this.fails > 2 ? 0 : this.kind; return n > 0 && y + (k ? 0 : h) >= (k > 1 ? Math.max(1, n - 1) : Math.ceil(n / 2)); }
+  // was it answered? Most of it is enough. After three tries, half is. Only a pup may just stand there
+  good(l) { const n = l.length, y = l.filter(b => b.r === 'yes').length, h = l.filter(b => b.r === 'held').length, k = this.fails > 2 ? Math.min(1, this.kind) : this.kind; return n > 0 && y + (k ? 0 : h) >= (k > 1 ? Math.max(1, n - 1) : Math.ceil(n / 2)); }
 
   // ------------------------------------------------ the clock
   tick(dt) { const g = this.g, f = this.f, cr = g.crowd_, was = this.now, sm = cr.now + dt; this.t += dt; this.paint(dt); if (f.dead) { if (this.end === 1) this.over(); if (!this.freed) { this.freed = 1; this.free_(); } return; } if (!this.P.dead) f.tgt = this.P; f.poise = f.poiseMax; if (!this.end && !this.fol) f.hp = Math.max(f.hp, this.floor); if (g.net) this.doubles(dt); f.firm = f.froz = 0; f.held = null; f.status.chill = f.status.shock = 0; this.keep(dt);
@@ -138,30 +138,30 @@ export class Finale {
     if (n.k === 'hush') { this.talk(4); this.card('ALL OF IT', 'Twelve notes. Do not stop'); if (P) P.on = new Set(); g.au.play('still', f.pos, 1.2); } }
 
   // ------------------------------------------------ the notes
-  make(b, T, L, u) { const f = this.f, g = this.g, P = this.P, w = CUTS[L][b].split(' '), out = []; let pa = 0, pl = -9; STEPS[b].forEach((s, i) => { const q = w[i], land = T + s * this.st, gap = land - pl, back = q === 'b', big = q.includes('B'), thr = q[0] === 't', ang = back ? pa + Math.PI : thr ? 0 : parseFloat(q); pa = ang; pl = land; out.push({ land, s, i, b, ang, back, big, thr, red: big || q.includes('R'), lead: big ? 1.3 : i ? Math.min(0.62, gap - 0.17) : 0.72, fol: big ? 0.55 : 0.17, first: !i, L, u, spot: L === 3 ? SPOT[b][i] : 0, id: this.nid = (this.nid || 0) + 1, prev: back ? out[i - 1] : null }); });
+  make(b, T, L, u) { const f = this.f, g = this.g, P = this.P, w = CUTS[L][this.tb % CUTS[L].length][b].split(' '), out = []; let pa = 0, pl = -9; STEPS[b].forEach((s, i) => { const q = w[i], land = T + s * this.st, gap = land - pl, back = q === 'b', big = q.includes('B'), thr = q[0] === 't', ang = back ? pa + Math.PI : thr ? 0 : parseFloat(q); pa = ang; pl = land; out.push({ land, s, i, b, ang, back, big, thr, red: q.includes('R'), lead: big ? 1.3 : i ? Math.min(0.62, gap - 0.17) : 0.72, fol: big ? 0.55 : 0.17, first: !i, L, u, spot: L === 3 ? SPOT[b][i] : 0, id: this.nid = (this.nid || 0) + 1, prev: back ? out[i - 1] : null }); });
     if (L === 2) { const bell = this.up().sort((x, y) => Math.abs(off(x, P)) - Math.abs(off(y, P)))[0]; for (const o of out) { o.shot = 1; o.bell = bell; } }
     // written down where the glint, the ring and everyone who has to read them can find them
     for (const o of out) { o.inc = { f: o.bell || f, p: P, a: null, t0: this.now, land: o.land, gl: 0, fin: 1, red: o.red, thr: o.thr }; g.crowd_.inc.push(o.inc); } return out; }
   cut(o) { const x = (b) => !b.done && (!o || b.u === o.u && b.b === o.b); for (const b of this.bl) if (x(b)) { b.inc.off = 1; if (b.bolt && b.bolt.team === 1) b.bolt.dead = 1; } this.bl = this.bl.filter(b => !x(b)); if (this.f.atk?.fin) this.f.atk = null; }
   // a note on its way to you, whichever way it comes
   fly(b, dt) { const g = this.g, f = this.f, p = this.P, now = this.now, left = b.land - now; if (left > 1.4) return;
-    if (!b.tele && left < Math.max(0.5, b.lead)) { b.tele = 1; g.telegraph(b.bell || f, Math.min(1.2, left)); if (b.red) g.au.play('warn', f.pos); }
+    if (!b.tele && left < Math.max(0.5, b.lead)) { b.tele = 1; g.telegraph(b.bell || f, Math.min(1.2, left)); if (b.red) g.au.play('warn', f.pos); else if (b.big) g.au.play('horn', f.pos, 0.5); }
     if (b.shot) return this.shoot(b, dt); if (b.red && left < b.lead && left > 0) g.fx.glow(f.weapon.tip, RED, (b.big ? 1.1 : 0.55) * (1 - left / b.lead * 0.6), 0.05, 1.2);
     if (left < 0.1 && !b.wh) { b.wh = 1; g.au.play('whoosh', f.pos, b.big ? 1.4 : 1); } if (left > 0) return;
     // it is here. If you were ready for it, it is over at once; if not, there is a moment yet
-    if (!(p.guard && p.guardT < p.parW || p.inv > 0 || p.act?.k === 'slash' && p.act.solo && p.act.t < p.act.dur * 0.62) && left > -0.055) return; this.land(b, p); }
+    if (!(p.guard && p.guardT < p.parW || p.inv > 0 || p.act?.k === 'thrust' && b.thr || p.act?.k === 'slash' && !b.red && p.act.solo && p.act.t < p.act.dur * 0.62) && left > -0.055) return; this.land(b, p); }
   land(b, p) { const g = this.g, f = this.f, dx = p.pos.x - f.pos.x, dz = p.pos.z - f.pos.z, d = Math.hypot(dx, dz) || 1; b.done = 1; b.at = this.now; b.r = 'air'; if (p.dead || p.remote || p.away || d > (b.thr ? 7 : 5.8) || Math.abs(p.pos.y - f.pos.y) > 2.7) return;
-    const dmg = this.dmg * (b.big ? 0.86 : b.red ? 0.56 : 0.38) * this.hurtK, h0 = p.hp, dir = v3(dx / d, 0, dz / d), at = p.center(v3()).addScaledVector(dir, -0.55); at.y += 0.25; p.ansT = -9; const rd = p.guard ? read(p, f) : 0; this.sing(b); const st = g.stop, sl = g.slowT, r = p.hurt(dmg, { dir, src: f, heavy: b.red, kind: 'melee', at });
+    const dmg = this.dmg * (b.big ? 0.86 : b.red ? 0.56 : 0.38) * this.hurtK, h0 = p.hp, dir = v3(dx / d, 0, dz / d), at = p.center(v3()).addScaledVector(dir, -0.55); at.y += 0.25; p.ansT = -9; const rd = p.guard ? read(p, f) : 0; this.sing(b); const st = g.stop, sl = g.slowT, r = p.hurt(dmg, { dir, src: f, heavy: b.red || b.big, red: b.red, kind: 'melee', at });
     f.stagT = f.open = 0; if (p.ansT === g.time) this.yes(b, p, st, sl, at); else if (p.hp < h0 - dmg * 0.4) { b.r = 'no'; this.miss++; this.slip(b); } else if (rd > 0) this.yes(b, p, st, sl, at); else if (r > 0 || p.guard) { b.r = 'held'; if (!g.net && b.L === 4 && b.b === 3 && (!this.kind || this.fails > 2)) this.win(); } }
   sing(b) { const S = this.g.P.wsong; if (S) S.n = FIRST[b.b] + b.i; }
   yes(b, p, st = 0, sl = 0, at) { const g = this.g; b.r = 'yes'; b.at = this.now; g.stop = Math.max(st, b.big ? 0.1 : 0.045); g.slowT = b.big ? Math.max(sl, 0.25) : sl; p.inv = Math.min(p.inv, 0.2); b.bounce = 1; const k = this.lands[Math.min(7, this.on.length)], q = COLS[k][0]; if (at) { g.fx.sparks(at, UP, b.big ? 34 : 14, q, 11); if (b.big || b.shot) g.fx.ring(at, _a.subVectors(g.gfx.cam.position, at).normalize(), 0.2, b.big ? 5 : 2.6, 0.4, 0.35, q.clone().multiplyScalar(1.6), 0.8); for (let i = 0; i < (b.big ? 26 : 10); i++) { const c = COLS[k][i & 1]; g.fx.p(2, at.x, at.y, at.z, rnd(-5, 5), rnd(-2, 5), rnd(-5, 5), rnd(0.1, 0.32), rnd(0.35, 0.8), c, { drag: 5, a: 1, grow: 0.5 }); } } if (!g.net && b.L === 4 && b.b === 3) this.win(); }
   // it got through: the orchestra falls away and he takes the bar again
-  fail(j, why) { const g = this.g, c = this.cur, P = this.part; this.cut(); if (!c || this.end) return; if (c.k === 'song') this.b = j; c.k = 'rest'; c.again = 1; c.len = Math.ceil((this.now - c.T + 1.5) / this.B); this.nx = null; this.fails++; if (P) { P.duck = 1; P.tune = 0; } if (!why) g.au.play('struck', g.P.pos, 0.6); this.note(this.fails > 2 ? 'HOLD YOUR GUARD' : why || 'AGAIN'); this.tell({ k: 'rest', b: j, T: this.now }, 'halt'); }
-  judge(c) { if (this.g.net) { c.ok = this.due(c.u, c.b, c.T) > 0; if (!c.ok) { this.fails++; this.note(this.fails > 2 ? 'HOLD YOUR GUARD' : 'AGAIN'); } return; } const l = this.bl.filter(b => b.b === c.b); c.ok = this.good(l); if (c.ok) return; if (l.some(b => b.r === 'held')) { this.fails++; this.note(this.fails > 2 ? 'HOLD YOUR GUARD' : 'TOO EARLY'); } }
+  fail(j, why) { const g = this.g, c = this.cur, P = this.part; this.cut(); if (!c || this.end) return; if (c.k === 'song') this.b = j; c.k = 'rest'; c.again = 1; c.len = Math.ceil((this.now - c.T + 1.5) / this.B); this.nx = null; this.fails++; if (P) { P.duck = 1; P.tune = 0; } if (!why) g.au.play('struck', g.P.pos, 0.6); this.note(this.fails > 2 ? 'WATCH HIS HAND' : why || 'AGAIN'); this.tell({ k: 'rest', b: j, T: this.now }, 'halt'); }
+  judge(c) { if (this.g.net) { c.ok = this.due(c.u, c.b, c.T) > 0; if (!c.ok) { this.fails++; this.note(this.fails > 2 ? 'WATCH HIS HAND' : 'AGAIN'); } return; } const l = this.bl.filter(b => b.b === c.b); c.ok = this.good(l); c.pf = c.ok && !this.fails && l.every(b => b.r === 'yes'); if (c.ok) return; if (l.some(b => b.r === 'held')) { this.fails++; this.note(this.fails > 2 ? 'WATCH HIS HAND' : 'TOO EARLY'); } }
 
   // ------------------------------------------------ a bar answered
   wake() { const g = this.g, f = this.f, p = g.P; p.hp = Math.min(p.maxhp, p.hp + p.maxhp * 0.08); if (this.L === 2) { const l = this.up(), b = l.find(q => this.bl.some(o => o.bell === q)) || l[0]; if (b) { g.fx.ring(b.center(v3()), UP, 1, 16, 3, 0.7, WARM, 1.2); if (!this.fol) b.hurt(1e6, { kind: 'end', src: p, dir: v3(0, 1, 0) }); g.au.play('toll', b.pos, 2); g.shake(0.5, b.pos); } if (!this.choir) { this.r += 6; return; } }
-    const k = this.lands[this.on.length]; f.atk = null; if (!f.T.fly) f.stagT = f.open = this.cur.len * this.B - 0.95; f.stagDir.subVectors(f.pos, p.pos).setY(0).normalize(); this.cap = f.hp - this.top * 0.1; if (!k) return; const i = this.on.length, last = this.L !== 2 && this.b === this.Q.length - 1 ? Math.max(0, f.hp - this.mk[this.L === 1 ? 0 : 2]) : 0; this.colour(k, [14, 20, 27, 36, 48, 66, 100, 240][i]); this.card(THEATRES[k].name.toUpperCase(), 'answers', 0.77); this.strike(k, i, Math.max(last, this.top * (this.L === 2 ? 0.09 : 0.06))); }
+    const k = this.lands[this.on.length]; f.atk = null; if (!f.T.fly) f.stagT = f.open = this.cur.len * this.B - 0.95; f.stagDir.subVectors(f.pos, p.pos).setY(0).normalize(); { const S = p.wsong, i = FIRST[this.bar] + STEPS[this.bar].length - 1, w = S && i < S.len && S.s[i] ? 0.85 + 0.07 * Math.min(8, S.k[i]) : 0.85; this.cap = f.hp - this.top * (this.cur.pf ? 0.17 : 0.1) * w; } if (this.cur.pf) { this.note('NOT ONE WRONG'); p.critT = Math.max(p.critT || 0, this.B); } if (!k) return; const i = this.on.length, last = this.L !== 2 && this.b === this.Q.length - 1 ? Math.max(0, f.hp - this.mk[this.L === 1 ? 0 : 2]) : 0; this.colour(k, [14, 20, 27, 36, 48, 66, 100, 240][i]); this.card(THEATRES[k].name.toUpperCase(), 'answers', 0.77); this.strike(k, i, Math.max(last, this.top * (this.L === 2 ? 0.09 : 0.06))); }
   // its colours open in the sky, and run out over the ground from where he stands
   colour(k, r) { const g = this.g, f = this.f, i = this.on.length; this.on.push(k); this.ray[i].n = 1; this.r = Math.max(this.on.length > 1 ? this.r : 0, r); this.cx = f.pos.x; this.cz = f.pos.z; g.gfx.envNew = true; g.after(0.8, () => { g.gfx.envNew = true; }); }
   // one land comes down on him: a single stroke of the brush, from the top of the sky, through him and into the ground

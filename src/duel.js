@@ -23,16 +23,18 @@ export function heed(g, f, src, at, o) {
 // a melee blow reaches someone holding a blade. Returns true when the blow is spent
 export function meet(p, f, at, d) {
   const g = p.g, a = p.act; if (!p.armed || !f?.T || p.mount) return false; const s = side(f);
+  // a point is met with a point: step into it and it goes past you. It is the one thing besides your feet that answers a red one
+  if (a?.k === 'thrust' && f.atk?.thr && a.t < 0.26) { counter(p, f, at, 'TURNED'); return true; } if (f.atk?.red) return false;
   // swinging without pause is no defence against one who knows how to fight
   if (master(f) && (!a?.solo || f.atk?.ans)) return false;
   if (a?.k === 'slash' && a.t < a.dur * 0.62) { const c = s ? Math.cos(a.ang) * -s[0] + Math.sin(a.ang) * s[1] : 0.6;
-    if (!(a.gap > 0.42) && !f.T.duel) return false; // a cut thrown on time turns the blow. One of many that happened to be in the air does not
+    if (!(a.gap > 0.14) && !f.T.duel) return false; // a cut thrown on time turns the blow. One of many that happened to be in the air does not
     if (c > 0.35 || !f.T.duel || f.fin) { counter(p, f, at); return true; }
     if (!p.lock_ && f.T.duel && !g.net?.client && !(p.lockCd > p.t)) { p.lock_ = new Lock(g, p, f); g.actors.push(p.lock_); return true; }
     g.fx.sparks(at, p.F, 22, C.hot, 10); g.au.play('clash', at); p.recoil(0.8); p.strike(0.8, at); g.shake(0.25); return true; }
   return false; }
 // the same cut, a moment sooner
-function counter(p, f, at) { const g = p.g; g.freeze(0.1); g.shake(0.35); g.au.play('parry', at); p.strike(1, at); g.fx.sparks(at, p.F, 30, C.hot, 13); g.fx.ring(at, p.F, 0.1, 2.8, 0.8, 0.34, p.bcHot, 1.5); g.hud?.note('COUNTER'); p.stats.parries++; p.gain(10); p.br = Math.min(p.maxbr, p.br + 16); p.critT = 1.5; p.inv = Math.max(p.inv, 0.3); g.net?.parried(f, p.m.break * 1.3); f.atk = null; f.poise -= 80 * p.m.break; f.flash = 1; g.dropToken(f); f.stagDir.copy(p.FF); if (f.poise <= 0 || !f.T.duel) { f.poise = f.poiseMax; f.stagT = f.open = f.T.boss ? 2 : 1.7; g.onBreak(f, p); } else f.stagT = 0.6; p.hook('parry', f); }
+function counter(p, f, at, n = 'COUNTER') { const g = p.g; g.freeze(0.1); g.shake(0.35); g.au.play('parry', at); p.strike(1, at); g.fx.sparks(at, p.F, 30, C.hot, 13); g.fx.ring(at, p.F, 0.1, 2.8, 0.8, 0.34, p.bcHot, 1.5); g.hud?.note(n); p.stats.parries++; p.gain(10); p.br = Math.min(p.maxbr, p.br + 16); p.critT = 1.5; p.inv = Math.max(p.inv, 0.3); g.net?.parried(f, p.m.break * 1.3); f.atk = null; f.poise -= 80 * p.m.break; f.flash = 1; g.dropToken(f); f.stagDir.copy(p.FF); if (f.poise <= 0 || !f.T.duel) { f.poise = f.poiseMax; f.stagT = f.open = f.T.boss ? 2 : 1.7; g.onBreak(f, p); } else f.stagT = 0.6; p.hook('parry', f); }
 // guarding toward the side it comes from. 1 read it, 0 no matter, -1 fooled
 export function read(p, f) { const s = side(f), l = Math.hypot(p.gz.x, p.gz.y); if (!s || l < 0.3) return 0; const c = (p.gz.x * s[0] + p.gz.y * s[1]) / l; return c > 0.5 ? 1 : c < -0.4 ? -1 : 0; }
 
