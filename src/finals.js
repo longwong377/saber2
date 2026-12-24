@@ -22,9 +22,9 @@ const KNOWS = { fang: 'needle', twins: 'storm', jaw: 'gate', maul: 'anvil' };
 export function runFinal(m, dt) {
   const g = m.g, F = m.node.fin || 'baton'; m.need = 1;
   if (!m.set) { m.set = 1; m.step = 0; m.wait = 0; if (g.au.on) g.au.score?.warm(); g.au.play('toll', g.P.pos, 2);
-    if (F === 'pair') { const c = ahead(g, 24); m.two = [0, 1].map(i => { const f = m.hollow(c.x + (i ? 5 : -5), c.z + (i ? 3 : -3), newRival(m.rng, 1, [])); f.noFlee = true; f.maxhp = f.hp = f.maxhp * 0.8; f.dmg *= 0.8; return f; }); m.tk0 = g.mod.tokens; g.mod.tokens = 1; m.bossF = m.two[0]; }
+    if (F === 'pair') { const c = ahead(g, 24); m.two = [0, 1].map(i => { const f = m.hollow(c.x + (i ? 5 : -5), c.z + (i ? 3 : -3), newRival(m.rng, 1, [])); f.noFlee = true; f.maxhp = f.hp = f.maxhp * 0.5; f.dmg *= 0.62; return f; }); m.tk0 = g.mod.tokens; g.mod.tokens = 1; m.bossF = m.two[0]; }
     else if (F === 'ride') { const k = m.rng.pick(['giant', 'king', 'organG']), at = ahead(g, k === 'king' ? 26 : 46); const f = g.spawn(k, at.x, at.z, { quiet: true }); f.maxhp = f.hp = (TYPES[k].hp + m.stage * 150) * (g.mod.hp ?? 1) * many(g) * 0.55; m.bossF = f; m.gk = k; }
-    else if (F === 'mirror') { const at = ahead(g, 22); const v = newRival(m.rng, 2, []); v.style = KNOWS[g.P.form] || 'needle'; v.cape = '#0e0c12'; v.wave = '#ffffff'; v.bone = '#17151c'; v.scar = null; const f = m.hollow(at.x, at.z, v); f.noFlee = true; f.maxhp = f.hp = f.maxhp * 1.4; f.dmg *= 0.85; f.bossName = 'The Unsung'; f.unsung = 1; m.bossF = f; }
+    else if (F === 'mirror') { const at = ahead(g, 22); const v = newRival(m.rng, 2, []); v.style = KNOWS[g.P.form] || 'needle'; v.cape = '#0e0c12'; v.wave = '#ffffff'; v.bone = '#17151c'; v.scar = null; const f = m.hollow(at.x, at.z, v); f.noFlee = true; f.maxhp = f.hp = f.maxhp * 0.85; f.dmg *= 0.62; f.bossName = 'The Unsung'; f.unsung = 1; m.bossF = f; }
     else { m.bossF = boss(m, ahead(g, 26), F === 'choir' ? 0.9 : 1); if (F === 'choir') m.bossF.lastly = 0.8; } }
   const b = m.bossF;
   if (F === 'choir' && !m.sung && m.shown && !g.P.away) { m.sung = 1; if (g.net) b.voices(5); else b.last(); }

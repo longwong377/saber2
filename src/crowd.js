@@ -15,6 +15,10 @@ export class Crowd {
     if (this.inc.length) this.inc = this.inc.filter(b => { const l = b.land - now; if (b.off || b.f.dead || b.a && b.f.atk !== b.a || !b.a && !b.fin && b.f.stagT > 0 || l < -0.12) return false; if (!b.gl && l < this.ting + (c?.lat || 0)) { b.gl = 1; g.au.play('glint', b.f.pos, 1); } return true; }); }
   // it has begun
   call(f, wait) { const g = this.g, b = f.inc_ = { f, p: f.tgt, a: f.atk || null, t0: this.now, land: this.now + wait, gl: 0 }; if (b.p?.isPlayer) { this.inc.push(b); g.telegraph(f, wait); } return b.land; }
+  // a guest is told of a blow, or of a volley, by whoever leads: how long it has left, by their clock
+  hear(f, a, wait) { const g = this.g; if (wait < 0.05 || wait > 4) return; this.inc = this.inc.filter(b => b.f !== f); this.inc.push({ f, p: g.P, a, t0: this.now, land: this.now + wait, gl: 0 }); }
+  volley(id, wait, n) { const g = this.g; this.v = { p: g.P, l: [], gone: 1, at: g.time + wait, land: this.now + wait, t0: g.time, n, id, back: 0 }; g.au.play('warn', g.P.pos); }
+  toll(v) { if (v.rang || !v.p.isPlayer || this.g.time < v.at - 0.42) return; v.rang = 1; this.g.fx.ring(_a.copy(v.p.pos).setY(v.p.pos.y + 1.1), UP, 3.4, 0.55, 0.12, 0.42, HOT, 0.8); }
   // is that drum still free on this one's account? Then it is taken
   book(p, wait) { const at = this.now + wait; if (Math.abs(at - (p.landAt ?? -9)) < 0.3 || this.v && this.v.p === p && Math.abs(at - this.v.land) < 0.42) return false; p.landAt = at; return true; }
   // seconds from one blow to the next, on the whole
@@ -43,20 +47,20 @@ export class Crowd {
   // is a volley about to land on this one?
   due(p) { const v = this.v; return !!v && v.p === p && v.at - this.g.time < 0.8; }
   update(dt) {
-    const g = this.g; this.tick(dt); if (g.war || g.big || g.net?.client) { this.v = null; return; } const v = this.v; if (v && !v.gone) v.at = g.time + Math.max(0, v.land - this.now);
+    const g = this.g; this.tick(dt); if (g.net?.client && this.v) { this.toll(this.v); if (g.time > this.v.at + 0.5) this.v = null; return; } if (g.war || g.big || g.net?.client) { this.v = null; return; } const v = this.v; if (v && !v.gone) v.at = g.time + Math.max(0, v.land - this.now);
     if (v) { v.l = v.l.filter(f => !f.dead && f.vol === v && !(f.stagT > 0) && !f.held); if (v.p.dead || v.p.away) { for (const f of v.l) this.free(f, 0.4); this.v = null; this.t = 2; return; }
-      if (!v.rang && v.p.isPlayer && (v.l.length || v.gone) && g.time > v.at - 0.42) { v.rang = 1; g.fx.ring(_a.copy(v.p.pos).setY(v.p.pos.y + 1.1), UP, 3.4, 0.55, 0.12, 0.42, HOT, 0.8); }
+      if (v.l.length || v.gone) this.toll(v);
       if (!v.l.length && !v.gone || g.time > v.at + (v.gone ? 0.1 : 0.5)) { this.v = null; const alone = !g.fighters.some(f => f.team === 1 && !f.dead && !f.T.gun && f.T.reach && f.pos.distanceToSquared(v.p.pos) < 300); this.t = (alone ? rnd(2.2, 3) : rnd(3.6, 5)) / Math.max(0.6, g.mod.aggr ?? 1); } return; }
     this.t -= dt; if (this.t > 0) return; this.t = 0.4; const by = new Map(); for (const f of g.fighters) { const p = f.tgt; if (f.dead || !p || p.dead || f.rel > 0 || f.noGun || f.stagT > 0 || f.held || f.rise > 0 || !(f.grounded || f.T.fly) || !this.leads(f)) continue; if (f.pos.distanceToSquared(p.pos) > (f.T.range + 3) ** 2) continue; let l = by.get(p); if (!l) by.set(p, l = []); l.push(f); }
     let p = null, best = 0; for (const [q, l] of by) { const k = l.length * (q.isPlayer ? 3 : 1) * rnd(0.6, 1); if (k > best) { best = k; p = q; } } if (!p) { this.w = 0; return; } if (by.get(p).length < 3 && (this.w = (this.w || 0) + 0.4) < 2.4) return; if (p.isPlayer && g.crossed(p)) { this.t = 0.12; return; } this.w = 0;
     // they fire from one side, whichever you are most likely to be looking at
     const F = p.F, away = (f) => { const x = f.pos.x - p.pos.x, z = f.pos.z - p.pos.z; return Math.atan2(x, z); }, off = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b))); let l = by.get(p); const look = F ? Math.atan2(F.x, F.z) : rnd(0, 6.28), lead = l.slice().sort((a, b) => off(away(a), look) - off(away(b), look))[Math.random() < 0.75 ? 0 : Math.random() * l.length | 0], A = away(lead);
     l = l.filter(f => off(away(f), A) < 1.15).sort((a, b) => a.pos.distanceToSquared(p.pos) - b.pos.distanceToSquared(p.pos)).slice(0, Math.round((g.mod.guns ?? 3) * 1.4 + 1)); const far = Math.max(...l.map(f => f.pos.distanceTo(p.pos))); const w = this.next(AIM + far / FLY, 'big'); this.v = { p, l, at: g.time + w, land: this.now + w, t0: g.time, n: l.length, id: ++this.n, back: 0 };
-    const c = v3(); for (const f of l) { f.vol = this.v; f.tele = 1; f.volJ = rnd(-0.02, 0.02); c.add(f.pos); } c.divideScalar(l.length); g.au.play('warn', c); if (p.isPlayer) g.telegraph(lead); }
+    const c = v3(); for (const f of l) { f.vol = this.v; f.tele = 1; f.volJ = rnd(-0.02, 0.02); c.add(f.pos); } c.divideScalar(l.length); g.au.play('warn', c); if (p.isPlayer) g.telegraph(lead); if (p.remote) g.net?.toPlayer(p.id, { k: 'vol', id: this.n, w: Math.round(w * 100) / 100, n: l.length, s: lead.id }); }
   free(f, load = rnd(1.9, 2.7)) { f.vol = null; f.tele = 0; f.rel = load / Math.max(0.7, this.g.mod.aggr ?? 1); }
   // one gun: wait, take aim with the others, fire so that every shot lands at once, load
   gun(f, dt, d) {
     const g = this.g, t = f.tgt; t.center ? t.center(_b) : _b.copy(t.pos); f.aimP.lerp(_b, 1 - Math.exp(-9 * dt)); f.fireT = 1; const v = f.vol; if (f.rel > 0) { f.rel -= dt; f.hold = !f.T.fly; f.tele = 0; if (Math.random() < dt * 5) g.fx.p(1, f.pos.x, f.pos.y + (f.T.fly ? -0.2 : 1), f.pos.z, rnd(-0.4, 0.4), 1.4, rnd(-0.4, 0.4), 0.1, 0.7, RED); return; }
     if (!v) { f.hold = false; f.tele = 0; return; } if (this.v !== v) { this.free(f, 0.5); return; } f.hold = true; const k = clamp((g.time - v.t0) / Math.max(0.1, v.at - d / FLY - v.t0)), m = f.muzzle(v3()); g.fx.glow(m, k > 0.75 ? HOT : RED, 0.12 + 0.34 * k * k, 0.05, 0.5 + k); if (k < 0.98) g.fx.line([m, _a.copy(m).lerp(f.aimP, smooth(0, 0.7, k) * 0.92).clone()], 0.006 + 0.01 * k, RED, 0.16 + 0.3 * k);
-    if (g.time < v.at + f.volJ - d / FLY) return; v.gone = 1; _b.copy(f.aimP); if (t.vel) _b.addScaledVector(t.vel, d / FLY * 0.5); const sp = (g.mod.spread ?? 1) * g.w.murk() * d * 0.012; _b.x += rnd(-sp, sp); _b.y += rnd(-sp, sp) * 0.5; _b.z += rnd(-sp, sp); const b = g.fire(m, _b.sub(m).normalize(), { sp: FLY, dmg: f.dmg * 1.35, team: f.team, src: f }); b.vol = v; f.recoil = 1; this.free(f); }
+    if (g.time < v.at + f.volJ - d / FLY) return; v.gone = 1; _b.copy(f.aimP); if (t.vel) _b.addScaledVector(t.vel, d / FLY * 0.5); const sp = (g.mod.spread ?? 1) * g.w.murk() * d * 0.012; _b.x += rnd(-sp, sp); _b.y += rnd(-sp, sp) * 0.5; _b.z += rnd(-sp, sp); const b = g.fire(m, _b.sub(m).normalize(), { sp: FLY, dmg: f.dmg * 1.35, team: f.team, src: f, vol: v }); void b; f.recoil = 1; this.free(f); }
 }
