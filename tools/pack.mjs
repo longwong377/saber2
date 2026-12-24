@@ -9,7 +9,7 @@ async function add(file) { const key = 'borz/' + relative(ROOT, file); if (mods.
 await add(resolve(ROOT, 'src/sculptor.js')); const entry = await add(resolve(ROOT, 'src/main.js')); const three = await rd('vendor/three/three.module.js');
 const u = (s) => 'data:text/javascript;base64,' + Buffer.from(s).toString('base64'); const map = { three: u(three) }; for (const [k, s] of mods) map[k] = u(s);
 let css = await readFile(resolve(ROOT, 'src/style.css'), 'utf8'); for (const m of [...css.matchAll(/url\(\.\.\/(assets\/[^)]+)\)/g)]) css = css.replace(m[0], `url(${await b64(m[1], 'font/woff2')})`);
-let html = (await rd('index.play.html')).toString(); const put = (a, b) => { if (!html.includes(a)) throw new Error('pack: the page no longer contains ' + a); html = html.replace(a, () => b); };
+let html = (await rd('index.play.html')).toString(); html = html.replace(/<!--files-->[^]*?<!--\/files-->\n?/, ''); const put = (a, b) => { if (!html.includes(a)) throw new Error('pack: the page no longer contains ' + a); html = html.replace(a, () => b); };
 put('<link rel="stylesheet" href="./src/style.css">', `<style>${css}</style>`);
 put('<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js"}}</script>', `<script>${(await rd('vendor/peerjs/peerjs.min.js')).toString().replace(/<\/script/gi, '<\\/script').replace(/\/\/# sourceMappingURL.*/g, '')}</script>\n<script type="importmap">${JSON.stringify({ imports: map })}</script>`);
 put('./assets/menu/wolfnote.webp', await b64('assets/menu/wolfnote.webp', 'image/webp')); put('<script type="module" src="./src/main.js"></script>', `<script type="module">import '${entry}'</script>`);
