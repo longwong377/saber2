@@ -3,8 +3,8 @@ import { clamp, lerp, smooth, noise2, fbm2, ridge2 } from './util.js';
 import { THEATRES } from './theatres.js';
 
 // kept out of T_KEYS: nobody is ever sent here to fight
-export const CAMP_T = { name: 'The Camp', line: 'Home', camp: true, sun: [0.62, 0.36, 0.7], sunC: 0xffd49a, sunP: 2.75, skyC: 0x93b6dc, gndC: 0x86905a, ambP: 0.66, fogC: 0xd8cfc0, fogS: 0xffb868, fogSP: 0.55, fog: [0.00125, 0.012, -60, 0.7], zen: 0x3f86b4, hor: 0xffe0ae, cA: 0xfff4e0, cB: 0xe3b79a, moon: 0xf6e6d4, moonD: [-0.55, 0.42, 0.8], moonS: 0.2, cover: 0.5, stars: 0, haze: 1.1, ink: 0x2c1c1c, wind: [0.9, 0.35, 0.8, 0], rays: 0.42, sat: 1.14,
-  ground: [0x7f9a48, 0x8d7866, 0x9db658, 0x6a7c3c], grass: { a: 0x4f7a34, b: 0xc8d468, d: 0.86, h: 0.46 }, relief: 'hills', amp: 0, water: -104, waterC: [0x2f7f9a, 0x9fe0d8], stone: [0xb8a48c, 0x8c9a6a, 0x6e6058, 0x6e6058], leaf: [0x4f8a3c, 0xb8cc58, 0, 0], wood: [0x6a4a36, 0x8c6848, 0, 0], props: {}, tree: 'fir', motes: ['pollen', 0xffe8a8], hf: campHeight };
+export const CAMP_T = { name: 'The Camp', line: 'Home', camp: true, sun: [0.62, 0.36, 0.7], sunC: 0xffd49a, sunP: 2.75, skyC: 0x93b6dc, gndC: 0x86905a, ambP: 0.66, fogC: 0xd8cfc0, fogS: 0xffb868, fogSP: 0.55, fog: [0.00125, 0.012, -60, 0.7], zen: 0x3f86b4, hor: 0xffe0ae, cA: 0xfff4e0, cB: 0xe3b79a, moon: 0xf6e6d4, moonD: [-0.55, 0.42, 0.8], moonS: 0.2, cover: 0.5, stars: 0, haze: 1.1, ink: 0x2c1c1c, wind: [0.9, 0.35, 0.8, 0], rays: 0.42, sat: 1.06,
+  ground: [0x64804a, 0x8a7060, 0x7d9a4e, 0x54693a], grass: { a: 0x37622f, b: 0xb2be58, d: 1, h: 0.5 }, relief: 'hills', amp: 0, water: -104, waterC: [0x2f7f9a, 0x9fe0d8], stone: [0xb8a48c, 0x8c9a6a, 0x6e6058, 0x6e6058], leaf: [0x4f8a3c, 0xb8cc58, 0, 0], wood: [0x6a4a36, 0x8c6848, 0, 0], props: {}, tree: 'fir', motes: ['pollen', 0xffe8a8], hf: campHeight };
 THEATRES.camp = CAMP_T;
 
 // other hours of the same day. Only what changes.

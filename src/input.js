@@ -16,6 +16,8 @@ export const padOf = () => [...(navigator.getGamepads?.() || [])].find(Boolean);
 let LIVE = null;
 // the name to show for a key: its own, or the pad's while a pad is in use
 export const cue = (c) => { if (!LIVE?.padOn) return keyName(c); for (const a of LIVE.rev[c] || []) { const n = LIVE.padName(a); if (n) return n; } return keyName(c); };
+// from a save: only deeds that exist, only keys that are keys
+export const known = (o, no) => Object.fromEntries(Object.entries(o || {}).filter(([k, v]) => k in DEFAULT_KEYS && (typeof v === 'string' || no && v === null)));
 export class Input {
   // which button does this, on the pad as it is set now
   btn(a) { const b = this.butt; if (a === 'use') a = 'draw'; for (const i in b) if (b[i] === a) return +i; return -1; }
@@ -24,7 +26,7 @@ export class Input {
   bindPad(from, to) { const b = this.butt, t = b[to]; b[to] = b[from]; b[from] = t; }
   setPad(o) { this.butt = { ...PAD, ...o }; }
   get names() { return /054c|sony|dualshock|dualsense|playstation/i.test(padOf()?.id || '') ? PS : XB; }
-  constructor(el, keys) { this.el = el; this.keys = { ...DEFAULT_KEYS, ...keys }; this.down = new Set(); this.hit = new Set(); this.pad = new Set(); this.dx = this.dy = this.mx = this.my = 0; this.ax = this.ay = 0; this.sens = 0.0022; this.invert = false; this.on = false; this.capture = null; this.butt = { ...PAD }; this.spare = { ...SPARE }; LIVE = this; this.map(); this.lx = null;
+  constructor(el, keys) { this.el = el; this.keys = { ...DEFAULT_KEYS, ...known(keys) }; this.down = new Set(); this.hit = new Set(); this.pad = new Set(); this.dx = this.dy = this.mx = this.my = 0; this.ax = this.ay = 0; this.sens = 0.0022; this.invert = false; this.on = false; this.capture = null; this.butt = { ...PAD }; this.spare = { ...SPARE }; LIVE = this; this.map(); this.lx = null;
     const press = (c, e) => { if (this.capture) { const f = this.capture; this.capture = null; e.preventDefault(); f(c); return; } if (!this.on) return; const a = this.rev[c]; if (a) { if (!this.down.has(c)) for (const x of a) this.hit.add(x); this.down.add(c); } if (c === 'Tab' || c === 'Space' || (c.startsWith('Arrow'))) e.preventDefault(); if (e.ctrlKey && ['KeyD', 'KeyS', 'KeyF', 'KeyR'].includes(c)) e.preventDefault(); };
     addEventListener('keydown', e => { if (e.repeat) { if (this.on && e.code === 'Tab') e.preventDefault(); return; } press(e.code, e); }); addEventListener('keyup', e => this.down.delete(e.code)); addEventListener('mousedown', e => { if (this.on || this.capture) press('Mouse' + e.button, e); }); addEventListener('mouseup', e => this.down.delete('Mouse' + e.button)); addEventListener('contextmenu', e => e.preventDefault()); addEventListener('blur', () => { this.down.clear(); this.hit.clear(); });
     // a pointer-lock warp can report one absurd jump; ignore it

@@ -134,7 +134,8 @@ void main(){ oV=vec4(vV,1.);
   vec4 q=nz(vL.xy*wq+vL.z*wq*.7); seam+=(q.x-.5+.5*(q.w-.5))*wo*smoothstep(mpx*.5,mpx*3.,wo); if(seam<0.){int t=s;s=s2;s2=t;seam=-seam;} vec4 o2=texture(uPal,vec2((float(s2)+.5)/8.,row)); alb2=o2.rgb; float lw=wo*(.25+.75*q.y); sln=smoothstep(lw+mpx*.8,lw-mpx*.2,seam)*min(1.,lw*2.5/mpx)*step(o2.a,.6); }
  vec4 pal=texture(uPal,vec2((float(s)+.5)/8.,row)); vec3 alb=pal.rgb; if(sln>0.||seam<mpx){ if(pal.a>.6)sln=0.; else { sln*=smoothstep(.03,.2,distance(alb,alb2)); alb=mix(mix(alb,alb2,.5),alb,smoothstep(0.,.75*mpx,seam)); alb=mix(alb,min(alb,alb2)*vec3(.34,.27,.30),sln*.8); } } float code=pal.a, metal=0., emi=0.; if(code>.6)emi=(code-.6)*10.; else metal=clamp(code*2.,0.,1.);
  float dis=vP.w; // dissolve
- if(dis>0.){float k=nz(vL.xy*.9+vL.z*.7).x; if(k<dis)discard; if(k<dis+.05){oC=vec4(vec3(3.2,1.7,.5),0.);oN=vec4(n,vD);return;}}
+ if(dis>0.&&vD<4.4){ if(fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))<dis)discard; } // stepping out of your eye's way: no fire
+ else if(dis>0.){float k=nz(vL.xy*.9+vL.z*.7).x; if(k<dis)discard; if(k<dis+.05){oC=vec4(vec3(3.2,1.7,.5),0.);oN=vec4(n,vD);return;}}
  bool inside=!gl_FrontFacing;
 #ifdef CLOTH
  if(inside){n=-n;alb*=.62;} inside=false;

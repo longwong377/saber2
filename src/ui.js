@@ -11,8 +11,8 @@ import { controlsPage } from './controls.js';
 import { Rng, hashStr } from './util.js';
 import { THEATRES, T_KEYS } from './theatres.js';
 import { poster } from './posters.js';
-import { landcard, landReady } from './landcard.js';
-import { want } from './models.js'; import { landNeeds } from './landcard.js';
+import { landcard, landReady, landNeeds } from './landcard.js';
+import { want } from './models.js';
 const later = []; let lt = 0; const pump = () => { lt = 0; const f = later.shift(); if (!f) return; try { f(); } catch (e) { console.warn(e); } if (later.length) lt = setTimeout(pump, 50); };
 const roadArt = (gfx, d, k, s, o, slow) => { const f = () => { const c = landcard(gfx, k, s, o); d.classList.remove('wet'); d.replaceChildren(c); }; if (!landReady(k) && !globalThis.WOLF_ART) { // the great thing of that land is still being cut: its sky and hills wait for it
     d.classList.add('wet'); try { d.replaceChildren(landcard(gfx, k, s, o, 1)); } catch { d.innerHTML = poster(k, s, o); } want(landNeeds(k)); let n = 0; const w = setInterval(() => { if (!d.isConnected && n++ > 3) clearInterval(w); else if (landReady(k)) { clearInterval(w); later.push(() => d.isConnected && f()); lt ||= setTimeout(pump, 50); } }, 400); return; } if (!slow) { try { f(); } catch (e) { console.warn(e); } return; } later.push(() => d.isConnected && f()); lt ||= setTimeout(pump, 50); };

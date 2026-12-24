@@ -15,7 +15,7 @@ import { M, buildModels, makePalettes } from './models.js';
 import { Phys } from './physics.js';
 import { Fx } from './fx.js';
 import { Audio } from './audio.js';
-import { Input, SPARE } from './input.js';
+import { Input, SPARE, known } from './input.js';
 import { Hud, marksAs } from './hud.js';
 import { UI, el } from './ui.js';
 import { Battle } from './battle.js';
@@ -30,6 +30,7 @@ import { songOf, begin, given, written, ENDS, LINE } from './song.js';
 import { songPage, packSong } from './songpage.js';
 import { T_KEYS, THEATRES } from './theatres.js';
 import { load, store, trouble, replace } from './save.js';
+import { mend } from './mend.js';
 import { herd, atSide } from './kinpage.js';
 import { gather } from './muster.js';
 import { emoteKey, startEmote } from './emotes.js';
@@ -50,7 +51,7 @@ import { Band, Mate, startPack, newMan, rankOf, RANKS, PACK_MAX, ORDERS, ROLES, 
 const Q = new URLSearchParams(location.search); const TEST = Q.has('test'); const $ = (s) => document.querySelector(s);
 const WARM = { r: 2.4, g: 1.35, b: 0.7 };
 class App {
-  constructor() { this.now = 0; this.fps = 60; this.save = load(); if (!this.save.pack?.men) this.save.pack = startPack(); this.set = this.save.set; this.logo = $('#logo').src; this.g = null; this.run = null; this.net = null; this.paused = false; this.state = 'boot'; this.fade = 1; this.fadeT = 0; }
+  constructor() { this.now = 0; this.fps = 60; this.save = mend(load()); this.set = this.save.set; this.logo = $('#logo').src; this.g = null; this.run = null; this.net = null; this.paused = false; this.state = 'boot'; this.fade = 1; this.fadeT = 0; }
   sound(n) { this.au.start(); this.au.play(n); }
   // one bad frame is skipped, not the end of the evening. If they keep coming, go home with the hunt kept
   safe(dt) { try { this.frame(dt); this.bad = Math.max(0, (this.bad || 0) - 0.05); } catch (e) { this.input.end(); this.bad = (this.bad || 0) + 1; if (!this.oops || this.oops.m !== e.message) { this.oops = { m: e.message }; console.error(e); } if (this.bad > 45) { this.bad = -200; if (this.homeErr) throw e; this.homeErr = 1; try { this.keepRun?.(); } catch { /* nothing to keep */ } this.netClose?.(); this.photo = null; this.gfx.post = null; this.hold = this.paused = false; const g = this.g; this.g = null; try { g?.dispose(); } catch { /* it was the broken thing */ } this.fade = 1; this.toMenu(true); this.hud.note('SOMETHING BROKE. YOUR HUNT IS KEPT'); setTimeout(() => { this.homeErr = 0; }, 3e4); } } }
@@ -62,7 +63,7 @@ class App {
   week() { return 'w' + Math.floor((Date.now() / 864e5 + 3) / 7); }
   weekly() { const w = this.week(), h = hashStr('wolf' + w); return { daily: w, seed: h, winter: 3 + h % 5 }; }
   async boot() {
-    const bar = $('#load i'); this.gfx = new Gfx($('#view')); if (TEST) this.gfx.auto = false; makePalettes(); this.au = new Audio(); this.fx = new Fx(this.gfx); this.input = new Input($('#view'), this.save.keys); this.input.setPad(this.save.pad); this.touch = this.input.tm = new Touch(this); this.hud = new Hud(this, $('#hud')); this.ui = new UI(this, $('#ui')); this.input.spare = { ...SPARE, ...this.save.spare }; this.input.map(); this.input.gone = () => this.padGone(); $('#view').addEventListener('webglcontextlost', (e) => this.lostPic(e)); $('#view').addEventListener('webglcontextrestored', () => this.foundPic()); listen(this); for (const k of ['dz', 'curve', 'vert', 'flipX', 'rtog', 'keep', 'late', 'pads', 'buzz', 'south', 'gtog', 'wtog', 'mono', 'text', 'cb', 'caps', 'flash', 'blur', 'quality', 'sens', 'invert', 'master', 'sfx', 'music']) this.applySet(k); addEventListener('resize', () => this.size()); this.size();
+    const bar = $('#load i'); this.gfx = new Gfx($('#view')); if (TEST) this.gfx.auto = false; makePalettes(); this.au = new Audio(); this.fx = new Fx(this.gfx); this.input = new Input($('#view'), this.save.keys); this.input.setPad(this.save.pad); this.touch = this.input.tm = new Touch(this); this.hud = new Hud(this, $('#hud')); this.ui = new UI(this, $('#ui')); this.input.spare = { ...SPARE, ...known(this.save.spare, 1) }; this.input.map(); this.input.gone = () => this.padGone(); $('#view').addEventListener('webglcontextlost', (e) => this.lostPic(e)); $('#view').addEventListener('webglcontextrestored', () => this.foundPic()); listen(this); for (const k of ['dz', 'curve', 'vert', 'flipX', 'rtog', 'keep', 'late', 'pads', 'buzz', 'south', 'gtog', 'wtog', 'mono', 'text', 'cb', 'caps', 'flash', 'blur', 'quality', 'sens', 'invert', 'master', 'sfx', 'music']) this.applySet(k); addEventListener('resize', () => this.size()); this.size();
     for (const f of ["600 20px 'Reem Kufi'", "700 20px 'Reem Kufi'", "700 20px 'Alegreya Sans'"]) document.fonts.load(f).catch(() => {});
     await Promise.all([Phys.load(), buildModels(this.gfx, (p) => { bar.style.transform = `scaleX(${p})`; })]); await warm(this.save.look);
     // sound may only begin after a touch; begin it on the first one, wherever it lands
@@ -137,7 +138,7 @@ class App {
   newRun(o) { const rel = this.save.worn, ln = campOf(this.save).line, sg = begin(this.save.look.form); if (o.daily) { const q = given(0, new Rng(hashStr('song' + o.daily)), offer); o = { ...o, ...q }; } else if (!o.single && V[ln]) sg[0] = { id: ln, lv: 1, t: '' }; return { seed: Math.random() * 1e9 | 0, stage: 0, diff: this.set.diff, song: sg, open: 4, vows: [], wind: (this.set.diff === 'quiet' ? 0 : 1) + (rel.includes('heart') ? 1 : 0), rerolls: 1 + (rel.includes('dice') ? 2 : 0), echo: 0, kills: 0, chain: 0, returns: 0, parries: 0, time: 0, hpF: 1, form: null, single: false, winter: 0, ...o }; }
   bindRun(r) { this.run = r; r.fieldDone = (f) => this.fieldDone(f); r.lost = (f) => this.lost(f); r.waveDone = (n) => this.waveDone(n); r.killed = (f) => { r.echoF = (r.echoF || 0) + f.T.thr * (f.elite ? 0.5 : 0.12); }; return r; }
   startRun(daily) { const r = this.bindRun(this.newRun({ daily: daily ? this.today() : null, winter: daily || this.net ? 0 : winOf(this.save).set })); if (r.winter > 5) r.wind = 0; if (daily) r.seed = hashStr('wolf' + this.today()); if (!this.net) packUp(this.save, r); const next = () => this.road(); if (this.save.worn.includes('bell')) this.pickVerses([{}], next); else next(); }
-  resumeRun(daily) { const s = this.net ? daily || this.save.runT : daily ? this.save.runD : this.save.run; const r = this.bindRun({ ...this.newRun({}), ...s, ...(s ? songOf(s) : {}), gst: this.net && s === this.save.runG }); if (r.due?.length) this.pickVerses(r.due, () => this.road()); else this.road(); }
+  resumeRun(daily) { const s = this.net ? daily || this.save.runT : daily ? this.save.runD : this.save.run; const r = this.bindRun({ ...this.newRun({}), ...s, ...(s ? songOf(s) : {}), gst: this.net && s === this.save.runG }); r.stage = Math.max(0, r.stage | 0); if (r.form && !FORM_KEYS.includes(r.form)) delete r.form; /* old and damaged saves */ if (r.due?.length) this.pickVerses(r.due, () => this.road()); else this.road(); }
   // a hunt that is won goes on the shelf: the table shows a fresh one, and the old road is still there to take up
   shelve() { const s = this.save, o = s.run; if (!o || !o.stage || o.stage % 10 || o.on === o.stage) return; if (s.runOn) s.echo += s.runOn.echo || 0; s.runOn = o; s.run = null; }
   keepRun() { const r = this.run; if (r.single || r.fin_) return; const rs = r.rs ?? r.seed, { seed, stage, diff, song, open, vows, sung, wind, rerolls, echo, kills, chain, returns, parries, time, hpF, form, daily, lastT, lastO, camp, winter, asked, score, sc, rest, met_, pace, gk, rvb, vow_, due, owed, gift, on, lands } = r; this.save[this.net ? r.gst ? 'runG' : 'runT' : daily ? 'runD' : 'run'] = { rs, seed, stage, diff, song, open, vows, sung, wind, rerolls, echo, kills, chain, returns, parries, time, hpF, form, daily, lastT, lastO, camp, winter, asked, score, sc, rest, met_, pace, gk, rvb, vow_, due, owed, gift, on, lands }; this.saveNow(); }

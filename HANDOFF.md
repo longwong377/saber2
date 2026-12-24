@@ -62,6 +62,7 @@ are told to refresh.
 - One purse: notes and howls pay for the calls. A voice grows with the verses of its school (`FED` in `powers.js`).
 - One sign for a blow on its way: `threat.js`. Co-op between two who cannot connect directly: `relay.js`.
 - The second man in the paired last fight: `second.js`.
+- The Moth Queen's body, wings and feelers: `moth.js`. The other giants are in `foekit.js`.
 - The daily and the weekly hunt give everybody the same written song (`given()` in `song.js`, `weekly()` in `main.js`).
 - Frame rate is kept by `_pace()` in `gfx.js`. A broken frame is caught by `safe()` in `main.js`.
 - Saves: the last good one is kept beside the live one (`save.js`).
