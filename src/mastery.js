@@ -1,16 +1,21 @@
-// What a blade teaches the hand that keeps faith with it: three moves each, earned by fighting well.
-//  1  after a dash.   2  after a thrust.   3  a third strike held to the end.
+// What a blade teaches the hand that keeps faith with it: six moves each, earned by fighting well.
+//  0  after a dash.   1  after a blow you turned.   2  after a thrust.   3  a third strike held to the end.
+//  4  two strikes, a breath, and one more.   5  the second strike in the air.
+// The open hand has three of its own, below. None of them comes to a hand that only hammers.
 import { v3, clamp, rnd, angDiff, UP, TAU } from './util.js';
 import { C } from './battle.js';
 import { crescent } from './deeds.js';
+import { master } from './duel.js';
 const _a = v3(), _b = v3();
+const HOW = ['Dash, then strike', 'Turn a blow, then strike', 'Thrust, then strike', 'Hold the third strike', 'Strike twice, wait, strike', 'In the air, strike twice'];
+const L6 = (...n) => n.map((q, i) => [q, HOW[i]]);
 export const MOVES3 = {
-  fang: [['Through Cut', 'Dash, then strike'], ['Rising Tooth', 'Thrust, then strike'], ['Moon Cut', 'Hold the third strike']],
-  twins: [['Scissor', 'Dash, then strike'], ['Hornet', 'Thrust, then strike'], ['Whirl', 'Hold the third strike']],
-  jaw: [['Wheel', 'Dash, then strike'], ['Vault', 'Thrust, then strike'], ['Petals', 'Hold the third strike']],
-  maul: [['Shoulder', 'Dash, then strike'], ['Long Drive', 'Thrust, then strike'], ['Fault', 'Hold the third strike']],
+  fang: L6('Through Cut', 'The Answer', 'Rising Tooth', 'Moon Cut', 'Low Moon', 'Kite'),
+  twins: L6('Scissor', 'Behind You', 'Hornet', 'Whirl', 'The Cross', 'Spindle'),
+  jaw: L6('Wheel', 'Turnstile', 'Vault', 'Petals', 'Long Reach', 'Millstone'),
+  maul: L6('Shoulder', 'Verdict', 'Long Drive', 'Fault', 'Second Thought', 'Anvil'),
 };
-export const NEED3 = [25, 140, 420];
+export const NEED3 = [25, 80, 140, 300, 520, 850];
 export const mastOf = (s) => (s.mast ||= {});
 export const learnt = (n) => NEED3.filter(q => (n || 0) >= q).length;
 const foes = (p, r) => p.g.fighters.filter(f => f.team === 1 && !f.dead && f.pos.distanceTo(p.pos) < r + f.r);
@@ -19,42 +24,81 @@ const slash = (p, o) => { const f = p.F0; const a = p.act = { k: 'slash', solo: 
 const ahead = (p, r) => { const t = p.lockOn(r); if (!t) return [p.FF.clone(), r * 0.7, null]; const d = v3().subVectors(t.pos, p.pos).setY(0), l = d.length() || 1; return [d.divideScalar(l), l, t]; };
 const say = (p, i) => p.g.hud?.note(MOVES3[p.form][i][0].toUpperCase());
 
+// what the later ones do to whoever is in reach: r metres, a cone (-1 is all round), and whatever else is asked for.
+// A master who is on his guard takes little of it. You still have to find the way in
+function reap(p, r, dmg, o = {}) { const g = p.g, F = o.F || p.FF, k = o.kind || 'blade'; let n = 0; for (const f of foes(p, r)) { if (o.only && f !== o.only) continue; const d = v3().subVectors(f.pos, p.pos).setY(0).normalize(); if (d.dot(F) < (o.cone ?? 0.3) && f.pos.distanceTo(p.pos) > 1) continue; n++; const c = f.center(v3());
+  if (master(f) && !(f.stagT > 0) && !f.atk && f.dir.dot(d) < -0.1) { f.guard = 0.5; f.hurt(dmg * 0.15 * p.m.dmg, { src: p, dir: d, kind: k, poise: 6 }); g.fx.sparks(c, UP, 20, C.hot, 11); g.au.play('clash', c); continue; }
+  if (f.T.shield && f.shieldHp > 0 && !(f.stagT > 0) && f.dir.dot(d) < -0.3) { f.shieldHp -= dmg * (o.brk ?? 1); if (f.shieldHp <= 0 && !g.net?.client) g.breakShield(f); g.au.play('clash', c); continue; }
+  wound(p, f, dmg, { dir: d, kind: k, heavy: o.heavy ?? true, poise: o.poise ?? dmg }); g.fx.sparks(c, UP, 8, p.bcHot, 9); if (!f.dead && !f.T.boss && !f.isRival) { if (o.stag) f.stagT = Math.max(f.stagT, o.stag); if (o.up || o.out) f.launch(v3(d.x * (o.out || 0), o.up ?? 4, d.z * (o.out || 0)), o.spin ?? 3); } }
+  if (n) { g.freeze(o.stop ?? 0.06); g.au.play('cut', p.pos); } return n; }
+const line = (p, a, b, w = 0.14) => p.g.fx.line([a, b], w, p.bcHot, 1);
+
 const DO = {
   fang: [
     // past them before they know. The cuts open when you have stopped
     (p) => { const g = p.g, [d, l] = ahead(p, 9), at = p.pos.clone(), go = clamp(l + 2.6, 5, 11), T = 0.2; slash(p, { ang: 0.12, dur: 0.46, lt: T, lunge: d.clone().multiplyScalar(go / T), amp: 1.85 }); const again = g.time - (p.tcT ?? -9) < 2.2; p.tcT = g.time; p.inv = Math.max(p.inv, 0.2); p.ghost = 0.3; g.au.play('dash', p.pos); g.after(0.34, () => { if (p.dead) return; const b = p.pos.clone(), ab = v3().subVectors(b, at).setY(0), L = ab.length() || 1; ab.divideScalar(L); g.fx.line([at.clone().setY(at.y + 1.15), b.clone().setY(b.y + 1.15)], 0.16, p.bcHot, 1); let n = 0; for (const f of g.fighters) { if (f.team !== 1 || f.dead) continue; _a.subVectors(f.pos, at).setY(0); const u = _a.dot(ab); if (u < -0.6 || u > L + 1 || _a.addScaledVector(ab, -u).length() > 1.7 + f.r) continue; { const c = f.center(v3()), h = f.hitPart ? f.hitPart(c.clone().addScaledVector(ab, -1.2), c.clone().addScaledVector(ab, 1.2), 0.5) : null; if (h) g.strike(f, h, v3(0.1, 1, 0.1).normalize(), ab.clone().multiplyScalar(24), { src: p, dmg: (again ? 26 : 56) * p.m.dmg, kind: 'blade', heavy: !again, launch: 0 }); else wound(p, f, again ? 26 : 56); } g.fx.sparks(f.center(v3()), UP, 12, p.bcHot, 9); n++; } if (n) { g.freeze(0.07); g.au.play('cut', b); p.critT = 1; } }); },
+    // one cut, straight down through whoever just missed you, and on through whoever is behind
+    (p) => { const g = p.g, f = p.parF, d = f && !f.dead ? v3().subVectors(f.pos, p.pos).setY(0).normalize() : p.FF.clone(); slash(p, { ang: -Math.PI / 2, dur: 0.5, lt: 0.12, lunge: d.clone().multiplyScalar(9), amp: 2 }); p.inv = Math.max(p.inv, 0.25); g.after(0.16, () => { if (p.dead) return; reap(p, 3.4, 95, { F: d, cone: 0.55, stop: 0.11 }); const b = crescent(p, d, 55 * p.m.dmg, 1.7); b.side.set(d.z * 0.15, 1, -d.x * 0.15).normalize(); b.pierce = 12; g.shake(0.35); g.au.play('rend', p.pos); }); },
     // up you both go
     (p) => { const g = p.g, [d, l, t] = ahead(p, 5); slash(p, { ang: Math.PI / 2, dur: 0.44, lt: 0.16, lunge: d.multiplyScalar(clamp((l - 1.6) / 0.16, 0, 15)) }); g.after(0.13, () => { if (p.dead) return; p.vel.y = 10.2; p.grounded = false; p.pos.y += 0.08; p.jumps = 1; p.dashes = 2; for (const f of foes(p, 3.4)) if (_a.subVectors(f.pos, p.pos).setY(0).normalize().dot(p.FF) > 0.2 || f === t) { f.hurt(24 * p.m.dmg, { src: p, dir: UP, kind: 'blade', heavy: true }); if (!f.dead) f.launch(v3(p.FF.x * 0.6, 11, p.FF.z * 0.6), 2); } g.fx.ring(p.pos, UP, 0.3, 2.6, 0.7, 0.3, p.bcHot, 1); }); },
-    (p) => { const b = crescent(p, p.F.clone(), 96 * p.m.dmg, 3.4); b.pierce = 40; b.life = 1.2; p.g.shake(0.4); p.g.au.play('rend', p.pos); }],
+    (p) => { const b = crescent(p, p.F.clone(), 96 * p.m.dmg, 3.4); b.pierce = 40; b.life = 1.2; p.g.shake(0.4); p.g.au.play('rend', p.pos); },
+    // low, all the way round. Nobody near you has legs under them any more
+    (p) => { const g = p.g; slash(p, { ang: 0, dur: 0.6, lt: 0.2, amp: TAU + 1, lunge: p.FF.clone().multiplyScalar(3) }); p.crouchT = 0.3; g.after(0.2, () => { if (p.dead) return; g.fx.ring(p.pos.clone().setY(p.pos.y + 0.3), UP, 0.5, 4.2, 0.7, 0.3, p.bcHot, 1); reap(p, 4, 44, { cone: -1, up: 6.5, spin: 9 }); }); },
+    // three cuts that keep you both where you are, and one that does not
+    (p) => { const g = p.g, [d, l, t] = ahead(p, 6); slash(p, { ang: 0.6, dur: 0.72, lt: 0.12, amp: TAU * 1.5, lunge: d.clone().multiplyScalar(clamp((l - 1.5) / 0.12, 0, 18)) }); for (let i = 0; i < 4; i++) g.after(0.08 + i * 0.13, () => { if (p.dead || p.grounded) return; const end = i === 3; p.vel.y = end ? -14 : Math.max(p.vel.y, 3.4); reap(p, 3.2, end ? 52 : 17, { F: d, cone: 0, up: end ? -14 : 4.6, stop: end ? 0.09 : 0.02, spin: end ? 0 : 1 }); void t; }); }],
   twins: [
     (p) => { const g = p.g, [d, l] = ahead(p, 8); slash(p, { ang: 0.35, dur: 0.36, lt: 0.17, lunge: d.multiplyScalar(clamp((l - 1.1) / 0.17, 0, 30)) }); const id = p.nid; for (let i = 1; i <= 4; i++) g.after(0.2 + i * 0.35, () => { for (const f of p.scis?.id === id ? p.scis.l : []) if (!f.dead) { f.hurt(9 * p.m.dmg, { src: p, dir: UP, kind: 'bleed' }); g.fx.sparks(f.center(v3()), UP, 4, C.red, 4); } }); p.scis = { id, l: new Set() }; },
+    // he looks for you where you were
+    (p) => { const g = p.g, f = p.parF; if (!f || f.dead || f.T.great) { slash(p, { ang: 0.4, dur: 0.34 }); reap(p, 3, 50); return; } const b = v3().subVectors(f.pos, p.pos).setY(0).normalize(), from = p.center(v3()); p.inv = Math.max(p.inv, 0.35); p.ghost = 0.3; const R = f.r + 1.15; g.w.push(f.pos.x + b.x * R, f.pos.z + b.z * R, 0.4); p.pos.x = g.w._px; p.pos.z = g.w._pz; p.pos.y = Math.max(p.pos.y, g.w.H(p.pos.x, p.pos.z)); p.body?.setTranslation({ x: p.pos.x, y: p.pos.y + 0.9, z: p.pos.z }, true); const y = Math.atan2(-b.x, -b.z); p.pull = { a: y, t: 0.22 }; line(p, from, p.center(v3())); g.au.play('dash', p.pos); slash(p, { ang: 0.4, dur: 0.44, lt: 0.05, lunge: null }); const F = b.clone().negate(); g.after(0.09, () => { if (!p.dead) reap(p, 2.6, 46, { F, cone: 0 }); }); g.after(0.24, () => { if (!p.dead) reap(p, 2.6, 62, { F, cone: 0, out: 9 }); }); },
     (p) => { p.sting = 6; p.stingC = 1; },
-    (p, a) => { a.amp = TAU * 3; a.dur = Math.max(1.05, a.dur * 1.5); a.t = a.dur * 0.3; a.whirl = 1; a.lt = a.dur; a.hand = 2; p.g.au.play('whoosh', p.pos, 1.6); }],
+    (p, a) => { a.amp = TAU * 3; a.dur = Math.max(1.05, a.dur * 1.5); a.t = a.dur * 0.3; a.whirl = 1; a.lt = a.dur; a.hand = 2; p.g.au.play('whoosh', p.pos, 1.6); },
+    // both at once, crossing. What it opens stays open
+    (p) => { const g = p.g, [d, l] = ahead(p, 5); slash(p, { ang: Math.PI / 4, dur: 0.42, lt: 0.12, lunge: d.clone().multiplyScalar(clamp((l - 1.2) / 0.12, 0, 16)) }); g.after(0.13, () => { if (p.dead) return; const c = p.center(v3()).addScaledVector(d, 1.3), R = p.Rt; for (const s of [1, -1]) line(p, c.clone().addScaledVector(R, s * 1.1).setY(c.y + 0.9), c.clone().addScaledVector(R, -s * 1.1).setY(c.y - 0.8), 0.1); for (const f of foes(p, 3)) if (!f.T.boss) f.status.mark = Math.max(f.status.mark, 4); reap(p, 3, 58, { F: d, cone: 0.2, brk: 3, stag: 1.1 }); }); },
+    // you turn round your own middle, and everything you touch lifts you again
+    (p) => { const g = p.g, [d] = ahead(p, 7); slash(p, { ang: Math.PI / 2, dur: 0.75, lt: 0.6, amp: TAU * 2.5, lunge: d.clone().multiplyScalar(9) }); p.flipT = 0.5; for (let i = 0; i < 6; i++) g.after(0.07 + i * 0.1, () => { if (p.dead || p.grounded) return; if (reap(p, 2.7, 15, { cone: -1, heavy: false, stop: 0.012 })) { p.vel.y = Math.max(p.vel.y, 4.6); p.dashes = Math.max(p.dashes, 1); } }); }],
   jaw: [
     (p) => { slash(p, { ang: 0, amp: TAU * 2, dur: 0.62, lt: 0.4, lunge: p.FF.clone().multiplyScalar(7), whirl: 0 }); p.shell = Math.max(p.shell, 0.5); p.g.fx.ring(p.center(v3()), UP, 0.6, 3.4, 0.6, 0.4, p.bcHot, 1); for (const f of foes(p, 3)) f.stagT = Math.max(f.stagT, f.T.boss ? 0 : 0.6); },
+    // his own weight, taken round and let go of
+    (p) => { const g = p.g, f = p.parF, big = !f || f.dead || f.T.boss || f.isRival || f.T.shield || f.T.great; slash(p, { ang: 0, amp: TAU + 1, dur: 0.56, lt: 0.2, lunge: null }); if (big) { g.after(0.18, () => { if (!p.dead) reap(p, 3.4, 90, { cone: -0.2, brk: 2 }); }); return; } const o = [...g.fighters].filter(q => q !== f && q.team === 1 && !q.dead && q.pos.distanceTo(p.pos) < 16).sort((a, b) => a.pos.distanceTo(p.pos) - b.pos.distanceTo(p.pos))[0], d = v3().subVectors(o ? o.pos : f.pos, p.pos).setY(0).normalize(); g.after(0.2, () => { if (p.dead || f.dead) return; f.hurt(34 * p.m.dmg, { src: p, dir: d, kind: 'blade', heavy: true }); if (!f.dead) { f.launch(v3(d.x * 25, 5.5, d.z * 25), 11); f.lastSrc = p; fly(p, f); } g.fx.ring(p.center(v3()), UP, 0.6, 3, 0.6, 0.3, p.bcHot, 1); g.shake(0.35); g.freeze(0.07); g.au.play('boom', p.pos, 0.6); }); },
     (p) => { const [d, l] = ahead(p, 8); p.act = null; p.vel.set(d.x * clamp(l + 1.5, 5, 10), 11.5, d.z * clamp(l + 1.5, 5, 10)); p.grounded = false; p.pos.y += 0.08; p.jumps = 1; p.inv = Math.max(p.inv, 0.35); p.flipT = 0.42; p.vault = 0.42; p.g.au.play('jump', p.pos); p.g.fx.puff(p.pos, 8, p.g.dust, 0.6, 3); },
-    (p) => { for (let i = 0; i < 10; i++) { const w = i / 10 * TAU + p.ay; p.g.after((i % 2) * 0.08, () => crescent(p, v3(Math.sin(w), 0, Math.cos(w)), 40 * p.m.dmg, 1.5)); } p.g.au.play('rend', p.pos); }],
+    (p) => { for (let i = 0; i < 10; i++) { const w = i / 10 * TAU + p.ay; p.g.after((i % 2) * 0.08, () => crescent(p, v3(Math.sin(w), 0, Math.cos(w)), 40 * p.m.dmg, 1.5)); } p.g.au.play('rend', p.pos); },
+    // held by the very end. It goes out twice as far, and brings them back with it
+    (p) => { const g = p.g, F = p.FF.clone(); slash(p, { ang: 0, amp: TAU + 0.6, dur: 0.66, lt: 0.3, lunge: null }); g.after(0.2, () => { if (p.dead) return; const l = foes(p, 7).filter(f => _a.subVectors(f.pos, p.pos).setY(0).normalize().dot(F) > 0.1); g.fx.ring(p.center(v3()), UP, 6.6, 1.4, 0.5, 0.34, p.bcHot, 1); g.au.play('draw', p.pos); for (const f of l) { const d = f.pos.distanceTo(p.pos); if (!f.T.boss && !f.isRival && !f.T.great && d > 2.4) { _a.subVectors(p.pos, f.pos).setY(0).normalize(); f.launch(v3(_a.x * d * 2.1, 3.2, _a.z * d * 2.1), 0); f.stagT = Math.max(f.stagT, 0.9); } } }); g.after(0.46, () => { if (!p.dead) reap(p, 3.8, 48, { F, cone: -0.3 }); }); },
+    // a wheel on its edge, all the way down
+    (p) => { const g = p.g, [d, l] = ahead(p, 9), v = clamp(l * 2, 4, 15); slash(p, { ang: -Math.PI / 2, amp: TAU * 2, dur: 0.8, lt: 0.7, lunge: d.clone().multiplyScalar(v) }); p.flipT = 0.42; p.vel.y = 5; let i = 0; g.actors.push({ draw() {}, update(dt) { i += dt; if (p.dead) return false; if (i > 0.25) p.vel.y = Math.min(p.vel.y, -20); if (p.grounded && i > 0.1 || i > 1.4) { p.shock(3.6, 40, 5); for (const s of [0, 1]) crescent(p, s ? d.clone().negate() : d, 42 * p.m.dmg, 1.4); return false; } if ((i * 60 | 0) % 7 === 0) reap(p, 2.6, 16, { cone: -1, heavy: false, stop: 0.01 }); return true; } }); }],
   maul: [
     (p) => { const g = p.g, [d] = ahead(p, 10), hit = new Set(); p.act = { k: 'thrust', t: 0, dur: 0.5, id: p.nid++, lt: 0.34, lunge: d.clone().multiplyScalar(23), crit: true, mv: 1 }; p.inv = Math.max(p.inv, 0.2); g.au.play('dash', p.pos); for (let i = 0; i < 8; i++) g.after(i * 0.045, () => { if (p.dead) return; for (const f of foes(p, 2)) { if (hit.has(f)) continue; hit.add(f); f.hurt(46 * p.m.dmg * p.m.slam, { src: p, dir: d, kind: 'slam', heavy: true, poise: 90 }); if (!f.dead) f.launch(v3(d.x * 12 + rnd(-2, 2), 6, d.z * 12 + rnd(-2, 2)), rnd(-4, 4)); g.shake(0.3); g.au.play('clash', f.pos, 0.8); g.fx.puff(f.pos, 7, g.dust, 0.7, 4); } }); },
+    // it is over for everyone close by
+    (p) => { const g = p.g; slash(p, { ang: -Math.PI / 2, dur: 0.8, lt: 0.1, sl: 1, lunge: null }); p.inv = Math.max(p.inv, 0.4); g.after(0.3, () => { if (p.dead) return; const q = p.pos.clone().addScaledVector(p.FF, 1.5); g.fx.ring(q.clone().setY(g.w.surf(q.x, q.z) + 0.15), UP, 0.5, 7, 1.4, 0.5, p.bcHot, 1.1); if (p.parF && !p.parF.dead) reap(p, 4.4, 110 * p.m.slam, { only: p.parF, cone: -1, kind: 'slam' }); reap(p, 5.6, 34 * p.m.slam, { cone: -1, kind: 'slam', stag: 1.6, brk: 3, stop: 0.12 }); g.w.mark(q.x, q.z, q.x, q.z, 2.6, 0.6, 0.4, 1); g.impulse(q, 7, 11); g.shake(0.8); g.au.play('boom', q, 1); }); },
     (p) => { const g = p.g, [d, l, t] = ahead(p, 6); slash(p, { ang: Math.PI / 2, dur: 0.62, lt: 0.2, lunge: d.clone().multiplyScalar(clamp((l - 1.9) / 0.2, 0, 14)) }); g.after(0.26, () => { if (p.dead) return; for (const f of foes(p, 3.9)) { if (_a.subVectors(f.pos, p.pos).setY(0).normalize().dot(p.FF) < 0.3 && f !== t) continue; f.hurt(60 * p.m.dmg * p.m.slam, { src: p, dir: d, kind: 'slam', heavy: true, poise: 120 }); if (f.dead || f.T.boss) continue; f.launch(v3(d.x * 24, 10, d.z * 24), 6); fly(p, f); } g.shake(0.6); g.freeze(0.08); g.au.play('boom', p.pos, 0.8); }); },
-    (p) => { const g = p.g, F = p.FF.clone(), o = p.pos.clone(); for (let i = 1; i < 8; i++) g.after(i * 0.07, () => { const q = v3(o.x + F.x * i * 2.7 + rnd(-0.7, 0.7), 0, o.z + F.z * i * 2.7 + rnd(-0.7, 0.7)); q.y = g.w.surf(q.x, q.z); g.explode(q, 3 + i * 0.12, 40 * p.m.dmg * p.m.slam, 0, { src: p, col: p.bcHot }); }); g.shake(0.8); }],
+    (p) => { const g = p.g, F = p.FF.clone(), o = p.pos.clone(); for (let i = 1; i < 8; i++) g.after(i * 0.07, () => { const q = v3(o.x + F.x * i * 2.7 + rnd(-0.7, 0.7), 0, o.z + F.z * i * 2.7 + rnd(-0.7, 0.7)); q.y = g.w.surf(q.x, q.z); g.explode(q, 3 + i * 0.12, 40 * p.m.dmg * p.m.slam, 0, { src: p, col: p.bcHot }); }); g.shake(0.8); },
+    // the first one woke the ground up. This one it answers
+    (p) => { const g = p.g; slash(p, { ang: -Math.PI / 2, dur: 0.72, lt: 0.2, sl: 1, lunge: p.FF.clone().multiplyScalar(5) }); g.after(0.27, () => { if (p.dead) return; const q = p.pos.clone().addScaledVector(p.FF, 2.2); g.wave(q, 0, 46 * p.m.dmg * p.m.slam, 17, 12, { src: p, col: p.bcHot }); reap(p, 3.6, 60 * p.m.slam, { cone: 0, kind: 'slam', up: 9, brk: 2 }); g.shake(0.6); g.au.play('boom', q, 0.8); }); },
+    // you bring him down first, and yourself after him
+    (p) => { const g = p.g, [d, l] = ahead(p, 6); slash(p, { ang: -Math.PI / 2, dur: 0.9, lt: 0.14, sl: 1, lunge: d.clone().multiplyScalar(clamp((l - 1.8) / 0.14, 0, 16)) }); p.vel.y = Math.max(p.vel.y, 4); g.after(0.24, () => { if (p.dead) return; reap(p, 3.8, 55 * p.m.slam, { F: d, cone: -0.1, kind: 'slam', up: -18, out: 4, spin: 0 }); p.vel.y = -26; const w = { draw() {}, t: 0, update(dt) { this.t += dt; if (p.dead) return false; if (!p.grounded && this.t < 1.2) return true; p.shock(4.6, 60 * p.m.slam, 8); return false; } }; g.actors.push(w); }); }],
 };
 // one of them, thrown hard enough to be the weapon
 function fly(p, f) { const g = p.g, hit = new Set([f]); let t = 0; g.actors.push({ update(dt) { t += dt; if (t > 1.1 || (t > 0.2 && f.grounded)) { if (!f.dead) { f.hurt(30 * p.m.slam, { src: p, kind: 'crush', dir: UP }); g.fx.puff(f.pos, 10, g.dust, 0.8, 4); } return false; } for (const q of g.fighters) if (q.team === 1 && !q.dead && !hit.has(q) && q.pos.distanceTo(f.pos) < 1.5 + q.r) { hit.add(q); q.hurt(48 * p.m.slam, { src: p, kind: 'crush', dir: _b.copy(f.vel).normalize().clone(), poise: 90 }); if (!q.dead) q.launch(v3(f.vel.x * 0.5, 5, f.vel.z * 0.5), 3); g.au.play('clash', q.pos); g.fx.sparks(q.center(v3()), UP, 14, C.hot, 9); } return true; } }); }
 
-// asked by the hand before every ordinary strike. True when a move was made instead
-export function special(p) { const n = p.mst ?? 0; if (!n || p.mount || p.bare) return false; const l = DO[p.form]; if (n > 0 && p.grounded && p.t - (p.dodgeAt ?? -9) < 0.42) { p.dodgeAt = -9; say(p, 0); l[0](p); return true; } if (n > 1 && p.t - (p.thrAt ?? -9) < 0.85) { p.thrAt = -9; say(p, 1); l[1](p); return true; } return false; }
+// asked by the hand before every ordinary strike. True when a move was made instead.
+// `run` counts strikes that follow on from each other. A gap is a breath: long enough that hammering never leaves one, short enough to be meant
+export function special(p) { const t = p.t, n = p.mst ?? 0, gap = t - (p.swE ?? -9); if (p.mount || p.bare) return false; const go = (i) => { p.run_ = p.air_ = 0; p.dodgeAt = p.thrAt = p.parT = -9; say(p, i); DO[p.form][i](p, null); p.swE = p.t + (p.act?.dur ?? 0.4) * 0.7; return true; };
+  if (n > 1 && t - (p.parT ?? -9) < 0.9 && p.grounded) return go(1); if (n > 0 && p.grounded && t - (p.dodgeAt ?? -9) < 0.42) return go(0); if (n > 2 && t - (p.thrAt ?? -9) < 0.85) return go(2);
+  if (n > 5 && !p.grounded && p.air_ > 0 && t - p.airT < 1.1 && !(p.ap < -0.55)) return go(5); if (n > 4 && p.grounded && p.run_ > 1 && gap > BREATH[0] && gap < BREATH[1]) return go(4);
+  if (p.grounded) { p.air_ = 0; p.run_ = gap < BREATH[1] ? (p.run_ || 0) + 1 : 1; } else { p.air_ = 1; p.airT = t; p.run_ = 0; if (n > 5) p.vel.y = Math.max(p.vel.y, 3.8); } return false; }
+const BREATH = [0.28, 0.85];
 // a strike held as long as it goes, at the moment it is let go
-export function full(p, a) { if ((p.mst ?? 0) < 3 || a.m3 || p.mount) return; a.m3 = 1; say(p, 2); DO[p.form][2](p, a); }
-export function step(p, dt) {
+export function full(p, a) { if ((p.mst ?? 0) < 4 || a.m3 || p.mount) return; a.m3 = 1; say(p, 3); DO[p.form][3](p, a); }
+export function step(p, dt) { const br = !p.bare && p.mst > 4 && p.run_ > 1 && p.grounded && p.t - p.swE > BREATH[0] && p.t - p.swE < BREATH[1]; if (br && !p.br_ && p.bl) { p.bl[0].rg = Math.max(p.bl[0].rg || 0, 0.7); p.g.fx.glow(p.bl[0].tip, p.bcHot, 0.3, 0.16, 1.4); } p.br_ = br; // the blade tells you when the breath is long enough
   const a = p.act; if (a?.whirl) { p.vel.x += (p.wish.x * 8.5 - p.vel.x) * Math.min(1, dt * 9); p.vel.z += (p.wish.z * 8.5 - p.vel.z) * Math.min(1, dt * 9); a.lunge = p.wish.lengthSq() > 0.01 ? p.wish.clone().multiplyScalar(8.5) : null; p.whT = (p.whT || 0) - dt; if (p.whT <= 0) { p.whT = 0.16; for (const f of foes(p, 2.7)) wound(p, f, 17); } }
   if (p.sting > 0 && !p.dead) { if (p.stag > 0 || p.guard) p.sting = 0; else if (!a || a.t >= a.dur * 0.85) { p.sting--; const [d, l] = ahead(p, 4.5); p.act = { k: 'thrust', t: 0, dur: 0.12, id: p.nid++, lt: 0.06, lunge: d.multiplyScalar(clamp((l - 1.2) / 0.06, 0, 9)), crit: p.sting === 0, mv: 1 }; p.g.au.play('whoosh', p.pos, 0.6); } }
   if (p.vault > 0) { p.vault -= dt; if (p.vault <= 0 && !p.grounded) { p.act = { k: 'plunge', t: 0, dur: 3, id: p.nid++ }; p.vel.set(p.vel.x * 0.5, -22, p.vel.z * 0.5); } } }
 
 // ------------------------------------------------ keeping count
 export function keepCount(p, save, on = true) {
-  const T = mastOf(save); const set = () => { p.mst = learnt(T[p.form]); }; p.on('form', set); set(); if (!on) return; const last = [];
-  const add = (n) => { const k = p.form; if (p.bare || p.g.mode?.done) return; const was = learnt(T[k]); T[k] = (T[k] || 0) + n; const is = learnt(T[k]); if (is > was) { p.mst = is; const m = MOVES3[k][is - 1]; const show = () => { if (p.g.only || p.g.scene) { p.g.after(3, show); return; } p.g.hud?.banner(m[0].toUpperCase(), m[1]); p.g.au.play('perfect', p.pos); }; p.g.after(0.9, show); p.g.app.saveNow(); } };
+  const T = mastOf(save); const set = () => { p.mst = learnt(T[p.form]); }; p.on('form', set); set(); p.on('parry', (q, f) => { q.parT = q.t; q.parF = f; }); if (!on) return; const last = [];
+  const add = (n) => { const k = p.form; if (p.bare || p.g.mode?.done) return; const was = learnt(T[k]); T[k] = (T[k] || 0) + n; const is = learnt(T[k]); if (is > was) { p.mst = is; const m = MOVES3[k][is - 1]; let q = 0; const show = () => { const g = p.g, near = g.fighters.some(f => f.team === 1 && !f.dead && f.pos.distanceTo(p.pos) < 18); if (g.only || g.scene || near && ++q < 15) { g.after(2, show); return; } if (near) g.hud?.note(m[0].toUpperCase() + ': ' + m[1].toUpperCase()); else g.hud?.banner(m[0].toUpperCase(), m[1]); g.au.play('perfect', p.pos); }; p.g.hud?.note(m[0].toUpperCase()); p.g.after(1.2, show); // told in full when there is nobody left to look at instead
+      p.g.app.saveNow(); } };
   p.on('kill', (q, f, o) => { const k = o.kind || 'blade'; const fresh = !last.includes(k); last.push(k); if (last.length > 3) last.shift(); add(0.6 + (fresh ? 0.8 : 0) + (q.chain > 9 ? 0.6 : 0) + (f.T.thr > 3 ? 1.5 : 0)); });
   p.on('parry', () => add(2.2)); p.on('deflect', (q, b, perfect) => { if (perfect) add(1); }); p.on('ghost', () => add(1.5)); p.on('hit', (q, f) => { if (q.scis && q.act?.mv && q.form === 'twins') q.scis.l.add(f); }); }
 void angDiff;

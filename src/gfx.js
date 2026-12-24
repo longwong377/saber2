@@ -34,7 +34,7 @@ float sunShadow(vec3 p,vec3 n){ if(uShadow<.5)return 1.; vec3 c=(uSM0*vec4(p+n*.
 // painterly hatching, world-anchored, only close up
 float hatch(vec3 p,vec3 n,float d){vec3 a=abs(n);vec2 q=a.y>a.x&&a.y>a.z?p.xz:(a.x>a.z?p.zy:p.xy);float w=nz(q*.09).x*2.6;float l=abs(fract((q.x+q.y*.8)*7.+w)-.5)*2.;return smoothstep(.62,.8,l)*smoothstep(26.,7.,d)*step(.44,nz(q*.21+.3).y+.12);}
 // what a thing is made of: how rough, which kind, how strong its grain, how much nap
-vec4 gM=vec4(.8,0.,0.,0.);
+vec4 gM=vec4(.8,0.,0.,0.); vec3 gQ=vec3(0.); // gQ: where on the thing itself this is, so that brush strokes stay on it
 vec3 bend(vec3 n,vec3 p,float h){ vec3 dx=dFdx(p),dy=dFdy(p); float hx=clamp(dFdx(h),-.02,.02),hy=clamp(dFdy(h),-.02,.02); vec3 a=cross(dy,n),b=cross(n,dx); float det=dot(dx,a); return normalize(max(abs(det),1e-9)*n-sign(det)*(hx*a+hy*b)); }
 // height of the grain, in metres
 float grainH(vec3 q,float k){ vec3 a=q*7.;
@@ -56,21 +56,24 @@ vec3 worn(vec3 c,vec3 q,float ao,float ed,float d){ float f=smoothstep(16.,5.,d)
  else if(k<4.5){ float cr=smoothstep(.014,.002,abs(a.x-.5)); o*=1.-.38*cr; o=mix(o,o*vec3(.86,.98,.72)*1.06,smoothstep(.56,.62,b.x)*.5); o*=.86+.26*br; }
  else if(k<5.5){ float w=nz(vec2((q.x+q.z)*2.6,q.y*.16)).x; float l=abs(fract(w*7.)-.5)*2.; o*=.78+.34*l; o*=.92+.16*a.x; }
  else if(k<6.5){ o=mix(o,o*vec3(.52,.62,.60),smoothstep(.7,.3,ao)*.6+smoothstep(.58,.72,b.x)*.35); float sc=smoothstep(.012,.0,abs(nz(vec2(q.x*.7+q.y*2.9,q.z*.6+q.y*.4)).y-.52)); o=mix(o,o*1.6+.05,sc*.5+smoothstep(.5,.9,ed)*.45); }
- else if(k<7.5){ float h=nz(vec2((q.x+q.z*.6)*6.,q.y*.9+q.z)).x; o*=.68+.62*h; }
+ else if(k<7.5){ float h=nz(vec2((q.x+q.z*.6)*6.,q.y*.9+q.z)).x; float f=nz(vec2((q.x-q.z*.7)*17.,q.y*1.7+q.z*.6)).y; o*=(.68+.62*h)*(.85+.25*smoothstep(.4,.6,f)); o*=mix(vec3(.58,.51,.51),vec3(1.),smoothstep(.12,.64,ao)); } // strands, and dark between the locks
  else if(k<8.5){ o*=.82+.3*a.x; o=mix(o,o*1.4+.02,smoothstep(.45,.85,ed)*.5+smoothstep(.02,.0,abs(b.x-.5))*.25); }
  else o*=.85+.3*b.x;
  return mix(c,o,f); }
 vec3 shade(vec3 p,vec3 n,vec3 alb,float ao,float metal,vec3 V,float d){
- float nl=dot(n,uSun),sh=sunShadow(p,n); float soft=gM.y>1.5&&gM.y<2.5?1.:0.,cloth=gM.y>.5&&gM.y<1.5?1.:0.; float lit=smoothstep(-.03-.12*soft,.09+.07*soft+.05*cloth,nl)*sh; float hi=smoothstep(.42,.56,nl)*lit; float nv=max(dot(n,V),0.);
+ float nl=dot(n,uSun),sh=sunShadow(p,n); float soft=gM.y>1.5&&gM.y<2.5?1.:0.,cloth=gM.y>.5&&gM.y<1.5?1.:0.; float nv=max(dot(n,V),0.),bn=0.;
+ // skin is laid on in strokes: flat planes with a wandering edge, never a smooth shine
+ if(soft>.5){ bn=nz(gQ.xy*2.7+gQ.z*1.7).x+.5*nz(gQ.zy*5.3+gQ.x*2.1).y-.75; n=normalize(mix(n,normalize(floor(n*2.3+.5+bn*.9)+n*.2),.3)); nl=dot(n,uSun)+bn*.2; ao=mix(1.,ao,.62); alb*=mix(vec3(1.),vec3(.98,.70,.63),clamp((1.-ao)*1.5,0.,1.)); }
+ float lit=smoothstep(-.03-.02*soft,.09-.03*soft+.05*cloth,nl)*sh; float hi=smoothstep(.42+.1*soft,.56,nl)*lit*(1.-.45*soft);
  vec3 amb=mix(uGndC,uSkyC,smoothstep(-.7,.8,n.y)); if(uEnvK>0.){ vec3 ir=textureLod(uIrr,eqr(n),0.).rgb,im=textureLod(uIrr,vec2(.5),9.).rgb; amb*=mix(vec3(1.),clamp(ir/max(im,.02),.45,1.9),.6*uEnvK); } vec3 c=alb*(amb*(.35+.65*ao)+uSunC*(lit*.74+hi*.26)*(.7+.3*ao));
- float hat=(1.-lit)*uHatch; c*=1.-hat*.26*hatch(p,n,d);
- vec3 h=normalize(uSun+V); float gl=1.-gM.x; float sp=pow(max(dot(n,h),0.),mix(18.,64.,metal)*mix(.95,4.5,gl*gl)); c+=uSunC*smoothstep(.12+.2*gl*gl,1.,sp)*lit*mix(.03+.6*gl*gl,.8,metal)*mix(vec3(1),alb*1.6,metal);
- if(soft>.5){ float tr=smoothstep(-.35,.0,nl)*smoothstep(.22,.0,nl); c+=alb*vec3(1.,.24,.12)*uSunC*tr*.2*(.4+.6*sh); }
+ float hat=(1.-lit)*uHatch*(1.-soft); c*=1.-hat*.26*hatch(p,n,d);
+ vec3 h=normalize(uSun+V); float gl=1.-gM.x; float sp=pow(max(dot(n,h),0.),mix(18.,64.,metal)*mix(.95,4.5,gl*gl)); if(soft>.5) c+=uSunC*alb*smoothstep(.70,.76,sp+bn*.3)*lit*.10; else c+=uSunC*smoothstep(.12+.2*gl*gl,1.,sp)*lit*mix(.03+.6*gl*gl,.8,metal)*mix(vec3(1),alb*1.6,metal);
+ if(soft>.5){ float tr=smoothstep(-.30,-.02,nl)*smoothstep(.16,.04,nl); c+=alb*vec3(1.,.24,.12)*uSunC*tr*.2*(.4+.6*sh); }
  if(gM.y>8.5){ float bk=pow(max(dot(-V,uSun),0.),2.)*sh; c+=alb*vec3(1.05,1.15,.45)*uSunC*bk*.75*(1.-hi); }
  if(uEnvK>0.){ vec3 r=reflect(-V,n); vec3 e=envl(r,gM.x*6.5); if(metal>.05){ e=mix(e,floor(e*5.+.5)/5.,.35); c=mix(c,alb*e*1.75,metal*.72); } else { float fr=.035+.965*pow(1.-nv,5.); c+=e*fr*gl*(.35+.65*ao)*.9; } }
  else if(metal>.05){vec3 r=reflect(-V,n);float b=smoothstep(-.05,.1,r.y+.12*nz(p.xz*.05).x);c=mix(c,alb*mix(uGndC*.7,uSkyC*1.9+uSunC*.25,b),metal*.55);}
- float rim=pow(1.-nv,3.5); vec3 rc=uSkyC; if(uEnvK>0.) rc=mix(uSkyC,envl(-V,4.5),.6*uEnvK); c+=rim*rc*(.22+.35*lit)*(.4+.6*ao); c+=alb*(uSkyC*.5+uSunC*lit*.5)*pow(1.-nv,2.)*gM.w;
- vec3 ls=vec3(0.); for(int i=0;i<${NL};i++){ vec3 l=uL[i].xyz-p; float r=uL[i].w,dd=length(l); if(dd<r){ float a=1.-dd/r; a*=a; float k=smoothstep(-.25,.35,dot(n,l/max(dd,.001))); a=mix(a,floor(a*5.+.5)/5.,.45); ls+=uLC[i]*a*k; } }
+ float rim=pow(1.-nv,3.5); vec3 rc=uSkyC; if(uEnvK>0.) rc=mix(uSkyC,envl(-V,4.5),.6*uEnvK); c+=rim*rc*(.22+.35*lit)*(.4+.6*ao)*(1.-.6*soft); c+=alb*(uSkyC*.5+uSunC*lit*.5)*pow(1.-nv,2.)*gM.w;
+ vec3 ls=vec3(0.); for(int i=0;i<${NL};i++){ vec3 l=uL[i].xyz-p; float r=uL[i].w,dd=length(l); if(dd<r){ float a=1.-dd/r; a*=a; float k=smoothstep(-.25,.35,dot(n,l/max(dd,.001))); a=mix(a,floor((a+bn*.12)*5.+.5)/5.,.45+.4*soft); ls+=uLC[i]*a*k; } }
  { float m=max(ls.r,max(ls.g,ls.b)); if(m>.7) ls*=(.7+.5*(1.-exp(-(m-.7)*1.1)))/m; float al=max(alb.r,max(alb.g,alb.b)); c+=(alb*.85+.05)*ls*mix(1.,.72,smoothstep(.45,.9,al)); }
  return c; }
 `;
@@ -113,7 +116,7 @@ void main(){ oV=vec4(vV,1.);
  
 #ifdef INST
  if(uKiln>.5&&uSee.w>.5){ // uSee is where you stand: what crowds the eye melts away in front of you
-  vec3 e=uSee.xyz-uCam,q=vW-uCam; float L=length(e),t=dot(q,e)/max(L,.01),tt=uSee.w>1.5?min(t,7.):t; if(t<L-1.){ if(!gl_FrontFacing&&vC0>.999&&vC1>.999&&t<3.) discard; float r=length(q-e*(t/max(L,.01))); float k=max(smoothstep(.35+tt*.34,.1+tt*.22,r),smoothstep(2.5,1.3,length(q))); if(k>.02&&fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))<k*.97) discard; } }
+  vec3 e=uSee.xyz-uCam,q=vW-uCam; float L=length(e),t=dot(q,e)/max(L,.01),tt=uSee.w>1.5?min(t,7.):t; if(t<L-.7){ if(!gl_FrontFacing&&vC0>.999&&vC1>.999&&t<3.) discard; float r=length(q-e*(t/max(L,.01))); float k=max(smoothstep(.35+tt*.34,.1+tt*.22,r),smoothstep(2.5,1.3,length(q))); if(k>.02&&fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))<k*.97) discard; } }
 #endif
 #ifdef CLOTH
  { float d=length(vW-uCam),k=smoothstep(2.1,.9,d); if(k>.02&&fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))<k) discard; } // a cloak that sweeps past the eye
@@ -125,16 +128,17 @@ void main(){ oV=vec4(vV,1.);
 #ifdef LEAF
  vec2 q=vUv*2.-1.; float leaf=length(q*vec2(1.,1.)); float an=atan(q.y,q.x); if(leaf>.62+.36*abs(sin(an*2.5+vL.x*3.))) discard; 
 #endif
- float sln=0.; vec3 alb2=vec3(0.); if(seam<.12){
+ gM=texture(uPal,vec2((float(s)+4.5)/8.,row)); float sln=0.; vec3 alb2=vec3(0.); if(seam<.12){
 #ifdef INST
   float wo=uKiln>-.5&&uKiln<.5?.05:.007,wq=uKiln>-.5&&uKiln<.5?.45:3.1;
 #else
   float wo=.007,wq=3.1;
 #endif
+  if(gM.y>1.5&&gM.y<2.5) wo*=.22; // a lip is drawn with a finer brush
   vec4 q=nz(vL.xy*wq+vL.z*wq*.7); seam+=(q.x-.5+.5*(q.w-.5))*wo*smoothstep(mpx*.5,mpx*3.,wo); if(seam<0.){int t=s;s=s2;s2=t;seam=-seam;} vec4 o2=texture(uPal,vec2((float(s2)+.5)/8.,row)); alb2=o2.rgb; float lw=wo*(.25+.75*q.y); sln=smoothstep(lw+mpx*.8,lw-mpx*.2,seam)*min(1.,lw*2.5/mpx)*step(o2.a,.6); }
  vec4 pal=texture(uPal,vec2((float(s)+.5)/8.,row)); vec3 alb=pal.rgb; if(sln>0.||seam<mpx){ if(pal.a>.6)sln=0.; else { sln*=smoothstep(.03,.2,distance(alb,alb2)); alb=mix(mix(alb,alb2,.5),alb,smoothstep(0.,.75*mpx,seam)); alb=mix(alb,min(alb,alb2)*vec3(.34,.27,.30),sln*.8); } } float code=pal.a, metal=0., emi=0.; if(code>.6)emi=(code-.6)*10.; else metal=clamp(code*2.,0.,1.);
  float dis=vP.w; // dissolve
- if(dis>0.&&vD<4.4){ if(fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))<dis)discard; } // stepping out of your eye's way: no fire
+ if(dis<0.||dis>0.&&vD<4.4){ if(fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))<abs(dis))discard; } // stepping out of your eye's way: no fire
  else if(dis>0.){float k=nz(vL.xy*.9+vL.z*.7).x; if(k<dis)discard; if(k<dis+.05){oC=vec4(vec3(3.2,1.7,.5),0.);oN=vec4(n,vD);return;}}
  bool inside=!gl_FrontFacing;
 #ifdef CLOTH
@@ -152,24 +156,25 @@ void main(){ oV=vec4(vV,1.);
  { float e=min(vC0,vC1); if(e<.05&&uKiln>-.5&&vP.y>.02){ alb=mix(alb,vec3(.05,.03,.03),smoothstep(.05,.0,e)*.8); emi+=0.; } }
 #endif
  if(uHush>.5&&emi>0.){ vec4 hk=texture(uMark,vW.xz*uMarkB.z+.5); emi*=1.-.94*clamp(hk.a*1.4,0.,1.); emi=max(emi,.02); }
- gM=texture(uPal,vec2((float(s)+4.5)/8.,row)); float grn=nz(vL.xy*.55+vL.zz*.35).x; alb*=.9+.2*grn; alb=mix(alb,alb*1.35+.03,vA.y*.55*(1.-emi*.2));
+ gM=texture(uPal,vec2((float(s)+4.5)/8.,row)); float grn=nz(vL.xy*.55+vL.zz*.35).x; alb*=.9+.2*grn; if(gM.y>1.5&&gM.y<2.5) alb*=mix(vec3(1.),vec3(1.06,.74,.68),smoothstep(.05,.6,vA.y)*.75); else alb=mix(alb,alb*1.35+.03,vA.y*.55*(1.-emi*.2));
 
 #ifdef INST
  if(uKiln<.5){ float fs=uFrost*smoothstep(.55,.72,n.y+(grn-.5)*.35); alb=mix(alb,vec3(.8,.88,1.),fs*.92); alb*=1.-uWet*.26; metal=max(metal,uWet*.12); gM.x=mix(gM.x,.3,uWet*.6*smoothstep(-.2,.7,n.y)); }
 #endif
- if(emi<=0.) alb=worn(alb,vL,vA.x,vA.y,vD); vec3 c=shade(vW,emi>0.?n:grain(n,vW,vL,vD),alb,vA.x,metal,V,vD);
+ gQ=vL; if(emi<=0.) alb=worn(alb,vL,vA.x,vA.y,vD); vec3 c=shade(vW,emi>0.?n:grain(n,vW,vL,vD),alb,vA.x,metal,V,vD);
 #ifdef INST
  float fig=step(.5,abs(uKiln));
 #else
  float fig=1.;
 #endif
- if(fig>.5&&emi<=0.){ float e=1.-max(dot(n,V),0.); c=max(c,(alb+.012)*(uSkyC*.52+.055)); c+=(uSkyC*.66+uSunC*.55*smoothstep(-.7,.45,dot(n,uSun)))*smoothstep(.38,.88,e)*(.17+alb*.6)*smoothstep(-.5,.4,n.y); c+=(alb*.75+.10)*uSunC*1.15*smoothstep(.56,.66,e)*smoothstep(.02,.30,dot(n,uSun))*smoothstep(-.35,.45,dot(-V,uSun)); } // people stand out from the land they stand on
+ if(fig>.5&&emi<=0.){ float e=1.-max(dot(n,V),0.),sk=gM.y>1.5&&gM.y<2.5?.45:1.; c=max(c,(alb+.012)*(uSkyC*.52+.055)); c+=sk*(uSkyC*.66+uSunC*.55*smoothstep(-.7,.45,dot(n,uSun)))*smoothstep(.38,.88,e)*(.17+alb*.6)*smoothstep(-.5,.4,n.y); c+=(alb*.75+.10)*uSunC*1.15*smoothstep(.56,.66,e)*smoothstep(.02,.30,dot(n,uSun))*smoothstep(-.35,.45,dot(-V,uSun)); } // people stand out from the land they stand on
  if(emi>0.) c=alb*emi*(1.05+.15*sin(uTime*3.+vL.y*4.));
 #ifdef INST
  { float e=min(vC0,vC1); if(e<.022&&uKiln>-.5) c+=vec3(3.,1.1,.25)*vP.y*vP.y*smoothstep(.022,.0,e); }
 #endif
  if(vP.z>1.5){ // about to strike: lit along the edge, gold if it can be turned aside, red if it cannot
   float rd=step(3.5,vP.z),k=fract(vP.z),e=1.-max(dot(n,V),0.); vec3 tc=mix(vec3(2.5,1.55,.42),pow(uHarm,vec3(2.2))*3.+vec3(.12,.03,.02),rd); float w=smoothstep(mix(.80,.42,k),mix(1.,.74,k),e); c=mix(c,c*.72,k*.6)+tc*(w*(.55+1.1*k)+.05*k); }
+ if(vP.z<-.5){ float e=1.-max(dot(n,V),0.); c=mix(c,vec3(2.1,1.75,1.15),smoothstep(.66,.84,e)*.85); } // the one you hold in your eye
  float fl=vP.z>1.5?0.:clamp(vP.z,0.,1.); { float rm=1.-max(dot(n,V),0.); c=mix(c,c*1.12+vec3(2.3,1.8,1.3)*(.05+1.2*rm*rm),fl*.85); }
  float under=smoothstep(uWater+.05,uWater-.3,vW.y); c=mix(c,uFogC*.5,under*.6);
  oC=vec4(c,emi>0.?.25:1.); oN=vec4(n,vD); }`;
@@ -195,7 +200,7 @@ export function solidMat({ inst = true, cloth = false, leaf = false, kiln = 1, r
 // ---------- palettes: each row is a 4-colour scheme. alpha <=.5 metalness, >.6 glow
 const palData = new Float32Array(8 * ROWS * 4); let palNext = 0; const palIdx = {};
 export const palTex = new THREE.DataTexture(palData, 8, ROWS, THREE.RGBAFormat, THREE.FloatType); palTex.needsUpdate = true; G.uPal.value = palTex;
-const KIND = { plain: [0.75, 0, 0, 0], cloth: [0.92, 1, 0.8, 0.35], skin: [0.52, 2, 0.5, 0.12], porc: [0.26, 3, 0.35, 0], stone: [0.93, 4, 0.9, 0], wood: [0.72, 5, 0.9, 0], metal: [0.32, 6, 0.8, 0], fur: [0.85, 7, 1, 0.35], hide: [0.55, 8, 0.8, 0.05], leaf: [0.6, 9, 0, 0] };
+const KIND = { plain: [0.75, 0, 0, 0], cloth: [0.92, 1, 0.8, 0.35], skin: [0.74, 2, 0.3, 0.06], porc: [0.26, 3, 0.35, 0], stone: [0.93, 4, 0.9, 0], wood: [0.72, 5, 0.9, 0], metal: [0.32, 6, 0.8, 0], fur: [0.85, 7, 1, 0.35], hide: [0.55, 8, 0.8, 0.05], leaf: [0.6, 9, 0, 0] };
 // what each colour row is made of, by its name. Anything with a metal code is metal, whatever the name says.
 const MADE = [[/^(t_leaf|th_leaf|tilel_|cFlow|kbloom)/, 'leaf leaf leaf leaf'], [/^(t_stone|t_mound|t_herd|th_crust|th_mound|tilep_|cStoneR|cFireR|cForgeR|gr\d|mkEarth|gRock|cPotR)/, 'stone stone stone stone'], [/^(t_wood|t_rope|th_bark|th_cart|th_boat|th_hull|cWoodR|cGoods|cWag|gBoard|lullD|cTusk)/, 'wood cloth wood cloth'],
   [/^(cHide|cYurtR|cBedR|cCotR|cSackR|ban\d|awn\d|ru\d|canopy|gMatR|t_banner|t_maskp)/, 'cloth cloth wood cloth'], [/^(kin|t_small|dollwolf|wolf|lull|white_doe|gWolfR)/, 'fur fur hide fur'], [/^m[E\d]+b$/, 'cloth metal hide hide'], [/^m[E\d]+c$/, 'cloth metal cloth cloth'], [/^m[E\d]+s$/, 'porc metal hide cloth'],
@@ -208,18 +213,33 @@ export function palette(name, cols, made) { // cols: [hex | [hex, code]]
 export const pal = (n) => { const r = palIdx[n]; if (r === undefined) throw new Error('no palette ' + n); return r; };
 
 // how soon a shape may be drawn plainer. The eye is where the picture is taken from
+// the near shadow map as last drawn. A shadow falls straight down the light, so what stands wholly inside it is never looked up in the far one
+const NEAR = { m: new Float32Array(16), r: 22, on: 0 };
 export const LOD = { k: 1, x: 0, y: 0, z: 0 };
 const STRIDE = 28, NOCLIP = [0, 0, 0, 1];
+// The same shape with fewer faces: corners that share a small box become the one nearest their middle. Only the list of faces is new, the corners are shared.
+// sides: keep the two faces of a thin thing apart, or it would lose its thickness
+const SLIM = new WeakMap();
+export function slim(geo, cell, sides) { const p = geo.attributes.position.array, n = geo.attributes.normal.array, N = geo.attributes.position.count, ix = geo.index.array, box = new Uint32Array(N), M_ = new Map(), S = []; for (let i = 0; i < N; i++) { const a = i * 3; let k = ((Math.floor(p[a] / cell) + 4096) * 8192 + Math.floor(p[a + 1] / cell) + 4096) * 8192 + Math.floor(p[a + 2] / cell) + 4096; if (sides) { const x = n[a], y = n[a + 1], z = n[a + 2], X = Math.abs(x), Y = Math.abs(y), Z = Math.abs(z); k = k * 6 + (X > Y && X > Z ? (x > 0 ? 0 : 1) : Y > Z ? (y > 0 ? 2 : 3) : z > 0 ? 4 : 5); } let b = M_.get(k); if (b === undefined) { M_.set(k, b = S.length / 6); S.push(0, 0, 0, 0, 1e9, 0); } box[i] = b; b *= 6; S[b] += p[a]; S[b + 1] += p[a + 1]; S[b + 2] += p[a + 2]; S[b + 3]++; }
+  for (let i = 0; i < N; i++) { const a = i * 3, b = box[i] * 6, w = S[b + 3], d = (p[a] - S[b] / w) ** 2 + (p[a + 1] - S[b + 1] / w) ** 2 + (p[a + 2] - S[b + 2] / w) ** 2; if (d < S[b + 4]) { S[b + 4] = d; S[b + 5] = i; } } const out = []; for (let i = 0; i < ix.length; i += 3) { const a = box[ix[i]], b = box[ix[i + 1]], c = box[ix[i + 2]]; if (a !== b && b !== c && a !== c) out.push(S[a * 6 + 5], S[b * 6 + 5], S[c * 6 + 5]); }
+  return out.length > 30 && out.length < ix.length * 0.75 ? new THREE.BufferAttribute(N > 65535 ? new Uint32Array(out) : new Uint16Array(out), 1) : geo.index; }
+const LOOK = { sphere: new THREE.Sphere(), fr: new THREE.Frustum() };
 export class Batch {
   constructor(gfx, geo, cap, mat, shadow = true, dark = geo) { // dark: the plainer shape that throws the shadow
     const g = this.geo = new THREE.InstancedBufferGeometry(); g.index = geo.index; for (const k in geo.attributes) g.setAttribute(k, geo.attributes[k]);
     this.mat = mat; this.gfx = gfx; this.pn = 0; this.pc = new Float32Array(0); this.o = geo.boundingSphere?.center || v3(); this._alloc(cap); this.n = 0;
-    this.mesh = new THREE.Mesh(g, mat); this.mesh.frustumCulled = false; gfx.scene.add(this.mesh); if (shadow) { this.sg = new THREE.InstancedBufferGeometry(); this.sg.index = dark.index; for (const k in dark.attributes) this.sg.setAttribute(k, dark.attributes[k]); this._shbuf(); this.sh = new THREE.Mesh(this.sg, mat.depth); this.sh.frustumCulled = false; gfx.shadowScene.add(this.sh); this.sh.batch = this; } this.rad = geo.boundingSphere ? geo.boundingSphere.radius : 1e3; this.end();
+    this.mesh = new THREE.Mesh(g, mat); this.mesh.frustumCulled = this.mesh.matrixAutoUpdate = this.mesh.matrixWorldAutoUpdate = false; gfx.scene.add(this.mesh); if (shadow) { this.sg = new THREE.InstancedBufferGeometry(); this.sg.index = dark.index; for (const k in dark.attributes) this.sg.setAttribute(k, dark.attributes[k]); this._shbuf(); this.sh = new THREE.Mesh(this.sg, mat.depth); this.sh.frustumCulled = this.sh.matrixAutoUpdate = this.sh.matrixWorldAutoUpdate = false; gfx.shadowScene.add(this.sh); this.sh.batch = this; } this.rad = geo.boundingSphere ? geo.boundingSphere.radius : 1e3; this.mesh.batch = this; if (shadow && dark === geo && !geo.attributes.luv && geo.index?.count > 4500) { this.src = geo; (gfx.slims ||= []).push(this); } this.end();
   }
+  // a shape that came with no plain twin is given one, a shape a frame
+  slim() { let s = SLIM.get(this.src); if (!s) SLIM.set(this.src, s = [slim(this.src, Math.min(0.03, this.rad * 0.15)), slim(this.src, Math.min(0.02, this.rad * 0.12), 1)]); this.i0 = this.geo.index; this.i1 = s[1]; this.sg.setIndex(s[0]); }
+  // just before it is drawn: is any of it in view, and is all of it far enough off for the plain one?
+  look(fr, cam) { const n = this.n; if (!n || n > 12) return; const a = this.arr, { x: ox, y: oy, z: oz } = this.o; let seen = false, far = true; for (let q = 0; q < n * STRIDE; q += STRIDE) { const g = Math.sqrt(Math.max(a[q] ** 2 + a[q + 4] ** 2 + a[q + 8] ** 2, a[q + 1] ** 2 + a[q + 5] ** 2 + a[q + 9] ** 2, a[q + 2] ** 2 + a[q + 6] ** 2 + a[q + 10] ** 2)), s = LOOK.sphere, c = s.center; c.set(a[q] * ox + a[q + 1] * oy + a[q + 2] * oz + a[q + 3], a[q + 4] * ox + a[q + 5] * oy + a[q + 6] * oz + a[q + 7], a[q + 8] * ox + a[q + 9] * oy + a[q + 10] * oz + a[q + 11]); s.radius = this.rad * g * 1.02 + 0.02; if (!seen && fr.intersectsSphere(s)) seen = true; const d = 7 * g * LOD.k; if (this.i1 && c.distanceToSquared(cam) < d * d) far = false; } this.mesh.visible = seen; if (this.i1) { const i = far ? this.i1 : this.i0; if (this.geo.index !== i) this.geo.setIndex(i); } }
   _alloc(cap) { const old = this.arr; this.cap = cap; this.arr = new Float32Array(cap * STRIDE); if (old) this.arr.set(old); if (this.buf) this.geo.dispose(); this.buf = new THREE.InstancedInterleavedBuffer(this.arr, STRIDE, 1); this.buf.setUsage(THREE.DynamicDrawUsage); ['iM0', 'iM1', 'iM2', 'iP', 'iC0', 'iC1', 'iV'].forEach((k, i) => this.geo.setAttribute(k, new THREE.InterleavedBufferAttribute(this.buf, 4, i * 4))); }
-  _shbuf() { this.sa = new Float32Array(this.cap * STRIDE); if (this.sb) this.sg.dispose(); this.sb = new THREE.InstancedInterleavedBuffer(this.sa, STRIDE, 1); this.sb.setUsage(THREE.DynamicDrawUsage); ['iM0', 'iM1', 'iM2', 'iP', 'iC0', 'iC1', 'iV'].forEach((k, i) => this.sg.setAttribute(k, new THREE.InterleavedBufferAttribute(this.sb, 4, i * 4))); }
+  _shbuf(n = 0) { this.sa = new Float32Array(Math.max(Math.ceil(n * 1.4), this.cap) * STRIDE); if (this.sb) this.sg.dispose(); this.sb = new THREE.InstancedInterleavedBuffer(this.sa, STRIDE, 1); this.sb.setUsage(THREE.DynamicDrawUsage); ['iM0', 'iM1', 'iM2', 'iP', 'iC0', 'iC1', 'iV'].forEach((k, i) => this.sg.setAttribute(k, new THREE.InterleavedBufferAttribute(this.sb, 4, i * 4))); }
   // only what the light can see from here casts into this map
-  cast(m, ext) { const { arr: a, o, n } = this; if (this.sa.length < a.length) this._shbuf(); const s = this.sa; let k = 0; for (let i = 0; i < n; i++) { const q = i * STRIDE, x = a[q] * o.x + a[q + 1] * o.y + a[q + 2] * o.z + a[q + 3], y = a[q + 4] * o.x + a[q + 5] * o.y + a[q + 6] * o.z + a[q + 7], z = a[q + 8] * o.x + a[q + 9] * o.y + a[q + 10] * o.z + a[q + 11]; const g = Math.max(Math.abs(a[q]) + Math.abs(a[q + 4]) + Math.abs(a[q + 8]), Math.abs(a[q + 1]) + Math.abs(a[q + 5]) + Math.abs(a[q + 9]), Math.abs(a[q + 2]) + Math.abs(a[q + 6]) + Math.abs(a[q + 10])), R = this.rad * g + ext + 1; if (Math.abs(m[0] * x + m[4] * y + m[8] * z + m[12]) > R || Math.abs(m[1] * x + m[5] * y + m[9] * z + m[13]) > R) continue; s.set(a.subarray(q, q + STRIDE), k * STRIDE); k++; } this.sg.instanceCount = k; this.sh.visible = k > 0; if (k) { this.sb.clearUpdateRanges(); this.sb.addUpdateRange(0, k * STRIDE); this.sb.needsUpdate = true; } }
+  // `kin` are the lists that throw the same shape: near, far and the ones that never move. They go in one call
+  cast(m, ext, cut = 0) { const K = this.kin; let N_ = this.n; if (K) for (const b of K) N_ += b.n; if (!N_) { this.sh.visible = false; return; } if (this.sa.length < N_ * STRIDE) this._shbuf(N_); const s = this.sa; let k = this._cast(this, m, ext, cut, s, 0); if (K) for (const b of K) if (b.n) k = this._cast(b, m, ext, cut, s, k); this.sg.instanceCount = k; this.sh.visible = k > 0; if (k) { this.sb.clearUpdateRanges(); this.sb.addUpdateRange(0, k * STRIDE); this.sb.needsUpdate = true; } }
+  _cast(b, m, ext, cut, s, k) { const N = ext > 30 && NEAR.on ? NEAR.m : null, a = b.arr, n = b.n, rad = this.rad, { x: ox, y: oy, z: oz } = this.o, m0 = m[0], m4 = m[4], m8 = m[8], m12 = m[12], m1 = m[1], m5 = m[5], m9 = m[9], m13 = m[13]; for (let i = 0, q = 0; i < n; i++, q += STRIDE) { const a0 = a[q], a1 = a[q + 1], a2 = a[q + 2], a4 = a[q + 4], a5 = a[q + 5], a6 = a[q + 6], a8 = a[q + 8], a9 = a[q + 9], a10 = a[q + 10]; const g = Math.max(Math.abs(a0) + Math.abs(a4) + Math.abs(a8), Math.abs(a1) + Math.abs(a5) + Math.abs(a9), Math.abs(a2) + Math.abs(a6) + Math.abs(a10)), r = rad * g; if (r < cut) continue; const R = r + ext + 1, x = a0 * ox + a1 * oy + a2 * oz + a[q + 3], y = a4 * ox + a5 * oy + a6 * oz + a[q + 7], z = a8 * ox + a9 * oy + a10 * oz + a[q + 11]; if (Math.abs(m0 * x + m4 * y + m8 * z + m12) > R || Math.abs(m1 * x + m5 * y + m9 * z + m13) > R) continue; if (N && Math.abs(N[0] * x + N[4] * y + N[8] * z + N[12]) < NEAR.r - r && Math.abs(N[1] * x + N[5] * y + N[9] * z + N[13]) < NEAR.r - r) continue; const o = k++ * STRIDE; for (let j = 0; j < 24; j++) s[o + j] = a[q + j]; } return k; }
   begin() { this.n = 0; }
   push(e, row, heat = 0, flash = 0, dis = 0, c0 = null, c1 = null) { if (this.n >= this.cap) this._alloc(this.cap * 2); const a = this.arr; let o = this.n++ * STRIDE;
     a[o] = e[0]; a[o + 1] = e[4]; a[o + 2] = e[8]; a[o + 3] = e[12]; a[o + 4] = e[1]; a[o + 5] = e[5]; a[o + 6] = e[9]; a[o + 7] = e[13]; a[o + 8] = e[2]; a[o + 9] = e[6]; a[o + 10] = e[10]; a[o + 11] = e[14];
@@ -229,7 +249,7 @@ export class Batch {
     for (let i = 0; i < n; i++) { const q = i * STRIDE, x = a[q] * o.x + a[q + 1] * o.y + a[q + 2] * o.z + a[q + 3], y = a[q + 4] * o.x + a[q + 5] * o.y + a[q + 6] * o.z + a[q + 7], z = a[q + 8] * o.x + a[q + 9] * o.y + a[q + 10] * o.z + a[q + 11], w = a[q + 12]; now[i * 4] = x; now[i * 4 + 1] = y; now[i * 4 + 2] = z; now[i * 4 + 3] = w; let b = 6, vx = 0, vy = 0, vz = 0;
       for (let t = 0; t < (d ? 5 : 1); t++) { const j = i - (t === 0 ? 0 : t === 1 ? d : t === 2 ? 1 : t === 3 ? -1 : 2); if (j < 0 || j >= k || old[j * 4 + 3] !== w) continue; const ex = x - old[j * 4], ey = y - old[j * 4 + 1], ez = z - old[j * 4 + 2], e = ex * ex + ey * ey + ez * ez; if (e < b) { b = e; vx = ex; vy = ey; vz = ez; } }
       a[q + 24] = vx; a[q + 25] = vy; a[q + 26] = vz; } this.pq = old; this.pc = now; this.pn = n; }
-  end() { if (this.gfx.wantV) this._vel(); this.geo.instanceCount = this.n; this.mesh.visible = this.n > 0; if (this.sh) this.sh.visible = this.n > 0; if (this.n) { this.buf.clearUpdateRanges(); this.buf.addUpdateRange(0, this.n * STRIDE); this.buf.needsUpdate = true; } }
+  end() { if (!this.n && !this.pn) { this.mesh.visible = false; if (this.sh) this.sh.visible = false; return; } if (this.gfx.wantV) this._vel(); else this.pn = this.n; this.geo.instanceCount = this.n; this.mesh.visible = this.n > 0; if (this.sh) this.sh.visible = this.n > 0; if (this.n) { this.buf.clearUpdateRanges(); this.buf.addUpdateRange(0, this.n * STRIDE); this.buf.needsUpdate = true; } }
 }
 
 // ---------- post
@@ -368,8 +388,8 @@ void main(){ vec2 uv=uv0,c=uv-.5; uv=.5+c*(1.-uKick*.03*dot(c,c)*4.); vec2 p=uPx
  col+=texture(tB,uv).rgb*.9+texture(tR,uv).rgb;
  col=tone(col); float l=dot(col,vec3(.25,.65,.1)); { float keep=smoothstep(.1,.34,col.r-max(col.g*1.8,col.b)); col=mix(col,mix(vec3(pow(l,1.15))*vec3(.94,.97,1.06),col*1.08,keep),uMute); } col=mix(vec3(l),col,uSat*(1.-uSlow*.45)); col=col*uGain+uLift*(1.-l); { vec3 s=clamp(col,0.,1.); col=mix(col,s*s*(3.-2.*s),.24); } 
  float v=dot(c,c); col*=1.-v*.34; col=mix(col,col*vec3(.72,.86,1.1),uSlow*.55); col=mix(col,vec3(.55,.03,.02)*(.4+l),clamp(uHurt*mix(1.,.30,step(.02,uFrom.z))*smoothstep(.08,.5,v),0.,.85));
- if(uFrom.z>.01){ vec2 q=c*2.; float s=dot(q,uFrom.xy)/(abs(uFrom.x)+abs(uFrom.y)),e=max(abs(q.x)*smoothstep(-.1,.5,uFrom.x*sign(q.x)),abs(q.y)*smoothstep(-.1,.5,uFrom.y*sign(q.y))); vec2 al=vec2(-uFrom.y,uFrom.x); float nn=texture(uNoise,vec2(dot(uv0,al)*.9,dot(uv0,uFrom.xy)*2.6)+.3).x,n2=texture(uNoise,vec2(dot(uv0,al)*7.,dot(uv0,uFrom.xy)*.7)).y; // one hard stroke of red down the side it came from
-  float d=e-(1.-.085*uFrom.z)+(nn-.5)*.10+(n2-.5)*.06,fa=smoothstep(.05,.45,s),k=min(1.,uFrom.z*2.2)*fa; col=mix(col,vec3(.07,.02,.03),smoothstep(-.022,-.006,d)*k*.85); col=mix(col,uHarm*(.42+.75*n2)*(1.+.5*smoothstep(.05,.0,d)),smoothstep(-.004,.010,d)*k); col=mix(col,col*vec3(1.,.55,.5),smoothstep(-.34,0.,d)*k*.60); }
+ if(uFrom.z>.01){ vec2 q=c*2.; float s0=uFrom.y/(abs(uFrom.x)+abs(uFrom.y)),s=dot(q,uFrom.xy)/(abs(uFrom.x)+abs(uFrom.y)),e=max(abs(q.x)*smoothstep(-.1,.5,uFrom.x*sign(q.x)),abs(q.y)*smoothstep(-.1,.5,uFrom.y*sign(q.y))); vec2 al=vec2(-uFrom.y,uFrom.x); float nn=texture(uNoise,vec2(dot(uv0,al)*.9,dot(uv0,uFrom.xy)*2.6)+.3).x,n2=texture(uNoise,vec2(dot(uv0,al)*7.,dot(uv0,uFrom.xy)*.7)).y; // one hard stroke of red down the side it came from
+  float d=e-(1.-.085*uFrom.z*(1.-.55*smoothstep(.3,.9,s0)))+(nn-.5)*.10+(n2-.5)*.06,fa=smoothstep(.05,.45,s),k=min(1.,uFrom.z*2.2)*fa; col=mix(col,vec3(.07,.02,.03),smoothstep(-.022,-.006,d)*k*.85); col=mix(col,uHarm*(.42+.75*n2)*(1.+.5*smoothstep(.05,.0,d)),smoothstep(-.004,.010,d)*k); col=mix(col,col*vec3(1.,.55,.5),smoothstep(-.34,0.,d)*k*.60); }
  if(uSpeed>.01){float an=atan(c.y,c.x);float s=texture(uNoise,vec2(an*1.6,uTime*.9)).x*texture(uNoise,vec2(an*3.1,-uTime*1.3)).y;col+=smoothstep(.38,.47,s)*smoothstep(.20,.5,v)*uSpeed*.085;}
  col+=(fract(sin(dot(gl_FragCoord.xy+fract(uTime)*61.,vec2(12.98,78.23)))*43758.5)-.5)*.022; col=pow(max(col,0.),vec3(1.0)); if(uInkF.w!=0.){ float k=smoothstep(.40,.46,l); if(uInkF.w<0.) k=1.-k; col=mix(vec3(.075,.045,.06),mix(uInkF.rgb,vec3(1.,.96,.86),.45),k); } float bar=step(.5-.5*uBars*.22,abs(c.y)); col*=1.-bar*step(.01,uBars); o=vec4(col*(1.-uFade),1.); }`;
 
@@ -378,6 +398,8 @@ function noiseTex() { const n = 256, d = new Uint8Array(n * n * 4), r = new Rng(
     let mn = 1e9, mx = -1e9; for (const v of f) { mn = Math.min(mn, v); mx = Math.max(mx, v); } for (let i = 0; i < f.length; i++) d[i * 4 + ch] = (f[i] - mn) / (mx - mn) * 255; }
   const t = new THREE.DataTexture(d, n, n); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return t; }
 
+// how sharp the picture is, how much is thinned out, and what a frame then costs beside the best one
+const STEPS = [[1, 0, 1], [0.92, 0, 0.87], [0.85, 0, 0.76], [0.78, 0, 0.66], [0.74, 1, 0.58], [0.7, 2, 0.51], [0.7, 3, 0.47], [0.63, 3, 0.4], [0.56, 3, 0.33], [0.5, 3, 0.28]];
 export class Gfx {
   constructor(canvas) {
     const r = this.r = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance', stencil: false, depth: false }); r.autoClear = false; r.outputColorSpace = THREE.LinearSRGBColorSpace; r.info.autoReset = false; r.setPixelRatio(1);
@@ -405,12 +427,13 @@ export class Gfx {
     const s = base * this.scale; const W = this.W = Math.max(64, Math.round(w * s)), H = this.H = Math.max(64, Math.round(h * s)); this.main.setSize(W, H); this.comp.setSize(W, H); this.hist.forEach(t => t.setSize(this.taa ? W : 4, this.taa ? H : 4)); this.fresh = 1; const mb = this.blurOn(); this.mb.setSize(mb ? W : 4, mb ? H : 4); this.vel.setSize(mb ? W : 4, mb ? H : 4); this.tile.setSize(mb ? Math.ceil(W / 14) : 4, mb ? Math.ceil(H / 14) : 4); this.reU.uPx.value.set(1 / W, 1 / H); this.rays.setSize(W >> 2, H >> 2); let a = W, b = H; this.dn.forEach((t, i) => { a = Math.max(2, a >> 1); b = Math.max(2, b >> 1); t.setSize(a, b); if (i < 5) this.up[i].setSize(a, b); }); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); this.pComp.u.uPx.value.set(1 / W, 1 / H); this.pFin.u.uPx.value.set(1 / W, 1 / H); this.fxU.uPx.value.set(1 / W, 1 / H); this.pComp.u.uInkW.value = Math.max(1, H / 900) * (this.taa ? 1.2 : 1); this.pComp.u.uInkA.value = this.taa ? 1.35 : 1; }
   blurOn() { return this.blur > 0.01 && (this.quality === 'high' || this.quality === 'ultra'); }
   setBlur(v) { this.blur = v; this.resize(); }
-  setQuality(q) { this.quality = q; LOD.k = q === 'low' ? 0.45 : q === 'medium' ? 0.62 : 1; this.taa = q === 'low' ? 0 : 1; this.wantV = this.taa; this.pComp.u.uCon.value = q === 'low' || q === 'medium' ? 0 : 1;  this.scale = 1; G.uShadow.value = q === 'low' ? 0 : 1; this.pComp.u.uAO.value = q === 'low' || q === 'medium' ? 0 : 1; this.resize(); }
+  setQuality(q) { this.quality = q; this.pace = null; LOD.k = q === 'low' ? 0.45 : q === 'medium' ? 0.62 : 1; this.taa = q === 'low' ? 0 : 1; this.wantV = this.taa; this.pComp.u.uCon.value = q === 'low' || q === 'medium' ? 0 : 1;  this.scale = 1; this.thin = 0; this.shadows(); this.pComp.u.uAO.value = q === 'low' || q === 'medium' ? 0 : 1; this.resize(); }
+  shadows(v = this.shad) { this.shad = v; const on = v === 'off' ? 0 : v === 'high' || v === 'low' ? 1 : this.quality === 'low' ? 0 : 1; G.uShadow.value = on; }
   light(p, color, radius, power = 1) { this.lights.push([p.x, p.y, p.z, radius, color.r * power, color.g * power, color.b * power, 0]); }
   cull(x, y, z, r) { const pl = this.frustum.planes; for (let i = 0; i < 6; i++) { const p = pl[i]; if (p.normal.x * x + p.normal.y * y + p.normal.z * z + p.constant < -r) return false; } return true; }
   beginFrame() { const cp = this.cam.position; LOD.x = cp.x; LOD.y = cp.y; LOD.z = cp.z; this.lights.length = 0; this.cam.updateMatrixWorld(); this.pv.multiplyMatrices(this.cam.projectionMatrix, this.cam.matrixWorldInverse); this.frustum.setFromProjectionMatrix(this.pv); }
-  _shadow(rt, ext, mat, focus) { const L = this.lc, tx = ext * 2 / 2048, s = G.uSun.value; L.left = L.bottom = -ext; L.right = L.top = ext; L.updateProjectionMatrix(); L.position.copy(focus).addScaledVector(s, 260); L.up.set(0, 1, 0); L.lookAt(focus); L.updateMatrixWorld(); const m = L.matrixWorldInverse.elements; const X = m[12], Y = m[13]; m[12] = Math.round(X / tx) * tx; m[13] = Math.round(Y / tx) * tx; L.matrixWorldInverse.elements = m; L.matrixWorld.copy(L.matrixWorldInverse).invert(); L.matrixAutoUpdate = false; L.matrixWorldAutoUpdate = false;
-    mat.multiplyMatrices(L.projectionMatrix, L.matrixWorldInverse); this.r.setRenderTarget(rt); this.r.clear(false, true, false); for (const o of this.shadowScene.children) o.batch?.cast(m, ext); this.r.render(this.shadowScene, L); L.matrixAutoUpdate = true; L.matrixWorldAutoUpdate = true; }
+  _shadow(rt, ext, mat, focus, cut) { const L = this.lc, tx = ext * 2 / 2048, s = G.uSun.value; L.left = L.bottom = -ext; L.right = L.top = ext; L.updateProjectionMatrix(); L.position.copy(focus).addScaledVector(s, 260); L.up.set(0, 1, 0); L.lookAt(focus); L.updateMatrixWorld(); const m = L.matrixWorldInverse.elements; const X = m[12], Y = m[13]; m[12] = Math.round(X / tx) * tx; m[13] = Math.round(Y / tx) * tx; L.matrixWorldInverse.elements = m; L.matrixWorld.copy(L.matrixWorldInverse).invert(); L.matrixAutoUpdate = false; L.matrixWorldAutoUpdate = false;
+    mat.multiplyMatrices(L.projectionMatrix, L.matrixWorldInverse); if (ext < 30) { NEAR.m.set(m); NEAR.on = !LOD.all; } this.r.setRenderTarget(rt); this.r.clear(false, true, false); for (const o of this.shadowScene.children) o.batch?.cast(m, ext, cut); this.r.render(this.shadowScene, L); L.matrixAutoUpdate = true; L.matrixWorldAutoUpdate = true; }
   // light from the sky as it is now. Clouds drift, so look again every few seconds
   _sky(dt) { this.envT -= dt; if (!this.envNew && this.envT > 0) return; const r = this.r; if (this.envNew || !this.envS) { this.envT = this.envNew ? 0.4 : 5; this.pEnv.draw(r, this.env); this.envS = 1; this.envNew = false; } else { this.envS = 0; this.pIrr.draw(r, this.irr); return; } if (!G.uIrr.value) this.pIrr.draw(r, this.irr); G.uEnv.value = this.env.texture; G.uIrr.value = this.irr.texture; G.uEnvK.value = 1; }
   render(dt) { if (this.dark) return; if ((this.calm ?? 1) < 1) { const F = this.fin; F.uInkF.value.w = 0; F.uKick.value *= this.calm; G.uFlash.value *= this.calm * 0.5; }
@@ -418,29 +441,43 @@ export class Gfx {
     { const n = ++this.jn % 8, h = (i, b) => { let f = 1, q = 0; while (i > 0) { f /= b; q += f * (i % b); i = (i / b) | 0; } return q; }; const j = this.pComp.u.uJ.value; G.uFr.value = this.taa ? this.frameN % 64 : 0; this.pvU.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); if (this.taa) j.set((h(n + 1, 2) - 0.5) * 2 / this.W, (h(n + 1, 3) - 0.5) * 2 / this.H); else j.set(0, 0); }
     const F = G.uFocus.value; this.lights.sort((a, b) => ((a[0] - F.x) ** 2 + (a[2] - F.z) ** 2 - a[3] * a[3]) - ((b[0] - F.x) ** 2 + (b[2] - F.z) ** 2 - b[3] * b[3])); for (let i = 0; i < NL; i++) { const l = this.lights[i]; if (l) { G.uL.value[i].set(l[0], l[1], l[2], l[3]); G.uLC.value[i].setRGB(l[4], l[5], l[6]); } else { G.uL.value[i].set(0, -9999, 0, 0.001); G.uLC.value[i].setRGB(0, 0, 0); } }
     for (const p of this.pre) p(r, dt);
-    if (G.uShadow.value) { const f0 = v3().copy(cam.getWorldDirection(v3())); f0.y *= 0.3; f0.normalize().multiplyScalar(14).add(F); this._shadow(this.s0, 26, G.uSM0.value, f0); if (this.frameN % (this.quality === 'medium' ? 4 : 2) === 0) { f0.sub(F).multiplyScalar(4.5).add(F); this._shadow(this.s1, 120, G.uSM1.value, f0); } }
+    if (this.slims?.length) { const b = this.slims.shift(); if (b.mesh.parent) b.slim(); } LOOK.fr.setFromProjectionMatrix(this.pvU); for (const o of this.scene.children) o.batch?.look(LOOK.fr, G.uCam.value);
+    if (G.uShadow.value) { const f0 = v3().copy(cam.getWorldDirection(v3())); f0.y *= 0.3; f0.normalize().multiplyScalar(14).add(F); const dm = this.dim; this._shadow(this.s0, 26, G.uSM0.value, f0, [0.045, 0.06, 0.09, 0.14][dm]); if (this.frameN % Math.max(this.quality === 'medium' ? 4 : 3, dm + 2) === 0) { f0.sub(F).multiplyScalar(4.5).add(F); this._shadow(this.s1, 120, G.uSM1.value, f0, [0.16, 0.3, 0.45, 0.7][dm]); } }
     this.frameN++;
     this._sky(dt); const J = this.pComp.u.uJ.value, pm = cam.projectionMatrix.elements; r.setRenderTarget(this.main); r.setClearColor(0, 0); r.clear(true, true, false); pm[8] += J.x; pm[9] += J.y; r.render(this.scene, cam); pm[8] -= J.x; pm[9] -= J.y;
     const u = this.pComp.u; u.uIV.value.copy(cam.matrixWorld); const th = Math.tan(cam.fov * Math.PI / 360); u.uTan.value.set(th * cam.aspect, th); this.pComp.draw(r, this.comp);
     if (this.taa) { const q = this.reU, a = this.hist[this.hi], b = this.hist[this.hi ^= 1]; q.tC.value = this.comp.texture; q.tH.value = a.texture; q.uK.value = this.fresh; this.pTaa.draw(r, b); this.fresh = 0; this.pCopy.u.t.value = b.texture; this.pCopy.draw(r, this.comp); }
     r.setRenderTarget(this.comp); r.render(this.fx, cam); let pic = this.comp;
-    if (this.still > 0) this.still -= dt; if (this.soft > 0) this.soft -= dt; if (this.blurOn() && !(this.still > 0) && dt > 0.002 && dt < 0.09 && !this.cut) { const q = this.reU; q.uK.value = this.blur * Math.min(0.75, 0.0112 / dt) * (this.soft > 0 ? 0.3 : 1); this.pVel.draw(r, this.vel); q.tT.value = this.vel.texture; this.pTile.draw(r, this.tile); q.tH.value = this.tile.texture; q.tC.value = this.comp.texture; this.pBlur.draw(r, this.mb); pic = this.mb; } this.cut = false; this.pvOld.copy(this.pvU);
-    { const a = this.eye[this.ei ? 1 : 0], b = this.eye[this.ei ? 0 : 1]; this.ei = !this.ei; this.pEye.u.tC.value = pic.texture; this.pEye.u.tH.value = a.texture; this.pEye.u.k.value = this.eyeOn ? Math.min(1, dt * 1.4) : 1; this.eyeOn = 1; this.pEye.draw(r, b); const f = this.pFin.u; f.tE.value = b.texture; f.uEye.value = 1; f.uSharp.value = this.taa ? 0.95 : 0; f.tC.value = pic.texture; }
+    if (this.still > 0) this.still -= dt; if (this.soft > 0) this.soft -= dt; if (this.blurOn() && !(this.still > 0) && dt > 0.002 && dt < 0.09 && !this.cut) { const q = this.reU; q.uK.value = this.blur * Math.min(0.6, 0.0086 / dt) * (this.soft > 0 ? 0.3 : 1); this.pVel.draw(r, this.vel); q.tT.value = this.vel.texture; this.pTile.draw(r, this.tile); q.tH.value = this.tile.texture; q.tC.value = this.comp.texture; this.pBlur.draw(r, this.mb); pic = this.mb; } this.cut = false; this.pvOld.copy(this.pvU);
+    { const a = this.eye[this.ei ? 1 : 0], b = this.eye[this.ei ? 0 : 1]; this.ei = !this.ei; this.pEye.u.tC.value = pic.texture; this.pEye.u.tH.value = a.texture; this.pEye.u.k.value = this.eyeOn ? Math.min(1, dt * 1.4) : 1; this.eyeOn = 1; this.pEye.draw(r, b); const f = this.pFin.u; f.tE.value = b.texture; f.uEye.value = 1; f.uSharp.value = (this.taa ? 0.95 : 0) * (this.sharp ?? 1); f.tC.value = pic.texture; }
     const sp = v3().copy(G.uSun.value).multiplyScalar(1000).add(G.uCam.value).project(cam); const vis = cam.getWorldDirection(v3()).dot(G.uSun.value); this.pRay.u.sun.value.set(sp.x * 0.5 + 0.5, sp.y * 0.5 + 0.5); this.pRay.u.k.value = clamp(vis * 1.6 - 0.3) * (this.rayK ?? 0.35); this.pRay.draw(r, this.rays);
     let src = pic; this.dn.forEach((t, i) => { this.pDn.u.t.value = src.texture; this.pDn.u.px.value.set(1 / src.width, 1 / src.height); this.pDn.u.th.value = i === 0 ? 1.9 : 0; this.pDn.draw(r, t); src = t; });
     for (let i = 4; i >= 0; i--) { this.pCopy.u.t.value = this.dn[i].texture; this.pCopy.draw(r, this.up[i]); this.pUp.u.t.value = (i === 4 ? this.dn[5] : this.up[i + 1]).texture; this.pUp.u.px.value.set(1 / this.up[i].width, 1 / this.up[i].height); this.pUp.u.g.value = 0.85; this.pUp.draw(r, this.up[i]); }
     this.pFin.draw(r, this.post ? this.post.rt() : null); this.post?.draw(r);
     // dynamic resolution
-    if (this.auto && dt > 0) this._pace(dt);
+    if (this.auto && dt > 0) this._pace(dt); this._turf(dt);
   }
-  // keep it smooth. Fall fast, climb slowly, and do not climb back into a level that has just failed.
+  // what is wanted: a frame every so many thousandths. 0 asks for whatever the screen can show, and the screen is timed while the game runs
+  get goal() { const P = this.pace, w = Math.max(this.want ? 1000 / this.want : 0, this.tick_ || 16.7); return Math.max(w, Math.min(P?.ease || 0, 16.7)); }
+  // how quick the screen is, timed before there is anything to draw
+  probe() { let n = 0; const f = (t) => { this.beat(t); if (++n < 150 && !this.run_) requestAnimationFrame(f); }; requestAnimationFrame(f); }
+  // every call of the screen, drawn or not. Returns true when this one is to be let go by, so that the rest come evenly
+  beat(t) { const d = t - (this.bt || t); this.bt = t; const q = this.bq ||= []; if (d > 2 && d < 100) q.push(d); if (q.length >= 45) { const s = q.sort((a, b) => a - b), p = s[s.length * 0.2 | 0]; this.per = p; this.tick_ = Math.max(4, Math.min(this.tick_ && this.skip < 2 ? this.tick_ : 16.7, p)); q.length = 0; this.skip = this.want ? Math.max(1, Math.round(1000 / p / this.want)) : 1; } this.bn = ((this.bn || 0) + 1) % (this.skip || 1); return this.bn > 0; }
+  // the steps down: how sharp, how thin. The picture goes first to seven tenths, then the grass and the small shadows, and only then below that.
+  // keep it smooth. Fall fast, climb slowly, and do not climb back into a step that has just failed.
   // A screen that is steady at 30, 40 or 50 is a capped screen, not a slow one
-  _pace(dt) { const P = this.pace ||= { q: [], t: 0, bad: 0, top: 1, hold: 0 }, ms = Math.min(dt * 1000, 100); P.q.push(ms); P.t += dt; P.hold -= dt; if (P.t < 0.8 || P.q.length < 20) return; const s = [...P.q].sort((a, b) => a - b), md = s[s.length >> 1], hi = s[s.length * 0.9 | 0]; P.q.length = 0; P.t = 0; this.ms = md; const flat = hi - s[s.length * 0.1 | 0] < 2.2, cap = flat && P.capped !== 0 && [33.3, 25, 20].some(c => Math.abs(md - c) < 0.9); const slow = md > 19.5, o = this.scale;
-    if (slow && cap && !P.tried) { P.tried = 1; P.ms0 = md; this.scale = Math.max(0.5, o - 0.15); P.test = o; } // see whether less work helps. If not, the screen is the limit
-    else if (P.test) { if (md > P.ms0 - 1.5) { this.scale = P.test; P.hold = 60; P.lock = md; } P.test = 0; }
-    else if (slow && !(P.lock && Math.abs(md - P.lock) < 1.2)) { if (++P.bad > 1 || md > 30) { P.bad = 0; P.tried = 0; P.top = Math.max(0.5, o - 0.04); P.hold = 25; this.scale = Math.max(0.5, o * Math.max(0.72, Math.sqrt(16.7 / md))); } }
-    else { P.bad = 0; if (md < 17.6 && hi < 19 && o < 1 && P.hold < 0) { const n = Math.min(1, o + 0.05); if (n < P.top || (P.up = (P.up || 0) + 1) > 12) { this.scale = n; if (n >= P.top) { P.top = 1; P.up = 0; } } } }
-    if (Math.abs(o - this.scale) > 0.01) { this.resize(); this.onPace?.(); } }
+  _pace(dt) { const P = this.pace ||= { q: [], t: 0, bad: 0, top: 0, hold: 0, i: 0, ease: 0, wait: 12, cl: 0 }, ms = Math.min(dt * 1000, 100); P.q.push(ms); P.t += dt; P.hold -= dt; P.cl -= dt; if (P.t < 0.8 || P.q.length < 20) return; const s = [...P.q].sort((a, b) => a - b), md = s[s.length >> 1], hi = s[s.length * 0.9 | 0], G_ = this.goal, last = STEPS.length - 1; P.q.length = 0; P.t = 0; this.ms = md; const flat = hi - s[s.length * 0.1 | 0] < 2.2, cap = flat && [33.3, 25, 20].some(c => c > G_ * 1.1 && Math.abs(md - c) < 0.9), slow = md > G_ * 1.17, o = P.i;
+    // more than sixty is a gift, and not worth a blurred or a bare field: past the seventh step, ask for less
+    const floor = G_ < 16 ? 4 : last; if (slow && cap && !P.tried && G_ >= 16) { P.tried = 1; P.ms0 = md; P.i = Math.min(last, o + 2); P.test = o + 1; } // see whether less work helps, and then a good deal less. If neither does, the screen is the limit
+    else if (P.test) { if (md > P.ms0 - 1.5) { if (P.tried < 2 && o < last) { P.tried = 2; P.i = Math.min(last, o + 4); return this._step(o); } P.i = P.test - 1; P.hold = 60; P.lock = md; } else P.top = P.test; P.test = 0; }
+    else if (slow && !(P.lock && Math.abs(md - P.lock) < 1.2)) { if (++P.bad > 1 || md > G_ * 1.8) { P.bad = 0; P.tried = 0; if (P.cl > 0 && o < floor) { P.i = P.top = o + 1; P.cl = 0; P.hold = 8; P.up = 0; P.wait = Math.min(300, P.wait * 2); } else if (o >= floor) { if (floor < last) { P.ease = Math.min(16.7, G_ * 2); P.i = Math.max(0, o - 3); P.top = 0; P.hold = 20; } } else { const c = STEPS[o][2] * G_ / md; let n = o + 1; while (n < floor && STEPS[n][2] > c && n < o + 4) n++; P.i = n; P.top = o + 1; P.hold = 25; P.up = 0; } } }
+    else { P.bad = 0; if (md < G_ * 1.055 && hi < G_ * 1.14 && o > 0 && P.hold < 0) { const n = o - 1; if (n >= P.top || (P.up = (P.up || 0) + 1) > P.wait) { P.i = n; P.cl = 3; if (n < P.top) { P.top = n; P.up = 0; P.hold = 6; } } } }
+    this._step(o); }
+  _step(o) { const P = this.pace; if (o !== P.i) { const q = STEPS[P.i]; this.thin = q[1]; if (Math.abs(q[0] - this.scale) > 0.01) { this.scale = q[0]; this.resize(); } this.onPace?.(); } }
+  // the grass is sown in no order, so a part of it is still the whole field, only thinner. It comes and goes a little at a time
+  _turf(dt) { const T = [1, 0.72, 0.5, 0.34][this.thin || 0], w = { auto: T, full: 1, thin: 0.42, none: 0 }[this.turf] ?? T; if ((this.tfT = (this.tfT || 0) - dt) < 0) { this.tfT = 1; this.tf_ = this.scene.children.filter(o => o.geometry?.attributes.aO && o.geometry.attributes.aR); } if (!this.tf_?.length) { this.tfK = w; return; } const k = this.tfK ?? w, d = Math.max(-dt * 0.5, Math.min(dt * 0.5, w - k)); this.tfK = k + d; for (const o of this.tf_) { const n = Math.round(o.geometry.attributes.aO.count * this.tfK); o.geometry.instanceCount = n; o.visible = n > 0; } }
+  // which shadows are thrown: 0 all of them, 3 only the big ones out there
+  get dim() { return this.shad === 'high' ? 0 : this.shad === 'low' ? 3 : this.thin || 0; }
   mood(b) { // apply a theatre's light
     this.envNew = true; this.fresh = 1; this.eyeOn = 0; G.uIrr.value = null; this.pComp.u.uHue.value.set(0, 0, 0, 0); this.pComp.u.uFan.value.w = 0;
     const u = this.pComp.u, c = (t, h, k = 1) => t.copy(hex(h)).multiplyScalar(k); G.uSun.value.set(...b.sun).normalize(); c(G.uSunC.value, b.sunC, b.sunP ?? 2.2); c(G.uSkyC.value, b.skyC, b.ambP ?? 0.75); c(G.uGndC.value, b.gndC, b.ambP ?? 0.75); c(G.uFogC.value, b.fogC, b.fogP ?? 1); c(G.uFogS.value, b.fogS ?? b.sunC, b.fogSP ?? 0.6); G.uFog.value.set(...b.fog);

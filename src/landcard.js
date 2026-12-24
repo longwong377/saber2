@@ -5,10 +5,13 @@ import { studio } from './studio.js';
 import { MARKS } from './landkit.js';
 import { THEATRES, moodOf } from './theatres.js';
 import { Rng, hashStr, v3 } from './util.js';
+import { stick } from './cardart.js';
+import { portrait } from './portrait.js';
+import { TYPES } from './fighters.js';
 const W = 330, H = 420, INK = '#1b1114', hx = (n) => (Array.isArray(n) ? n[0] : n) >>> 0, css = (n) => '#' + hx(n).toString(16).padStart(6, '0');
 const mix = (a, b, t) => { const A = hx(a), B = hx(b); return [16, 8, 0].reduce((o, s) => o | Math.round((A >> s & 255) + ((B >> s & 255) - (A >> s & 255)) * t) << s, 0); };
 // near pieces: [name, height on the card, turn]
-const NEAR = { saffron: [['greatBell', 104, 0.5], ['hand2', 120, 0.3]], glass: [['face', 118, -0.4], ['crystal', 96, 0.4]], ashen: [['basalt', 120, 0.3], ['pipe', 116, 0.6]], firs: [['trunk', 190, 0], ['trunk', 150, 1.4]], nave: [['arch', 136, 0.5], ['coral', 92, 0.2]], tide: [['tHouse', 132, 0.6], ['tBoat', 62, 0.9]], canyon: [['cHoodoo', 146, 0.3], ['cVane', 100, 0.5]], marsh: [['mHut', 128, 0.5], ['mShroom', 84, 0.2]], ribs: [['lTusk', 144, 0.5], ['lSkull', 92, 0.6]], bells: [['bBeast', 100, 0.5], ['bLant', 88, 0.4]], wheat: [['wCrow', 124, 0.35], ['wCart', 66, 0.7]], coast: [['oWreck', 120, 0.6], ['oAnchor', 88, 0.5]] };
+const NEAR = { saffron: [['saFallBell', 100, 0.5], ['saWheelFrame', 128, 0.6]], glass: [['glFluke', 118, -0.4], ['glShip', 112, 0.6]], ashen: [['asHead', 104, 0.3], ['asSinger', 134, 0.2]], firs: [['fiLean', 128, 0.1], ['fiElk', 122, 0.5]], nave: [['naRose', 122, 0.3], ['naHermit', 128, 0.4]], tide: [['tHouse', 132, 0.6], ['tBoat', 62, 0.9]], canyon: [['cHoodoo', 146, 0.3], ['cVane', 100, 0.5]], marsh: [['mHut', 128, 0.5], ['mShroom', 84, 0.2]], ribs: [['lTusk', 144, 0.5], ['lSkull', 92, 0.6]], bells: [['bBeast', 100, 0.5], ['bLant', 88, 0.4]], wheat: [['wCrow', 124, 0.35], ['wCart', 66, 0.7]], coast: [['oWreck', 120, 0.6], ['oAnchor', 88, 0.5]] };
 const kept = new Map(); let fill = null;
 export const landNeeds = (k) => [MARKS[k][0], ...NEAR[k].map(q => q[0])];
 export const landReady = (k) => !!NEAR[k] && [MARKS[k][0], ...NEAR[k].map(q => q[0])].every(has);
@@ -32,3 +35,8 @@ export function landcard(gfx, key, seed, omen, bare) {
   if (fog) { const g = c.createLinearGradient(0, H * 0.42, 0, H * 0.92); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.5, css(haze)); g.addColorStop(1, 'rgba(255,255,255,0)'); c.globalAlpha = 0.72; c.fillStyle = g; c.fillRect(0, 0, W, H); c.globalAlpha = 1; }
   { const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0.7, 'rgba(27,13,18,0)'); g.addColorStop(1, 'rgba(27,13,18,.5)'); c.fillStyle = g; c.fillRect(0, 0, W, H); } for (let i = 0; i < 300; i++) { c.globalAlpha = 0.04 + R() * 0.06; c.fillStyle = R() < 0.5 ? '#fff' : '#000'; c.fillRect(R() * W, R() * H, 1 + R() * 7, 1); } c.globalAlpha = 1; kept.set(id, cv); if (kept.size > 24) kept.delete(kept.keys().next().value); return cv;
 }
+// whoever is waiting there, standing in the picture with the air of the place in front of them
+export function waiting(app, cv, n) { const kind = n.gk || (n.rv ? { rv: n.rv } : n.fin && TYPES.conductor ? 'conductor' : null); if (!kind) return cv; const id = cv.id_ = (cv.id_ || 'w' + kept.size + Math.random()) , key = id + (n.gk || n.fin || n.rv.id || n.rv.n); if (stood.has(key)) return stood.get(key); const pic = portrait(app, kind, { size: n.gk ? 520 : 360, a: n.gk === 'bore' ? 1.2 : 0.42, up: n.gk ? -0.12 : 0.06 }); if (!pic) return cv;
+  const t = moodOf(n.t, n.seed) || THEATRES[n.t], o = document.createElement('canvas'); o.width = cv.width; o.height = cv.height; o.className = 'art'; const c = o.getContext('2d'); c.drawImage(cv, 0, 0); const D = cv.width / W, l = document.createElement('canvas'); l.width = o.width; l.height = o.height; const q = l.getContext('2d'); q.scale(D, D); const big = n.gk || n.fin, base = H * (big ? 0.88 : 0.9); stick(q, pic, W * 0.5, base, H * (n.gk === 'queen' ? 0.36 : big ? 0.62 : 0.5), { wide: W * 0.94, flat: n.fin === 'mirror' ? '#0e0a10' : null, far: [css(mix(t.fogC, t.hor, 0.35)), n.gk ? 0.2 : 0.06] });
+  q.globalCompositeOperation = 'source-atop'; const g = q.createLinearGradient(0, H * 0.5, 0, base); g.addColorStop(0, 'rgba(27,17,20,0)'); g.addColorStop(1, 'rgba(27,17,20,.55)'); q.fillStyle = g; q.fillRect(0, 0, W, H); if (n.gk !== 'queen') { q.globalCompositeOperation = 'destination-out'; const f = q.createLinearGradient(0, base - 34, 0, base - 4); f.addColorStop(0, 'rgba(0,0,0,0)'); f.addColorStop(1, 'rgba(0,0,0,1)'); q.fillStyle = f; q.fillRect(0, 0, W, H); } c.drawImage(l, 0, n.gk === 'queen' ? -H * 0.3 * D : 0); stood.set(key, o); if (stood.size > 24) stood.delete(stood.keys().next().value); return o; }
+const stood = new Map();

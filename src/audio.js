@@ -4,19 +4,23 @@ import { Score, HAND } from './score.js';
 import { Airs } from './airs.js';
 import { Foley } from './foley.js';
 // these are never dropped, however loud the field is
-const MUST = new Set(['perfect', 'parry', 'warn', 'toll', 'incoming', 'bite', 'ui', 'horn', 'glint']);
+const MUST = new Set(['perfect', 'parry', 'warn', 'toll', 'incoming', 'bite', 'ui', 'horn', 'glint', 'broken', 'hurtMe']);
 // what lands gets weight under it and a tail behind it
 const BODY = { cut: [150, 46, 0.5, 0.18], hit: [130, 40, 0.75, 0.2], clash: [210, 70, 0.45, 0.16], deflect: [260, 90, 0.25, 0.1], boom: [70, 22, 0.9, 0.9], thud: [95, 30, 0.7, 0.24], parry: [120, 34, 0.7, 0.35], perfect: [110, 30, 0.8, 0.5], land: [80, 32, 0.4, 0.16] };
 const TAIL = { cut: [1500, 0.1, 0.28], clash: [2600, 0.12, 0.4], boom: [420, 0.4, 1.7], thud: [500, 0.18, 0.5], hit: [800, 0.12, 0.3], shoot: [1300, 0.09, 0.45], lance: [900, 0.14, 0.7], parry: [3200, 0.1, 0.5] };
+// how high the music stands at full, against the blows
+const MUSIC = 0.38;
 const CAMP = new Set(['saz', 'bass', 'harp', 'ney', 'dum', 'tek', 'str']);
 const SCALE = [0, 1, 4, 5, 7, 8, 11]; // hijaz kar
 const midi = (m) => 440 * Math.pow(2, (m - 69) / 12);
 export class Audio {
   constructor() { this.on = false; this.vol = { master: 0.8, sfx: 0.9, music: 0.6 }; this.int = 0; this.want = 0; this.root = 38; this.last = {}; this.ear = { x: 0, y: 0, z: 0, rx: 1, rz: 0 }; this.count = 0; this.slow = 1; }
-  start() { if (this.on) { if (this.c.state === 'suspended') this.c.resume(); return; } const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; const c = this.c = new AC(); this.on = true; const n = (g) => { const x = c.createGain(); x.gain.value = g; return x; }; const comp = c.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 5; comp.release.value = 0.18; this.master = n(this.vol.master); this.lp = c.createBiquadFilter(); this.lp.type = 'lowpass'; this.lp.frequency.value = 20000; this.lp.connect(comp); comp.connect(this.master); this.mlp = c.createBiquadFilter(); this.mlp.type = 'lowpass'; this.mlp.frequency.value = 20000; this.dk = n(1); this.mlp.connect(this.dk); this.dk.connect(this.master); this.setMono(this.mono); const lim = c.createDynamicsCompressor(); lim.threshold.value = -2.5; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.001; lim.release.value = 0.09; this.master.connect(lim); lim.connect(c.destination); this.lim = lim; document.addEventListener('visibilitychange', () => { if (this.live) return; if (document.hidden) c.suspend(); else c.resume(); }); this.airs = new Airs(this); this.sfx = n(this.vol.sfx); this.mus = n(this.vol.music * 0.5); this.sfx.connect(this.lp); this.mus.connect(this.mlp);
+  start() { if (this.on) { if (this.c.state === 'suspended') this.c.resume(); return; } const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; const c = this.c = new AC(); this.on = true; const n = (g) => { const x = c.createGain(); x.gain.value = g; return x; }; const comp = c.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 5; comp.release.value = 0.18; this.master = n(this.vol.master); this.lp = c.createBiquadFilter(); this.lp.type = 'lowpass'; this.lp.frequency.value = 20000; this.lp.connect(comp); this.comp = comp; this.under = n(1); const mk = n(1.28); comp.connect(mk); mk.connect(this.under); this.under.connect(this.master); this.lvl = c.createAnalyser(); this.lvl.fftSize = 2048; comp.connect(this.lvl); this.lvB = new Float32Array(2048); this.loud = 0; this.ride = n(1); this.mlp = c.createBiquadFilter(); this.mlp.type = 'lowpass'; this.mlp.frequency.value = 20000; this.dk = n(1); this.mlp.connect(this.ride); this.ride.connect(this.dk); this.dk.connect(this.master); this.setMono(this.mono); const lim = c.createDynamicsCompressor(); lim.threshold.value = -3.2; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.001; lim.release.value = 0.09; this.master.connect(lim); lim.connect(c.destination); this.lim = lim; document.addEventListener('visibilitychange', () => { if (this.live) return; if (document.hidden) c.suspend(); else c.resume(); }); this.airs = new Airs(this); this.sfx = n(this.vol.sfx); this.mus = n(this.vol.music * MUSIC); this.sfx.connect(this.lp); this.mus.connect(this.mlp);
     const len = 2.6 * c.sampleRate | 0, ir = c.createBuffer(2, len, c.sampleRate); for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2); } this.rev = c.createConvolver(); this.rev.buffer = ir; const rg = this.rg = n(0.42); this.rev.connect(rg); rg.connect(this.lp); this.sSend = n(0.28); this.sfx.connect(this.sSend); this.sSend.connect(this.rev); 
     const nb = this.nb = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; this.next = c.currentTime + 0.1; this.beat = 0; this.foley = new Foley(c); this._wind(); this.score = new Score(this); }
-  setVol(k, v) { this.vol[k] = v; if (!this.on) return; if (k === 'master') this.master.gain.value = v; if (k === 'sfx') this.sfx.gain.value = v; if (k === 'music') this.mus.gain.value = v * 0.5; }
+  setVol(k, v) { this.vol[k] = v; if (!this.on) return; if (k === 'master') this.master.gain.value = v; if (k === 'sfx') this.sfx.gain.value = v; if (k === 'music') this.mus.gain.value = v * MUSIC; }
+  // a big drum is about to fall: everything else leans back for as long as it takes to hear it. The blows fall on these drums, so they must be heard
+  lean(t, v) { if (!this.under || v < 0.3) return; const G = this.under.gain, k = Math.min(1, v); if (t < (this.lnT || 0) + 0.05) return; this.lnT = t; G.setTargetAtTime(1 - 0.42 * k, Math.max(0, t - 0.012), 0.007); G.setTargetAtTime(1, t + 0.075, 0.06); }
   _out(p, g) { const c = this.c, x = c.createGain(); let pan = 0, a = 1; if (p) { const dx = p.x - this.ear.x, dy = p.y - this.ear.y, dz = p.z - this.ear.z, d = Math.hypot(dx, dy, dz); a = 1 / (1 + d * d * 0.004 + d * 0.05); if (a < 0.02) return null; pan = clamp((dx * this.ear.rx + dz * this.ear.rz) / (d + 2), -0.9, 0.9); } x.gain.value = g * a; const s = c.createStereoPanner(); s.pan.value = pan; if (a < 0.45) { const l = c.createBiquadFilter(); l.type = 'lowpass'; l.frequency.value = 900 + 14000 * a * a * 4; x.connect(l); l.connect(s); } else x.connect(s); s.connect(this.sfx); return x; }
   _env(g, t, a, peak, d) { g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + d); }
   osc(out, type, f0, f1, t, a, pk, d) { const c = this.c, o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(Math.max(10, f1), t + a + d); this._env(g, t, a, pk, d); o.connect(g); g.connect(out); o.start(t); o.stop(t + a + d + 0.05); return o; }
@@ -41,6 +45,7 @@ export class Audio {
   tune(r, sc) { this.root = r; this.scale = sc; }
   music(k, full = 0) { if (this.score && k) this.score.play(k, full); }
   sting(k) { this.score?.sting(k); }
+  pace(k) { this.score?.pace(k); }
   place() { if (this.score) this.score.late = this.late || 0; return this.on && this.c.state === 'running' ? this.score?.place() ?? null : null; }
   // a note of your song, played by the land you learnt it in. at: when, if it is to be on the beat
   sing(i, land, k, at, sc) { if (this.on) this.score?.sing(i, land, k, at, sc); }
@@ -48,7 +53,9 @@ export class Audio {
   // the Camp's own hands, on the same instruments
   _pluck(f, t, g, i) { const m = 69 + 12 * Math.log2(f / 440); this.score?.note(this.score.hand, i || (m < 50 ? 'bass' : 'saz'), m, t, 0.5, Math.min(0.9, g * 7)); }
   _drum(t, g, lo) { this.score?.note(this.score.hand, lo ? 'dum' : 'tek', -1, t, 1, Math.min(1, g * 2.4)); }
-  update(dt, intensity, slow = 1) { if (!this.on) return; this.foley.make(); const now = this.c.currentTime; this.lp.frequency.setTargetAtTime(slow < 0.9 ? 900 : 20000, now, 0.12); this.mlp.frequency.setTargetAtTime(slow < 0.9 ? 1100 : 20000, now, 0.12); if (this.campSong && !this.menu) { if (this.score.key) this.score.stop(); this.score.need(CAMP); this.campSong.song(); } this.score.update(dt, intensity); }
+  // the thicker the noise of the field, the nearer the band comes, so that it is never lost and never shouts over a quiet walk
+  riding(dt) { if ((this.lvT = (this.lvT || 0) - dt) > 0) return; this.lvT = 0.1; const B = this.lvB; this.lvl.getFloatTimeDomainData(B); let s = 0; for (let i = 0; i < B.length; i += 2) s += B[i] * B[i]; s /= B.length / 2; this.loud += (s - this.loud) * (s > this.loud ? 0.12 : 0.04); this.ride.gain.setTargetAtTime(1 + 0.6 * clamp((10 * Math.log10(this.loud + 1e-9) + 24) / 9), this.c.currentTime, 0.4); }
+  update(dt, intensity, slow = 1) { if (!this.on) return; this.riding(dt); this.foley.make(); const now = this.c.currentTime; this.lp.frequency.setTargetAtTime(slow < 0.9 ? 900 : 20000, now, 0.12); this.mlp.frequency.setTargetAtTime(slow < 0.9 ? 1100 : 20000, now, 0.12); if (this.campSong && !this.menu) { if (this.score.key) this.score.stop(); this.score.need(CAMP); this.campSong.song(); } this.score.update(dt, intensity); }
 }
 // some throats carry further than they should
 const FEET = { snow: 'f_snow', stone: 'f_stone', wet: 'f_wet', grass: 'f_grass' };
@@ -60,11 +67,13 @@ const TUNED = {
   parry: (a, o, t) => { const f = a.note(0, 1); for (const [m, g] of [[1, 0.42], [1.5, 0.26], [2.76, 0.14]]) a.osc(o, 'sine', f * m, f * m * 0.996, t, 0.001, g, 1.1 / m + 0.2); a.osc(o, 'sine', 210, 42, t, 0.001, 0.6, 0.25); },
   deflect: (a, o, t, k) => { const f = a.note(3 + (rnd(6) | 0), 1); a.osc(o, 'sine', f, f * 0.995, t, 0.001, 0.2, 0.3 + 0.3 * k); },
   ignite: (a, o, t) => a.osc(o, 'triangle', a.note(0, 1), a.note(4, 1), t, 0.06, 0.28, 0.45),
+  // the parry's own note, falling away from under you
+  broken: (a, o, t) => { const f = a.note(0, 1); a.osc(o, 'triangle', f, f * 0.36, t + 0.02, 0.004, 0.4, 0.62); a.osc(o, 'triangle', f * 0.94, f * 0.33, t + 0.02, 0.004, 0.28, 0.7); },
 };
 const LOUD = { moth: 0.42, owl: 0.4, mant: 0.5, doe: 0.5, stoat: 0.7, geck: 0.7 };
-const GAP = { fall: 0.07, shoot: 0.035, cut: 0.03, deflect: 0.03, step: 0.07, shard: 0.05, hit: 0.05, whoosh: 0.06, clash: 0.05, zap: 0.09, boom: 0.08, struck: 0.05 };
+const GAP = { fall: 0.07, shoot: 0.035, cut: 0.03, deflect: 0.03, step: 0.07, shard: 0.05, hit: 0.05, hurtMe: 0.12, broken: 0.3, whoosh: 0.06, clash: 0.05, zap: 0.09, boom: 0.08, struck: 0.05 };
 // the music steps back for these, and for nothing else
-const DUCK = { parry: 0.62, perfect: 0.6, boom: 0.66, fall: 0.72, toll: 0.7, shout: 0.74 };
+const DUCK = { parry: 0.7, perfect: 0.66, boom: 0.78, toll: 0.74, shout: 0.82, broken: 0.6 };
 // each land: how long, how bright, how much, and the late ones
 const AIR = { saffron: [2.0, 0.5, 0.3, []], glass: [2.8, 0.95, 0.46, [[0.09, 0.18]]], ashen: [2.4, 0.3, 0.36, [[0.21, 0.08]]], firs: [1.7, 0.28, 0.34, [[0.05, 0.1], [0.12, 0.07]]], nave: [5.2, 0.42, 0.58, [[0.06, 0.2], [0.17, 0.14], [0.31, 0.09]]], tide: [1.9, 0.7, 0.34, [[0.13, 0.12]]], canyon: [3.4, 0.5, 0.5, [[0.24, 0.34], [0.47, 0.2], [0.78, 0.1]]], marsh: [1.0, 0.16, 0.26, []], ribs: [3.0, 0.36, 0.42, [[0.16, 0.16], [0.36, 0.09]]], bells: [3.6, 0.66, 0.46, [[0.19, 0.16]]], wheat: [0.9, 0.24, 0.2, []], coast: [2.6, 0.62, 0.36, [[0.33, 0.12]]], camp: [1.6, 0.3, 0.3, [[0.28, 0.08]]] };
 const LEVEL = { wood: 1.5, stone: 0.62, metal: 0.6, cloth: 1.1, reed: 2.3, heavy: 0.5 };
@@ -82,7 +91,7 @@ const SLICE = {
   // thick fired clay: lower and slower to break than the thin ones
   heavy: (a, o, t, k, v) => { a.osc(o, 'sine', [118, 98, 136][v], 36, t, 0.001, 1.2, 0.22); a.noise(o, 'bandpass', [820, 640, 1000][v], 240, 1.3, t, 0.001, 1, 0.12); a.osc(o, 'triangle', a.note(v * 2, -1), a.note(v * 2, -1) * 0.985, t, 0.002, 0.4, 0.4); for (let i = 0; i < 4; i++) a.osc(o, 'sine', rnd(900, 2100), rnd(800, 1900), t + rnd(0.09), 0.001, 0.22, rnd(0.08, 0.2)); a.noise(o, 'highpass', 3000, 1400, 0.8, t, 0.001, 0.3, 0.06); } };
 // what a thing is made of, by the name of its shape
-const STUFF = [[/bell|needler|mblade|lance|pipe|^o?Buoy|lamp|cage|gong|vane/i, 'metal'], [/banner|flag|sail|tent|cape|awning/i, 'cloth'], [/reed|wheat|bush|grass|fan/i, 'reed'], [/trunk|pine|root|post|fence|crate|cart|mill|crow|pole|groyne|frame|lant|tree|mast|barrel|table|deck|shed|dove/i, 'wood'], [/^bul|^car|shield|urn|jar|pod/i, 'heavy'], [/^husk|^can|^kite|face|mask|shard|hand2/i, ''], [/./, 'stone']];
+const STUFF = [[/bell|needler|mblade|lance|pipe|^o?Buoy|lamp|cage|gong|vane/i, 'metal'], [/banner|flag|sail|tent|cape|awning/i, 'cloth'], [/reed|wheat|bush|grass|fan/i, 'reed'], [/trunk|pine|root|post|fence|crate|cart|mill|crow|pole|groyne|frame|lant|tree|mast|barrel|table|deck|shed|dove|rack$|^fi[GLWSP]|pew|keel|tally|^onet|glship/i, 'wood'], [/^bul|^car|shield|urn|jar|pod/i, 'heavy'], [/^husk|^can|^kite|face|mask|shard|hand2/i, ''], [/./, 'stone']];
 const made = new Map(); export const stuff = (n) => { let m = made.get(n); if (m === undefined) { m = (STUFF.find(q => q[0].test(n)) || [0, ''])[1]; made.set(n, m); } return m; };
 const SFX = {
   // the last blow: the bottom drops out, and a breath of nothing before it rings
@@ -130,6 +139,10 @@ const SFX = {
   swap: { g: 0.4, d: 0.5, f: (a, o, t) => { a.osc(o, 'triangle', a.note(7, 0), a.note(0, 0), t, 0.02, 0.25, 0.6); a.osc(o, 'sine', a.note(0, 1), a.note(0, 1) * 0.98, t + 0.05, 0.03, 0.3, 0.35); } },
   shell: { g: 0.6, d: 0.9, f: (a, o, t) => { [0, 4, 7].forEach(n => a.osc(o, 'triangle', a.note(n, 0), a.note(n, 0) * 1.01, t, 0.06, 0.3, 0.7)); } },
   parry: { g: 0.9, d: 1.4, f: (a, o, t) => { const f = a.note(0, 1); for (const [m, g] of [[1, 0.6], [1.5, 0.4], [2.76, 0.3], [5.4, 0.18]]) a.osc(o, 'sine', f * m, f * m * 0.995, t, 0.001, g, 1.1 / m + 0.2); a.noise(o, 'highpass', 5000, 2000, 1, t, 0.001, 0.7, 0.07); a.osc(o, 'sine', 210, 42, t, 0.001, 0.9, 0.25); } },
+  // the other side of that: your guard, going
+  broken: { g: 1.25, d: 1.1, f: (a, o, t) => { const f = a.note(0, 1); a.noise(o, 'bandpass', 900, 260, 1.2, t, 0.001, 1, 0.12); a.osc(o, 'triangle', f, f * 0.36, t, 0.002, 0.6, 0.6); a.osc(o, 'triangle', f * 0.94, f * 0.33, t, 0.002, 0.4, 0.66); a.osc(o, 'sine', 170, 50, t, 0.001, 0.8, 0.25); } },
+  // you, struck. No place out in the field: it is played in the middle of your head
+  hurtMe: { g: 1.3, d: 0.4, f: (a, o, t) => { a.osc(o, 'sine', 330, 210, t, 0.002, 0.7, 0.12); a.osc(o, 'sine', 150, 54, t, 0.002, 0.8, 0.18); a.noise(o, 'lowpass', 900, 300, 0.8, t, 0.002, 0.8, 0.14); a.osc(o, 'sine', 280, 190, t + 0.11, 0.002, 0.3, 0.1); } },
   // light along an edge, the moment before it falls
   glint: { g: 0.34, d: 0.4, f: (a, o, t, k) => { const f = a.note(4, 2); a.osc(o, 'sine', f, f, t, 0.002, 0.5 * k, 0.3); a.osc(o, 'sine', f * 2.01, f * 2, t, 0.001, 0.3 * k, 0.16); a.noise(o, 'highpass', 8000, 6000, 1, t, 0.001, 0.22 * k, 0.03); } },
   warn: { g: 0.4, d: 0.4, f: (a, o, t) => { a.osc(o, 'sine', 1900, 2500, t, 0.09, 0.4, 0.2); } },

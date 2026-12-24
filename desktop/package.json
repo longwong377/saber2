@@ -17,6 +17,7 @@
   },
   "build": {
     "appId": "game.wolfnote",
+    "publish": null,
     "files": ["main.cjs", "preload.cjs", "icon.png", "app/**"],
     "directories": { "output": "out" },
     "win": { "target": "dir" },

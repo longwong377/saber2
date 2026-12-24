@@ -10,6 +10,10 @@ export function side(f) { const a = f?.atk; if (!a || a.ang === undefined || a.t
 
 // the few who study you while they fight: the Hollow and the Conductor
 export const master = (f) => !!(f?.isRival || (f?.T?.boss && f.T.duel));
+// one cut, thrown by itself and not in a flurry. Anything else you do counts as one too
+export const single = (o) => { const a = o.src?.act; return !(o.src?.isPlayer && a?.k === 'slash' && o.kind !== 'throw') || !!a.solo; };
+// is it in the middle of its own swing?
+export const amid = (f) => !!f.atk && !f.fin && f.atk.t / f.atk.dur > f.atk.w;
 // a run of cuts at one of them, unbroken. It takes the measure of your hand, catches the next one and answers at once.
 // Break it, or stop and make it come to you, and the count starts again. Host only. True when the cut is spent
 export function heed(g, f, src, at, o) {

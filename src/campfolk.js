@@ -5,6 +5,7 @@ import { M } from './models.js';
 import { pal } from './gfx.js';
 import { ik2, limbMat } from './rig.js';
 import { emFolk } from './emotes.js';
+import { plan, act as perform } from './acting.js';
 const _a = v3(), _b = v3(), _c = v3(), _d = v3(), _e = v3(), _h = v3(), _g = v3(), _m = new M4(), _q = new Q4(), _s = v3(), _op = v3();
 const put = (hr, ch, R, F, r, y, f) => hr.copy(ch).addScaledVector(R, r).addScaledVector(F, f).addScaledVector(UP, y);
 // how long each thing holds someone, and how much they want to do it
@@ -47,6 +48,8 @@ export class Folk extends Mate {
     this.camp = { sfx: (n, p, k) => camp.snd.play(n, p, k), strike: (p, s) => camp.strike(p, s), knock: (p, h) => camp.knock(p, h), beat: () => camp.snd.beatNow() }; }
   // ---- voices with no words in them
   speak(k = 1) { this.said -= 1 / 60; if (this.said <= 0) { this.said = rnd(0.5, 1.9) / k; this.home.snd.murmur(this.pos, this.man.pitch, this.mood); } }
+  // a line to say: the hands, the head and the face go with the words
+  say(t) { this.play = { l: plan(t), t: 0, T: t.length * 0.05 + 0.4, n: 0 }; if (this.fit) this.fit.words = t; }
   go(a) { this.free(); this.act = a; a.t = 0; a.T = a.T ?? rnd(...(PASTIMES[a.k] || [6, 12])); a.go = !a.here; if (a.spot) a.spot.by = this; this.stuck = 0; this.mv = null; if (this.wasSit) { this.wasSit = 0; this.rig.first = true; } return a; }
   free() { const s = this.act?.spot; if (s && s.by === this) s.by = null; this.act = null; }
   // walking there, round whatever is in the way
@@ -69,16 +72,17 @@ export class Folk extends Mate {
     const a = this.act; if (this.limp && sp > 0.2) { o.chestRoll = 0.14 * Math.sin(rig.ph * TAU); o.chestPitch = 0.16; put(hl, ch, R, F, -0.08, -0.22, 0.17); }
     if (this.leap) { put(hl, ch, R, F, -0.42, 0.2, 0.1); put(hr, ch, R, F, 0.42, 0.2, 0.1); return; }
     if (this.fs) { this.fs.pose(this, o, hl, hr, ch, F, R, dt); return; }
-    if (this.hush > 0 && !this.lying) { this.hush -= dt; const q = Math.sin(t * 2.6), e = Math.sin(t * 1.7 + 1); put(hr, ch, R, F, 0.24 + 0.04 * e, -0.2 + 0.07 * q, 0.24); put(hl, ch, R, F, -0.2, -0.34, 0.1); return; }
+    o.slip = o.side = o.tip = 0; const S = this.play; if (S) { S.t += dt; if (this.talkT > 0) this.talkT -= dt; if (S.t > S.T + 1.4 && !(this.hush > 0) || this.em || this.lying) { this.play = null; if (this.fit) { this.fit.moodT = 0; this.fit.openL = this.fit.openR = false; } } }
+    if ((this.hush > 0 || this.play) && !this.lying && !this.em) { this.hush -= dt; const sit = a && !a.go && SEATED[a.k]; if (!sit) ch.y = P.y + 1.28 * rig.k; if (sit) POSE[a.k](this, o, hl, hr, ch, F, R, t, a); else { put(hr, ch, R, F, 0.27, -0.4, 0.08); put(hl, ch, R, F, -0.27, -0.4, 0.06); o.stance = 0.45; } this.holdL = this.holdR = null; if (this.fit) this.fit.slackL = this.fit.slackR = true; const q = this.play ? smooth(0, 0.3, S.t) * (1 - 0.62 * smooth(S.T, S.T + 0.7, S.t)) : 0; if (this.play) perform(this, S, o, hl, hr, ch, F, R, q); if (this.nod > 0) o.look.y -= 0.12 * Math.sin(this.nod * Math.PI); return; }
     if (this.still) { POSE[this.still]?.(this, o, hl, hr, ch, F, R, t, a || EMPTY); } else if (a && !a.go) POSE[a.k]?.(this, o, hl, hr, ch, F, R, t, a); else if (a?.carry) POSE[a.carry]?.(this, o, hl, hr, ch, F, R, t, a);
     if (this.lying) return;
     if (this.flinch > 0) { const q = smooth(0, 0.2, this.flinch); o.crouch += 0.35 * q; o.chestPitch -= 0.2 * q; hl.lerp(put(_d, ch, R, F, -0.16, 0.2, 0.36), q); hr.lerp(put(_d, ch, R, F, 0.16, 0.16, 0.38), q); }
-    if (this.talkT > 0 && !this.lying && !this.em) { this.talkT -= dt; const e = (this.talkL || 2.6) - this.talkT, q = smooth(0, 0.35, e) * smooth(0, 0.6, this.talkT), s = Math.sin(e * 4.1 + this.sd), v = Math.floor(this.sd * 7 + this.said) % 3; if (v !== 1) hl.lerp(put(_d, ch, R, F, -0.3 + 0.06 * s, v ? -0.1 + 0.08 * s : -0.16, 0.34), q); if (v) hr.lerp(put(_d, ch, R, F, 0.3, -0.12 - 0.08 * s, 0.32), q); o.chestYaw += 0.08 * s * q; if (this.fit) { this.fit.openL = v !== 1 && q > 0.4; this.fit.openR = !!v && q > 0.4; } }
     if (this.ack > 0) { const q = smooth(0, 0.2, this.ack) * smooth(1.2, 0.9, this.ack); hr.lerp(put(_d, ch, R, F, 0.24 + Math.sin(this.ack * 11) * 0.07, 0.42, 0.14), q); }
-    if (this.nod > 0) o.chestPitch += 0.18 * Math.sin(this.nod * Math.PI); if (this.em) emFolk(this, o, hl, hr, dt); }
+    if (this.fit) { const b = a && !a.go && GRIPS[a.k]; this.fit.slackL = !(b || this.holdL || this.spear); this.fit.slackR = !(b || this.holdR || this.spear); } if (this.nod > 0) o.chestPitch += 0.18 * Math.sin(this.nod * Math.PI); if (this.em) emFolk(this, o, hl, hr, dt); }
   pose(dt) { super.pose(dt); const m = this.legs_; if (!m || this.cd > 60) return; const J = this.rig.J, k = this.k, F = this.dir, w = this.g.w; const L = _g.set(F.z, 0, -F.x); for (const i of [0, 1]) { const s = i ? -1 : 1, hip = i ? J.hipR : J.hipL, kn = i ? J.kR : J.kL, an = i ? J.aR : J.aL; if (m === 'cross') { kn.copy(hip).addScaledVector(F, 0.3).addScaledVector(L, s * 0.27); kn.y = this.pos.y + 0.17; _c.copy(this.pos).addScaledVector(F, 0.34 - i * 0.12).addScaledVector(L, -s * 0.1); _c.y = this.pos.y + 0.07; an.copy(_c); } else { const b = (this.sd + i * 5) % 3 * 0.07; _c.copy(this.pos).addScaledVector(F, 0.46 + b).addScaledVector(L, s * 0.15); _c.y = (this.act?.fy ?? w.H(_c.x, _c.z)) + 0.1; _e.copy(F).addScaledVector(L, s * 0.2).addScaledVector(UP, 0.7); ik2(hip, _c, 0.46 * k, 0.46 * k, _e, kn, an); } limbMat(this.rig.mats[9 + i], hip, kn, F, k, k); limbMat(this.rig.mats[11 + i], kn, an, F, k, k); _d.copy(an); _d.y -= 0.1; limbMat(this.rig.mats[13 + i], an, _d, F, k, k); } }
   draw() { super.draw(); if (this.dead || this.inPod || !this.g.gfx.cull(this.pos.x, this.pos.y + 1, this.pos.z, 2.6) || this.cd > 45) return; const rig = this.rig; const l = this.cd > 14 ? 1 : 0; const at = (h, i) => { const [n, row, s = 1, d, off = 0] = h; const e = rig.mats[i].elements; const w = i === 8 ? rig.J.wR : rig.J.wL, el_ = i === 8 ? rig.J.eR : rig.J.eL; _a.subVectors(w, el_).normalize().multiplyScalar(0.07).add(w); void e; if (d) { if (n === 'cHammer') { _q.setFromUnitVectors(ZF, d); } else _q.setFromUnitVectors(UP, d); _a.addScaledVector(d, off); } else _q.identity(); _m.compose(_a, _q, _s.set(s, s, s)); M[n].draw(_m.elements, l, row, 0, 0, 0); }; if (this.holdL) at(this.holdL, 7); if (this.holdR) at(this.holdR, 8); if (this.holdC) { const [n, row, s] = this.holdC; _m.makeRotationY(this.yaw).scale(_s.set(s, s, s)).setPosition(_a.copy(this.pos).addScaledVector(this.dir, 0.42).setY(this.pos.y + 1.0)); M[n].draw(_m.elements, l, row, 0, 0, 0); } if (this.spear) drawSpear(rig.J.wR, this.spear, l, this.fs?.band); }
 }
+const SEATED = { sit: 1, eat: 1, drum: 1, cards: 1, mend: 1 }, GRIPS = { stir: 1, hammer: 1, sweep: 1, drum: 1, hay: 1, dig: 1, husk: 1, load: 1, wash: 1 }; // hands that are closed on something
 const ZF = v3(0, 0, 1), EMPTY = { t: 0, T: 1 }, _bp = v3();
 export function drawSpear(w, d, l = 0, row) { _bp.copy(w).addScaledVector(d, -0.75); _q.setFromUnitVectors(UP, d); _m.compose(_bp, _q, _s.set(1.35, 2.15, 1.35)); M.cRopeS.draw(_m.elements, l, pal('cGoods'), 0, 0, 0); _m.compose(_bp.addScaledVector(d, 2.12), _q, _s.set(0.62, 1.5, 0.62)); M.gRock.draw(_m.elements, l, row ?? pal('cHide'), 0, 0, 0); }
 void rankOf; void angDiff;

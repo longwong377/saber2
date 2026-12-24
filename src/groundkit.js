@@ -2,6 +2,7 @@
 // Slots: 0 body, 1 trim, 2 dark or under, 3 accent.
 import { sculpt } from './sdf.js';
 import { LANDKIT, LANDFEET } from './landkit.js';
+import { FIRSTKIT, FIRSTFEET } from './firstkit.js';
 import { noise2, noise3, Rng } from './util.js';
 const TAU = Math.PI * 2;
 const below = (s, y, amp, slot, seed = 3) => s.fn((x, Y, z) => Y - y - amp * noise3(x * 0.9, 0.3, z * 0.9, seed), 0, { op: 'paint', slot });
@@ -93,4 +94,4 @@ export const GROUND = {
   oLight: { foot: [[0, 0, 2.3]], tri: T, keep: K }, oStack: { foot: [[0, 0, 2.2]], keep: K }, oWreck: { foot: [[0, -4, 1.1], [0, -2.4, 1.7], [0, -0.6, 1.9], [0, 1.2, 1.8], [0, 3, 1.3], [0, 4.8, 0.7]], tri: T, keep: K }, oAnchor: { foot: [[0, 0, 0.45], [-0.9, 0, 0.35], [0.95, 0, 0.35]], tri: T, keep: K }, oGroyne: { foot: [-4, -3, -2, -1, 0, 1, 2, 3, 4].map(z => [0, z, 0.36]), tri: T }, oBuoy: { foot: [[0, 0, 0.95]], tri: T }, oShell: { foot: [[0, 0, 1.0]] },
   yBase: { foot: [[0, 0, 0.75]], tri: T, keep: K }, yVent: { foot: [], tri: T, keep: K }, yStone: { foot: [[0, 0, 0.95]] }, yPod: { foot: [[0, 0, 0.5]] }, yBraz: { foot: [[0, 0, 0.5]], tri: T },
 };
-Object.assign(GROUNDKIT, LANDKIT); Object.assign(GROUND, LANDFEET);
+Object.assign(GROUNDKIT, LANDKIT, FIRSTKIT); Object.assign(GROUND, LANDFEET, FIRSTFEET);

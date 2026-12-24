@@ -118,25 +118,28 @@ export const FIRST = { fang: 'third', twins: 'fan', jaw: 'cleave', maul: 'tollpa
 // ------------------------------------------------ three to choose from
 // who there is to teach: no use learning to lead a pack you did not bring
 export const WITH = { men: true, kin: true, fist: false };
-export function offer(rng, held, { n = 3, rare = false, school = '' } = {}) {
+export function offer(rng, held, { n = 3, rare = false, school = '', no = null, first = [] } = {}) {
   const c = {}, sch = {}; for (const h of held) { c[h.id] = Math.max(c[h.id] || 0, h.lv || 1); const k = V[h.id]?.k; if (k) sch[k] = (sch[k] || 0) + 1; } const str = held.filter(h => V[h.id]?.go).length, out = [];
-  let pool = VERSES.filter(v => (v.one ? !c[v.id] : (c[v.id] || 0) < 3) && (!v.need || WITH[v.need]) && (held.length > 2 || !v.sign && v.k !== 'dark'));
+  let pool = VERSES.filter(v => !no?.has(v.id) && (v.one ? !c[v.id] : (c[v.id] || 0) < 3) && (!v.need || WITH[v.need]) && (held.length > 2 || !v.sign && v.k !== 'dark'));
+  for (const id of first.slice(0, 1)) { const v = pool.find(q => q.id === id); if (v) { out.push(v); pool = pool.filter(q => q !== v && !(v.sign && q.sign)); } }
   while (out.length < n && pool.length) { const must = !out.length && str < 2; let tot = 0; const w = pool.map(v => { const x = must && !v.go ? 0 : (rare ? [0.15, 1, 1.4] : [1, 0.55, 0.16])[v.r] * (1 + 0.22 * Math.min(4, sch[v.k] || 0)) * (v.k === 'dark' ? 0.4 : v.sign ? 0.8 : v.held ? 0.8 : 1) * (c[v.id] ? 1.5 : 1) * (v.k === school ? 7 : 1); tot += x; return x; }); let x = rng.f() * tot, i = 0; while (i < w.length - 1 && (x -= w[i]) > 0) i++; const v = pool[i]; out.push(v); pool = pool.filter(q => q !== v && !(v.sign && q.sign) && !(v.k === 'dark' && q.k === 'dark')); }
   return rng.shuffle ? rng.shuffle(out) : out; }
 
 // kept between hunts, two worn at a time
 const near = (p, r) => foes(p, r);
+// a note nobody answered for: not more often than this
+const singOn = (p, wait) => { const t = p.g.time; if (t < (p.onT || 0) || p.dead || p.away) return; p.onT = t + wait; p.wsong.note(null); };
 export const RELICS = [
-  ['soil', 'Grave Soil', '20 more life.', 60, p => { p.baseHp = 20; }], ['lung', 'Old Lung', '20 more breath.', 60, p => { p.baseBr = 20; }],
-  ['tooth', 'Milk Tooth', 'Your wolf bites harder.', 90, p => { p.m.wolf *= 1.3; }], ['feather', 'Kite Feather', 'One more jump.', 120, p => { p.m.jumps++; }],
+  ['soil', 'Grave Soil', 'Notes that a hit takes from you still sound as they fall.', 90, p => { p.soil = 1; }], ['lung', 'Old Lung', 'Every bar you finish gives you all your breath back.', 60, p => { p.on('sung', (q, i) => { if ([3, 6, 10].includes(i)) breathe(q, 200); }); }],
+  ['tooth', 'Milk Tooth', 'Every third note you sing, your wolf goes for a throat.', 90, p => { p.on('sung', (q, i) => { if (i % 3 === 2) { const f = q.wsong.who(null), k = 1.5; if (f) V.alpha.go(q, f, k, V.alpha.q(k)); } }); }], ['feather', 'Kite Feather', 'One more jump.', 120, p => { p.m.jumps++; }],
   ['tongue', 'Iron Tongue', 'Longer window to parry.', 120, p => { p.m.parry += 0.05; }], ['bell', 'Cracked Bell', 'Start each hunt with one more verse.', 160, null],
   ['candle', 'Black Candle', 'A hit costs your song one note, never a whole bar.', 160, p => { p.sung = 1; }], ['dice', 'Knucklebones', 'Two more chances to redraw.', 180, null],
   ['horn', 'Hollow Horn', 'Calls fill faster.', 200, null], ['heart', 'Second Heart', 'Rise once more on each hunt.', 260, null],
   ['ember', 'Ember Jar', 'Every tenth cut sets fire to a crowd.', 260, p => { let n = 0; p.on('hit', (q, f, at) => { if (++n % 10 === 0) { q.g.explode(at.clone(), 3, 20, 0, { src: q }); for (const e of q.g.near(at.x, at.z, 4)) if (e.team === 1) burn(q, e, 4); } }); }],
   ['string', 'Broken String', 'Start with a third step and less life.', 90, p => { p.m.jumps++; p.m.dmg *= 1.15; p.baseHp = (p.baseHp || 0) - 25; }],
-  ['mask', 'Cracked Mask', 'Your pack hits harder.', 90, p => { p.m.men *= 1.2; }], ['collar', 'Spiked Collar', 'Your beasts hit harder.', 90, p => { p.m.beast *= 1.25; }],
-  ['wraps', 'Red Wraps', 'Bare hands hit harder.', 90, p => { p.m.fist *= 1.35; }], ['knot', 'Wind Knot', 'Move a little faster.', 120, p => { p.m.move *= 1.08; }],
-  ['flint', 'Flint', 'A parry strikes fire.', 160, p => { p.on('parry', q => { q.g.fx.ring(q.center(v3()), UP, 0.3, 4.5, 0.7, 0.4, C.ember, 1); for (const f of near(q, 4.5)) burn(q, f, 3); }); }], ['thread', 'Gold Thread', 'Take a little less from everything.', 160, p => { p.m.armor *= 0.9; }],
+  ['mask', 'Cracked Mask', 'When your pack kills, you sing the next note.', 120, p => { p.on('matekill', q => singOn(q, 2.5)); }], ['collar', 'Spiked Collar', 'When one of your beasts kills, you sing the next note.', 120, p => { p.on('kinkill', q => singOn(q, 1.5)); }],
+  ['wraps', 'Red Wraps', 'Every fifth blow of your bare hand is a note.', 120, p => { let n = 0; p.on('fist', q => { if (++n % 5 === 0) singOn(q, 0); }); }], ['knot', 'Wind Knot', 'Step out of a blow as it lands, and it sings twice.', 160, p => { p.on('ghost', q => q.wsong.more(null)); }],
+  ['flint', 'Flint', 'A parry strikes fire.', 160, p => { p.on('parry', q => { q.g.fx.ring(q.center(v3()), UP, 0.3, 4.5, 0.7, 0.4, C.ember, 1); for (const f of near(q, 4.5)) burn(q, f, 3); }); }], ['thread', 'Gold Thread', 'A note with nothing on it says the last thing you wrote, at half the loudness.', 160, p => { p.thread = 1; }],
   ['eye', 'Glass Eye', 'Returned shots hit harder.', 120, p => { p.m.ret *= 1.4; }], ['seed', 'Drum Seed', 'Begin every field with a call nearly ready.', 180, p => { p.on('start', q => { const m = q.g.mode; if (m && !q.g.war) m.oath = Math.min(100, (m.oath || 0) + 30); }); }],
   ['moth', 'Moth in Amber', 'Wounds close when nothing is near.', 200, p => { p.on('tick', (q, dt) => { if (q.hp < q.maxhp && !near(q, 15).length) heal(q, 1.6 * dt); }); }], ['nails', 'Nail Crown', 'Hit harder, with less life.', 120, p => { p.m.dmg *= 1.25; p.baseHp = (p.baseHp || 0) - 30; }],
 ].map(([id, n, s, cost, ap]) => ({ id, n, s, cost, ap }));

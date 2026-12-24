@@ -63,6 +63,17 @@ are told to refresh.
 - One sign for a blow on its way: `threat.js`. Co-op between two who cannot connect directly: `relay.js`.
 - The second man in the paired last fight: `second.js`.
 - The Moth Queen's body, wings and feelers: `moth.js`. The other giants are in `foekit.js`.
+- What a note or a howl does to the task in hand, one entry for every land: `landsong.js`. Called from `heard()` in `modes.js`.
+- How the giants fight: `mighty.js`. Each giant has a fixed list of moves (`play()` in `giants.js` and in `Giant` in `beasts.js`), every blow is put on a drum with `aim()`, and gold ones can be stopped with a guard or a cut on time (`turn()`), which opens the giant up (`turned()`). At half health the list changes (`gate()`).
+- Verses that have to be learned from whoever you beat: `learn.js`. The save keeps `known`.
+- The people of the Camp act what they say: `acting.js`. Body kits: `bodykit.js`.
+- The first five lands' own buildings and skylines: `firstkit.js`. The pictures on the road cards: `landcard.js` (`waiting()` puts
+  whoever stands in the way into the picture). The lands you may go to next are carved while you fight (`scout()` in `main.js`).
+- What stands between you and the camera thins out: `veil()` in `threat.js`.
+- On the desktop the save is a file as well: `DESK` in `save.js`, `desktop/preload.cjs`.
+- The first walk round the Camp: `campguide.js`. It runs once, after the first hunt.
+- The shape of a hunt: a giant at field 4 to 6, something large at field 8 (`peak()`), a short quiet field 9 (`low`), then the last fight.
+- The desktop build for Steam: `desktop/`. Its README says how to run and pack it.
 - The daily and the weekly hunt give everybody the same written song (`given()` in `song.js`, `weekly()` in `main.js`).
 - Frame rate is kept by `_pace()` in `gfx.js`. A broken frame is caught by `safe()` in `main.js`.
 - Saves: the last good one is kept beside the live one (`save.js`).
@@ -76,7 +87,7 @@ are told to refresh.
   back into the same field (`late()`). The host's hunt is kept in `save.runT`, never over the solo one.
 - What a cut sounds like comes from the name of the shape: `stuff()` in `audio.js`.
 - Scenes clear their own stage: `glade()` in `world.js`.
-- Reasons to come back: `mastery.js` (three moves per blade), `vows.js` (eight builds that
+- Reasons to come back: `mastery.js` (six moves per blade, three for bare hands), `vows.js` (eight builds that
   change the rules), `winters.js` (ladder after the first win, and field grades),
   `things.js` + `landgoals.js` (two goals per land), `roads.js` (meetings on the road),
   `marks.js` (boss pieces at the Camp, effects that live on the blade).
