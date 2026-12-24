@@ -25,7 +25,7 @@ export const MATTER = {
 };
 // what each thing is. Written out, land by land
 const L = {
-  stone: 'rockA rockB rockC mesa arch hand2 face obelisk stoneUp cairn pillar gRock tBust tSpan cHoodoo cFin cNat lmArch lmBell mHeron dCairn bBeast bLant bMount oStack yBase yVent yStone',
+  stone: 'rockA rockB rockC mesa arch hand2 face obelisk stoneUp cairn pillar gRock tBust tSpan cHoodoo cFin cNat lmArch lmBell mHeron dCairn bBeast bLant bMount oStack yBase yVent yStone mdWall',
   brick: 'tHouse tDome lmClock lmSpire naNave naHermit naButt naRose bPagoda lmPagoda wMill lmMill oLight lmLight',
   adobe: 'cAdobe mound',
   wood: 'trunk crate maskpole saWheelFrame saRack glShip dBow dMast asStall fiGreat fiLean fiWatch fiGhost fiElk fiStump fiPile lmTree naPew tBoat cPost cPlank mHut mJetty lSled bFrame bPine wCrow wBarn wCart wFence oWreck oGroyne oKeel oNet oTally yBow yBolt mtPlank mtBeam mtChair mtTable mtBarrel mtGear',

@@ -4,7 +4,7 @@
 // Or you hold on. Every bar is louder than the last, and the howl at the end of all of it is the loudest thing there is.
 import { v3, UP, rnd, clamp, damp, smooth } from './util.js';
 import { C } from './battle.js';
-import { sung, beside } from './ties.js';
+import { sung, beside, mates, ends } from './ties.js';
 import { V, INK, FIRST, lean } from './verses.js';
 import { strokes } from './signs.js';
 export const LINE = 12, BARS = [0, 4, 7, 11], ENDS = [4, 7, 11, 12];
@@ -30,7 +30,7 @@ export const written = (r) => (r?.song || []).filter(Boolean), learnt = (r) => [
 // put a verse down on a note. The same one again goes deeper. Whatever stood there moves to the next free note, if there is one
 export function jot(r, v, i) { const s = r.song, q = s[i]; if (q?.id === v.id) { if (q.lv < v.max) q.lv++; return -1; } const e = q ? s.findIndex((x, j) => !x && j < r.open) : -1; if (e >= 0) s[e] = q; s[i] = { id: v.id, lv: 1, t: r.land || '' }; return e; }
 // where it would go if you said nothing: deeper, if you have it. Else the first that is free. Else the quietest
-export function best(r, v) { const s = r.song, n = r.open, j = s.findIndex((q, i) => q?.id === v.id && q.lv < v.max && i < n); if (j >= 0) return j; const t = beside(s, v.id, n); if (t >= 0) return t; const e = s.findIndex((q, i) => !q && i < n); if (e >= 0) return e; const k = loud(s, n); let b = 0; for (let i = 1; i < n; i++) if (k[i] < k[b] && !V[s[i].id].sign || V[s[b].id].sign) b = i; return b; }
+export function best(r, v) { const s = r.song, n = r.open, j = s.findIndex((q, i) => q?.id === v.id && q.lv < v.max && i < n); if (j >= 0) return j; const t = beside(s, v.id, n); if (t >= 0) return t; const e = s.findIndex((q, i) => !q && i < n); /* the place beside the one it belongs to is taken: whoever stands there moves up, unless that would part two others */ if (e >= 0) { for (const [m] of mates(v.id)) { const j = s.findIndex(q => q?.id === m); if (j >= 0) for (const i of [j + 1, j - 1]) if (i >= 0 && i < n && s[i] && !ends(s, i) && !ends(s, i + 1)) return i; } return e; } const k = loud(s, n); let b = 0; for (let i = 1; i < n; i++) if (k[i] < k[b] && !V[s[i].id].sign || V[s[b].id].sign) b = i; return b; }
 // a hunt begins with the one verse the blade already knows
 export const begin = (form) => { const s = blank(); s[2] = { id: FIRST[form] || 'third', lv: 1, t: '' }; return s; };
 

@@ -77,6 +77,9 @@ are told to refresh.
 - Anything staged at the Camp sets `camp.busyScene` with `lock`, `skip` and `update`. Keep its clock in `update`, never in the camera.
 - The shape of a hunt: a giant at field 4 to 6, something large at field 8 (`peak()`), a short quiet field 9 (`low`), then the last fight.
 - The desktop build for Steam: `desktop/`. Its README says how to run and pack it.
+- Steam itself: `desktop/steam.cjs` (the app number goes in `desktop/steam.json`), `src/steampipe.js` for co-op, `src/honours.js` for the achievements and what friends see. All of it is absent in a browser.
+- An achievement is one line in `HONOURS`. After changing the list run `npm run honours` in `desktop/`. Its name in capitals may never change after release.
+- The desktop build carries its shapes ready cut (`tools/cut.mjs`, `src/readycut.js`). Change a sculpt and only that one is cut again.
 - The daily and the weekly hunt give everybody the same written song (`given()` in `song.js`, `weekly()` in `main.js`).
 - Frame rate is kept by `_pace()` in `gfx.js`. A broken frame is caught by `safe()` in `main.js`.
 - Saves: the last good one is kept beside the live one (`save.js`).
@@ -128,7 +131,10 @@ are told to refresh.
 - Roads offer what you have not played first and say so (`played()` in `modes.js`).
 - `tools/smoke-camp.mjs` talks to everybody at the Camp and fails if a line loses the camera or keeps it. Haro and Oren are not `Folk`: their size is in `f.m.rig.k`.
 - The pictures of the lands (`src/lands/<land>-<hour>.webp`) are taken in the game by `tools/postcards.mjs`. They are on the road page (`landcard.js`) and cover the wait before a place (`veil()` in `main.js`). When a land's look changes, take its pictures again and look at each one.
-- The Camp's flags, props and people are each sewn into one thing to draw (`onebody.js`, `standstill.js`).
+- The Camp's flags, props and people are each sewn into one thing to draw (`onebody.js`, `standstill.js`). So are you and your pack in a fight.
+- Every shape has plainer lists of faces for further off, cut by `plain()` in `gfx.js`. A dot of the picture is about 1.7 mm wide per metre away; a cell of two dots is not seen.
+- Work that can wait goes through `later()` in `gfx.js`: a millisecond a frame, as much as fits while the curtain is down.
+- Grass is `turf.js`: only the beds in sight are drawn.
 - `late.js` lists what each land is built from, so only that is cut before you enter.
 
 ### Since a56ef9f

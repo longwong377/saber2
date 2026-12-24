@@ -6,14 +6,17 @@
 //   Maul     every swing that lands makes the next one lighter
 import { v3, UP } from './util.js';
 import { crescent } from './deeds.js';
+import { C } from './battle.js';
 export const CADENCE = {
   fang: ['In time', 'Cut as the last cut lands'], twins: ['Never the same one twice', 'Change who you cut'],
   jaw: ['Keep it turning', 'Cut on, or parry, and it does not stop'], maul: ['Momentum', 'Each swing that lands makes the next one quicker'],
 };
 const FULL = 5, DMG = { fang: 0.07, twins: 0.03, jaw: 0.05, maul: 0.035 }, FAST = { fang: 0.01, twins: 0.045, jaw: 0.025, maul: 0.055 }, LAST = { fang: 1.6, twins: 1.7, jaw: 1.3, maul: 2.4 };
-const up = (p, n = 1) => { const was = p.flow || 0; p.flow = Math.min(FULL, was + n); p.flowT = LAST[p.form] || 1.6; if (p.flow === FULL && was < FULL) { const g = p.g, b = p.bl?.[0]; g.au.play('uiGo', p.pos); if (b) g.fx.sparks(b.tip, UP, 14, p.bcHot, 7); if (p === g.P && !p.fullT) { p.fullT = 1; g.hud?.note('THE BLADE IS FULL'); } } };
+const up = (p, n = 1) => { const was = p.flow || 0; p.flow = Math.min(FULL, was + n); p.lit = 1; if (p === p.g.P && p.flow > was) p.g.au.rung?.(p.flow - 1, p.flow === FULL); p.flowT = LAST[p.form] || 1.6; if (p.flow === FULL && was < FULL) { const g = p.g, b = p.bl?.[0]; if (b) { g.fx.sparks(b.tip, UP, 22, p.bcHot, 8); g.fx.ring(b.tip, p.F, 0.1, 1.5, 0.5, 0.26, p.bcHot, 1.6); g.fx.glow(b.tip, C.white, 1.1, 0.2, 1.8); } if (p === g.P && (p.fullT = (p.fullT || 0) + 1) < 4) { g.hud?.note('THE BLADE IS FULL'); } } };
 export const flowK = (p) => 1 + (p.flow || 0) * (DMG[p.form] || 0);
-export function flowing(p, dt) { if (!p.flow) return; if (p.bare || p.dead) { p.flow = 0; return; } p.flowT -= dt; if (p.flowT <= 0) { p.flow = Math.max(0, p.flow - 1); p.flowT = 0.3; } }
+export function flowing(p, dt) { if (!p.flow) return; if (p.bare || p.dead) { p.flow = 0; return; } p.flowT -= dt; if (p.flowT <= 0) { if (p.flow > 1 && !p.fell_ && p === p.g.P) p.g.au.rung?.(-1); p.fell_ = 1; p.flow = Math.max(0, p.flow - 1); p.flowT = 0.3; } else if (p.flowT > 0.4) p.fell_ = 0; p.lit = Math.max(0, (p.lit || 0) - dt * 5); }
+// five strokes across the steel, one for every cut that kept the time, like marks on a stave. They blink before they go out
+const _n = v3(), _s = v3(), _l = [v3(), v3()]; export function notches(p) { const g = p.g, b = p.bl?.[0]; if (!p.flow || p.bare || !b || p.remote || g.scene) return; const full = p.flow >= FULL, low = p.flowT < 0.45 ? (Math.sin(p.flowT * 40) > 0 ? 1 : 0.25) : 1, cam = g.gfx.cam.position; const T = p.form === 'twins' && p.bl[1] ? [b, p.bl[1]] : [b]; for (const w of T) { _s.subVectors(w.tip, w.base); const L = _s.length(); _s.cross(_n.subVectors(cam, w.tip)).normalize(); for (let i = 0; i < p.flow; i++) { const k = 0.2 + i * 0.17, last = i === p.flow - 1, h = (0.085 + (last ? (p.lit || 0) * 0.3 : 0) + (full ? 0.045 : 0)) * Math.max(0.8, Math.min(1.3, L)); _n.lerpVectors(w.base, w.tip, k); _l[0].copy(_n).addScaledVector(_s, -h); _l[1].copy(_n).addScaledVector(_s, h); g.fx.line(_l, 0.05, C.dark, 0.9 * low); g.fx.line(_l, 0.024, full ? C.gold : C.white, low); } } }
 // everything it held, in the shape of the blade
 function loose(p, a) { const g = p.g, d = p.F0.dmg * p.m.dmg, y = v3(p.pos.x, p.pos.y, p.pos.z); p.flow = 0; g.shake(0.35, p.pos); g.au.play('whoosh', p.pos, 1); g.fx.ring(p.center(v3()), p.FF, 0.4, 3, 0.7, 0.35, p.bcHot, 1.5);
   if (p.form === 'fang') crescent(p, p.FF.clone(), d * 1.3, 1.25);

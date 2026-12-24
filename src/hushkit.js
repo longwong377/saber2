@@ -12,6 +12,7 @@ const locks = (u, v, U, V, sd = 0) => { let h = 0; for (let r = floor(u / U) - 1
 const _r = [0, 0, 0, 0, 0];
 // how far from the body without its coat, how far along it, and where round it (0 on top)
 const body = (x, y, z) => { let d = 1e9, bd = 1e9; for (let i = 0; i < SEG.length; i++) { const s = SEG[i], a = s.a, t = min(1, max(0, ((x - a[0]) * s.d[0] + (y - a[1]) * s.d[1] + (z - a[2]) * s.d[2]) / (s.L * s.L))), r = a[3] + (s.b[3] - a[3]) * t, px = x - a[0] - s.d[0] * t, py = y - a[1] - s.d[1] * t, pz = z - a[2] - s.d[2] * t, l = hypot(px, py, pz), e = l - r; const k = 5, h = k - abs(d - e); if (e < bd) { bd = e; _r[1] = s.u + t * s.L; const X = (px * s.d[2] - pz * s.d[0]) / hypot(s.d[0], s.d[2]); /* out of the ring is plus, into the Camp is minus */ _r[2] = Math.atan2(X, py) * r; _r[3] = r; _r[4] = X; } d = i ? min(d, e) - (h > 0 ? h * h * 0.25 / k : 0) : e; } return (_r[0] = d); };
+export { body as hide };
 const path = (u, X, y) => S(3.4, 2.2, abs(X)) * S(4, 10, y + 5) * S(LEN * 0.1, LEN * 0.16, u);
 const cone = (s, a, b, r0, r1, o) => s.cap(a[0], a[1], a[2], b[0], b[1], b[2], r0, r1, o);
 // the top of its back at a given place along it (0 the chest, 1 the tip of the tail) and so far to the side: x, y, z

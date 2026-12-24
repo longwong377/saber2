@@ -7,7 +7,7 @@ import { Field } from './modes.js';
 import { Wolf } from './beasts.js';
 import { Kin, newKin } from './kin.js';
 import { C } from './battle.js';
-import { whole } from './look.js';
+import { whole, BOD } from './look.js';
 import { warm } from './fit.js';
 import { shatter } from './fighters.js';
 import { flat } from './bestiary.js';
@@ -26,6 +26,7 @@ export const nextOf = (save) => { const i = LESSONS.findIndex(l => !save.lessons
 export const newHere = (s) => !Object.keys(s.lessons || {}).length;
 
 const LOOK = whole({ kin: 'mend', cape: '#8a5a34', cloth: '#4a3a34', trim: '#e0a83c', under: '#5a2a28', wrap: '#d8c39a', bone: '#efe4cf', eyes: '#ffd890', blade: '#ffd9a0', iron: '#2a2830', hood: true, form: 'fang', wolf: 'snow', hair: 'tail', hairC: '#d8d0c8', beard: 'great', mask: 'none', hoodK: 'none', capeK: 'pelt', pat: 'hem', top: 'coat', chest: 'none', shoulder: 'antler', bracer: 'lam', greave: 'none', legs: 'wraps', boots: 'fur', waist: 'torn', sash: 'cross', belt: 'bones', trophy: 'none', hilt: 'sworn', mark: 'tears', scar: 'eye', stance: 'ready', ht: 0.25, br: 0.2, mu: 0.2, age: 1, brow: 0.6, nose: 0.4 });
+LOOK[BOD] = { rest: 0.2, skew: 0.4, bent: -1, k: 1.03, wide: 1.06, limb: 1.06, head: 1.13, neck: 0.02, hunch: 0.07, x: [['k_empty', 3, 'KX']], dye: [[[0x4a3a34, [0xe0a83c, 0.45], 0x5a2a28, 0xd8c39a], 'cloth metal hide cloth'], [[0x4a3a34, 0xe0a83c, 0x5a2a28, 0xd8c39a], 'cloth metal hide cloth']] };
 
 // ---------------------------------------------------------------- hands that are not yours
 class Hands { constructor() { this.mx = this.my = this.dx = this.dy = 0; this.sens = 1; this.d = {}; this.hit = new Set(); this.keys = {}; this.on = true; } held(a) { return this.d[a] > 0; } pressed(a) { return this.hit.has(a); } press(a) { this.hit.add(a); this.d[a] = Math.max(this.d[a] || 0, 0.06); } hold(a, s) { if (!(this.d[a] > 0)) this.hit.add(a); this.d[a] = s; } off() { this.d = {}; } end(dt) { this.hit.clear(); for (const k in this.d) this.d[k] -= dt; } }

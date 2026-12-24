@@ -8,8 +8,10 @@
   "main": "main.cjs",
   "scripts": {
     "game": "node -e \"fs.mkdirSync('app',{recursive:true})\" && node ../tools/pack.mjs app/index.html",
+    "cut": "node --import ../tools/lab-hook.mjs ../tools/cut.mjs app/cut",
+    "honours": "node ../tools/honours.mjs",
     "start": "npm run game && electron .",
-    "build": "npm run game && electron-builder --publish never"
+    "build": "npm run game && npm run cut && electron-builder --publish never"
   },
   "devDependencies": {
     "electron": "^45.8.2",
@@ -18,10 +20,50 @@
   "build": {
     "appId": "game.wolfnote",
     "publish": null,
-    "files": ["main.cjs", "preload.cjs", "icon.png", "app/**"],
-    "directories": { "output": "out" },
-    "win": { "target": "dir" },
-    "linux": { "target": "dir", "category": "Game" },
-    "mac": { "target": "dir", "category": "public.app-category.action-games" }
+    "files": [
+      "main.cjs",
+      "preload.cjs",
+      "steam.cjs",
+      "steam.json",
+      "icon.png",
+      "app/**",
+      "!node_modules/@types/**",
+      "!node_modules/undici-types/**"
+    ],
+    "directories": {
+      "output": "out"
+    },
+    "win": {
+      "target": "dir",
+      "files": [
+        "main.cjs",
+        "!node_modules/steamworks.js/dist/{linux64,osx}/**",
+        "!node_modules/steamworks.js/dist/**/*.lib"
+      ]
+    },
+    "linux": {
+      "target": "dir",
+      "category": "Game",
+      "files": [
+        "main.cjs",
+        "!node_modules/steamworks.js/dist/{win64,osx}/**"
+      ]
+    },
+    "mac": {
+      "target": "dir",
+      "category": "public.app-category.action-games",
+      "files": [
+        "main.cjs",
+        "!node_modules/steamworks.js/dist/{win64,linux64}/**"
+      ]
+    },
+    "npmRebuild": false,
+    "asarUnpack": [
+      "node_modules/steamworks.js/dist/**",
+      "app/cut/*.br"
+    ]
+  },
+  "dependencies": {
+    "steamworks.js": "^0.4.0"
   }
 }

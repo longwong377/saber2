@@ -21,7 +21,7 @@ export function heed(g, f, src, at, o) {
   const t = g.time, n = f.isRival ? 3 : f.phase > 2 ? 3 : 4; if (f.flee || f.pw || f.held || f.armedR === false || o.kind === 'throw' || !src?.isPlayer) return false;
   if (f.ansT > t) { g.fx.sparks(at, UP, 10, C.hot, 8); g.au.play('clash', at, 0.6); src.recoil?.(0.8); return true; }
   if (f.isRival && f.rv.style === 'needle' && f.atk?.f) f.hd = 9; // it moved first so that you would
-  else if (t - (f.hdT ?? -9) > 1.1) f.hd = 0; { const id = src.act?.id ?? src.fid; if (id !== f.hdI || t - (f.hdC ?? -9) > 0.35) { f.hd = (f.hd || 0) + 1; f.hdC = t; f.hdI = id; } } f.hdT = t; if (f.hd < n) return false;
+  else if (t - (f.hdT ?? -9) > 1.1) f.hd = 0; { const id = src.act?.id ?? src.fid; if (id !== f.hdI || t - (f.hdC ?? -9) > 0.35) { f.hd = (f.hd || 0) + 1; f.hdC = t; f.hdI = id; } } f.hdT = t; /* the last one before it has you: its blade catches the light */ if (f.hd === n - 1 && f.hdG !== f.hdI) { f.hdG = f.hdI; const b = f.weapon?.tip; if (b) { g.fx.glow(b, C.red, 0.95, 0.42, 1.8); g.fx.ring(b, UP, 0.9, 0.1, 0.25, 0.34, C.red, 1.2); } g.au.play('glint', f.pos, 0.9); } if (f.hd < n) return false;
   f.hd = 0; f.ansT = t + 0.42; f.dodge = 0; f.rip = 0; f.guard = 0.5; const w = _a.subVectors(src.pos, f.pos).setY(0).normalize(); g.fx.sparks(at, w, 30, C.hot, 12); g.fx.ring(at, w, 0.1, 1.9, 0.5, 0.3, C.red, 1); g.fx.glow(at, C.white, 1.1, 0.12, 1.6); g.au.play('bind2', at); g.freeze(0.06); g.shake(0.3, at); g.hud?.note('CAUGHT'); src.recoil?.(1); if (!src.remote && !src.dead) { src.act = null; src.buf = 0; src.stag = Math.max(src.stag, 0.24); src.vel.addScaledVector(w, 5); }
   f.answer(); return true; }
 

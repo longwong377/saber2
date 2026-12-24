@@ -1,15 +1,16 @@
 // The great ones keep time as well. Each has a set of moves it plays in order, every one of them lands on a drum,
 // and whatever comes in gold can be stopped dead by one small wolf with a sword up at the right moment.
-import { v3, clamp, UP, rnd } from './util.js';
+import { v3, clamp, UP, rnd, smooth } from './util.js';
 import { C } from './battle.js';
 import { shatter } from './fighters.js';
 import { act } from './foes.js';
 // seconds until a drum it likes, at least this far off
 export function drum(f, lo, set = 'all') { const c = f.g.crowd_; let T = c.next(lo, set); if (T > lo * 1.7 + 0.3) T = c.next(lo, 'all'); return T > lo * 2 + 0.4 ? lo : T; }
 // a blow on its way. `near` says whether this one stands where it will land. Red is to be stepped out of, gold may be turned
-export function aim(f, k, T, o = {}) { const g = f.g, c = g.crowd_, b = { f, k, p: g.net?.client ? g.P : f.tgt, a: null, fin: 1, t0: c.now, land: c.now + T, T, gl: 0, red: !!o.red, part: o.part ?? 0, at: o.at?.clone(), r: o.r || 5, near: o.near }; b.near ??= b.at ? (p) => Math.hypot(p.pos.x - b.at.x, p.pos.z - b.at.z) < b.r + 1.2 : null; c.inc.push(b); if (b.at && !o.bare) g.hazards.push({ p: b.at.clone(), r: b.r, t: T, team: 1, gold: b.red ? 0 : 1 }); g.au.play('warn', b.at || f.pos); return b; }
+export function aim(f, k, T, o = {}) { const g = f.g, c = g.crowd_, b = { f, k, p: g.net?.client ? g.P : f.tgt, a: null, fin: 1, t0: c.now, land: c.now + T, T, gl: 0, red: !!o.red, part: o.part ?? 0, at: o.at?.clone(), r: o.r || 5, near: o.near, fe: o.fe ? T * 0.5 : 0 }; b.near ??= b.at ? (p) => Math.hypot(p.pos.x - b.at.x, p.pos.z - b.at.z) < b.r + 1.2 : null; c.inc.push(b); if (b.at && !o.bare) g.hazards.push({ p: b.at.clone(), r: b.r, t: T, team: 1, gold: b.red ? 0 : 1 }); g.au.play('warn', b.at || f.pos); return b; }
 // how far along it is: 0 when it began, 1 when it lands
-export const along = (b) => clamp(1 - (b.land - b.f.g.crowd_.now) / b.T);
+// one that hesitates looks as if it lands at half the time, stops short, draws back, and then comes
+export const along = (b) => { const k = clamp(1 - (b.land - b.f.g.crowd_.now) / b.T); return !b.fe ? k : k < 0.5 ? smooth(0, 0.5, k) * 0.8 : k < 0.62 ? 0.8 - 0.28 * smooth(0.5, 0.62, k) : 0.52 + 0.48 * (k - 0.62) / 0.38; };
 // everybody it reaches. A guest answers for themself and for nobody else. b.sw: it sweeps by. Whoever it touches early is struck on the drum all the same, so running at it never cheats you of your answer
 export function reach(f, b, dmg, hit, lift = 0.35) { const g = f.g; for (const q of g.foesOf(1)) { if (q.dead || q.remote || q.owner?.remote || !q.isPlayer && g.net?.client) continue; if (b.sw && b.land - g.crowd_.now > 0.04) { if (hit(q)) (b.due ??= new Set()).add(q); continue; } if (!b.due?.delete(q) && !hit(q)) continue; const d = v3().subVectors(q.pos, b.at || f.pos).setY(0); if (d.lengthSq() < 0.05) d.set(rnd(-1, 1), 0, rnd(-1, 1)); q.hurt(dmg * (g.mod.dmg ?? 1), { dir: d.normalize().setY(lift).normalize(), src: f, kind: 'blast', heavy: true, mighty: 1, red: b.red, part: b.part, at: q.center(v3()) }); } }
 // a thing that sweeps by touches you on the drum, not a little before it because it happens to be wide
@@ -25,8 +26,8 @@ export function turn(p, o, d) { const g = p.g, f = o.src, a = p.act, at = p.cent
 const run = (c) => c.now - (c.skip || 0);
 export function later(f, T, fn) { (f.due_ ||= []).push([run(f.g.crowd_) + T, fn]); }
 export function due(f) { if (!f.due_?.length) return; const t = run(f.g.crowd_); const l = f.due_.filter(q => q[0] <= t); if (!l.length) return; f.due_ = f.due_.filter(q => q[0] > t); for (const q of l) q[1](); }
-// what it does next. The list is always played in the same order, and starts again when something about it has changed
-export function next(f, key, list) { if (f.songK !== key) { f.songK = key; f.songI = 0; } return list[f.songI++ % list.length]; }
+// what it does next. It knows a few phrases, plays one from end to end, and never the same one twice running
+export function next(f, key, l) { if (f.songK !== key) { f.songK = key; f.songI = 0; f.phr = null; } if (!f.phr || f.songI >= f.phr.length) { const q = l.length > 1 ? l.filter(p => p !== f.phL) : l; f.phr = f.phL = q[Math.random() * q.length | 0]; f.songI = 0; } return f.phr[f.songI++]; }
 // halfway it changes. It gets up out of whatever you had it in, and plays the rest faster
 const HALF = { giant: ['IT RINGS FASTER NOW', 'Every step throws a ring. Jump them'], king: ['HE GETS UP AGAIN', 'Both hands now'], bore: ['IT HAS STOPPED HIDING', 'It will run at you'], organG: ['EVERY PIPE IS OPEN', 'Send them all back'], queen: ['SHE IS COMING FOR YOU', 'Stand and catch her chain'] };
 export const pace = (f) => Math.sqrt(f.g.mod.aggr ?? 1) * (f.halfd ? 1.7 : 1.35);

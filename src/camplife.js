@@ -77,7 +77,7 @@ export const LINES = {
 // ---------------------------------------------------------------- small favours
 // each counts something the save already counts, from the day it was asked
 export const JOBS = [
-  { id: 'kills', t: (n) => `Silence ${n} of them for me.`, need: [60, 150], pay: 20, of: s => s.best.kills }, { id: 'fields', t: (n) => `Walk ${n} fields and tell me what you saw.`, need: [2, 5], pay: 18, of: s => campOf(s).count.fields || 0 }, { id: 'race', t: () => 'Back a winner. I want to see your face.', need: [1, 1], pay: 12, of: s => campOf(s).count.race || 0 },
+  { id: 'kills', t: (n) => `Free ${n} of them for me.`, need: [60, 150], pay: 20, of: s => s.best.kills }, { id: 'fields', t: (n) => `Walk ${n} fields and tell me what you saw.`, need: [2, 5], pay: 18, of: s => campOf(s).count.fields || 0 }, { id: 'race', t: () => 'Back a winner. I want to see your face.', need: [1, 1], pay: 12, of: s => campOf(s).count.race || 0 },
   { id: 'rope', t: () => 'Beat me at the Rope.', need: [1, 1], pay: 15, of: s => campOf(s).wins.rope || 0 }, { id: 'stones', t: () => 'Beat me at Stones.', need: [1, 1], pay: 15, of: s => campOf(s).wins.stones || 0 }, { id: 'eat', t: () => 'Eat with us. Twice.', need: [2, 2], pay: 14, of: s => campOf(s).count.meals || 0 }, { id: 'heal', t: () => 'Get someone patched up.', need: [1, 1], pay: 12, of: s => campOf(s).treats }, { id: 'hollow', t: () => 'End one of the Hollow.', need: [1, 1], pay: 40, of: s => (s.hollowed || []).length }, { id: 'husk', t: (n) => `Hit the husks ${n} times. Loosen up.`, need: [20, 40], pay: 10, of: s => campOf(s).count.husk || 0 },
 ];
 export const JOB = Object.fromEntries(JOBS.map(j => [j.id, j]));

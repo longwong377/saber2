@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { v3, V3, Q4, M4, clamp, lerp, damp, smooth, rnd, TAU, UP } from './util.js';
 import { M } from './models.js';
-import { G, solidMat } from './gfx.js';
+import { G, solidMat, NEAR } from './gfx.js';
 import { first, through, tread } from './footwork.js';
 export { stepIn } from './footwork.js';
 
@@ -105,11 +105,15 @@ export class Rig {
 // caps [[a, b, r]] and out (per column: which way is out, and how far) keep it off the body.
 // A verlet sheet. pins: idx -> fn(out) giving world position. soft: idx -> [fn, stiffness] pulls towards a pose.
 let clothMat = null;
+const SEEN = new THREE.Sphere();
 export class Cloth {
   constructor(gfx, w, h, sx, sy, row, o = {}) { this.w = w; this.h = h; this.n = w * h; this.gfx = gfx; this.p = new Float32Array(this.n * 3); this.q = new Float32Array(this.n * 3); this.sx = sx / (w - 1); this.sy = sy / (h - 1); this.taper = o.taper ?? 1; this.bend = o.bend || 0; this.balls = []; this.o = o; this.cut = null; if (o.panels) { this.cut = new Uint8Array(w); this.wd = new Float32Array(w); for (const q of o.panels) { this.cut[q.c[1]] = 1; for (let i = q.c[0]; i <= q.c[1]; i++) this.wd[i] = q.w / Math.max(1, q.c[1] - q.c[0]); } } this.fresh = true; this.acc = 0; const g = this.g = new THREE.BufferGeometry(); if (o.fine) { this._weave(g); this._mesh(g, row); return; } this.pos = new THREE.BufferAttribute(new Float32Array(this.n * 3), 3); this.nor = new THREE.BufferAttribute(new Float32Array(this.n * 3), 3); this.pos.setUsage(THREE.DynamicDrawUsage); this.nor.setUsage(THREE.DynamicDrawUsage); g.setAttribute('position', this.pos); g.setAttribute('normal', this.nor); const W = new Float32Array(this.n * 4), A = new Float32Array(this.n * 2), I = [];
     for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const k = i + j * w; const s = o.slot ? o.slot(i / (w - 1), j / (h - 1)) : 0; W[k * 4 + s] = 1; A[k * 2] = 0.75 + 0.25 * j / h; A[k * 2 + 1] = i === 0 || i === w - 1 || j === h - 1 ? 0.6 : 0; if (i < w - 1 && j < h - 1) I.push(k, k + w, k + 1, k + 1, k + w, k + w + 1); }
     g.setAttribute('slotW', new THREE.BufferAttribute(W, 4)); g.setAttribute('ao', new THREE.BufferAttribute(A, 2)); g.setIndex(I); this._mesh(g, row); }
-  _mesh(g, row) { g.boundingSphere = new THREE.Sphere(undefined, 1e4); const gfx = this.gfx, m = this.mat = solidMat({ inst: false, cloth: true, row }); this.mesh = new THREE.Mesh(g, m); this.sh = new THREE.Mesh(g, m.depth); this.mesh.frustumCulled = this.sh.frustumCulled = false; gfx.scene.add(this.mesh); gfx.shadowScene.add(this.sh); }
+  _mesh(g, row) { g.boundingSphere = new THREE.Sphere(undefined, 1e4); const gfx = this.gfx, m = this.mat = solidMat({ inst: false, cloth: true, row }); this.mesh = new THREE.Mesh(g, m); this.sh = new THREE.Mesh(g, m.depth); this.mesh.frustumCulled = this.sh.frustumCulled = false; this.rad_ = Math.hypot(this.sx * (this.w - 1), this.sy * (this.h - 1)) * 0.75 + 0.3; this.mesh.batch = { look: (fr) => { this.mesh.layers.mask = fr.intersectsSphere(this._ball()) ? 1 : 0; } }; this.sh.batch = { cast: (m, ext) => { this.sh.layers.mask = this._seen(m, ext) ? 1 : 0; } }; gfx.scene.add(this.mesh); gfx.shadowScene.add(this.sh); }
+  // only where it can be seen, or its shadow can. What the near map holds whole the wide one does without
+  _ball() { const k = ((this.w >> 1) + (this.h >> 1) * this.w) * 3, o = this.mesh.position; SEEN.center.set(this.p[k] + o.x, this.p[k + 1] + o.y, this.p[k + 2] + o.z); SEEN.radius = this.rad_; return SEEN; }
+  _seen(m, ext) { const p = this._ball().center, r = this.rad_, far = (m, d) => Math.max(Math.abs(m[0] * p.x + m[4] * p.y + m[8] * p.z + m[12]), Math.abs(m[1] * p.x + m[5] * p.y + m[9] * p.z + m[13])) > d; return !far(m, ext + r + 1) && !(ext > 30 && NEAR.on && !far(NEAR.m, NEAR.r - r)); }
   row(r) { this.mat.uniforms.uP.value.x = r; } show(v) { this.mesh.visible = this.sh.visible = v; }
   reset() { this.fresh = true; }
   // far off, or behind your back, a sheet is worked out now and then and carried along with the body in between. e: the matrix of what it hangs from
