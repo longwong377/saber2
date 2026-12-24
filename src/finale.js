@@ -51,8 +51,8 @@ export class Finale {
   get fol() { return !!this.g.net?.client; }
   get P() { const g = this.g; return g.net && g.P.dead ? g.players.find(p => !p.dead && !p.away) || g.P : g.P; }
   opts() { return { lands: this.lands, choir: this.choir, bells: this.bells, dmg: this.dmg, hurtK: this.hurtK, kind: this.kind, act: this.act, top: this.top, on: this.on.length }; }
-  tell(n, x) { if (!this.g.net || this.fol) return; this.g.net.event('fin', { x, k: n.k, i: n.i, bb: n.b, len: n.len, ag: n.again ? 1 : 0, u: n.u, w: Math.round((n.T - this.now) * 1000) / 1000, L: this.L, b: this.b, f: this.fails }); }
-  heard(d) { d.T = this.g.crowd_.now + d.w; this.q.push(d); }
+  tell(n, x) { if (!this.g.net || this.fol) return; this.g.net.event('fin', { x, k: n.k, i: n.i, bb: n.b, len: n.len, ag: n.again ? 1 : 0, u: n.u, w: this.g.net.at(n.T - this.now), t: this.g.net.at(0), L: this.L, b: this.b, f: this.fails }); }
+  heard(d) { d.T = this.g.crowd_.now + this.g.net.till(d.w, d.t); this.q.push(d); }
   // a guest's own music is moved to where the bar begins, once. After that every bar falls on its lines
   fit(T, n) { const c = this.g.crowd_, st = this.st, q = c.pos + (T - this.now) / st, e = Math.round(q / N) * N - q; if (this.lined && Math.abs(e * st) < 0.3) return T + e * st; this.lined = 1; if (c.src) { if (n.k !== 'song' && this.part) { this.part.cue = { t: T, i: 0 }; this.sec = 0; } } else c.sh = (c.sh || 0) + e + N; return T; }
   obey() { while (this.q.length) { const d = this.q.shift(); this.L = d.L; this.b = d.b; this.fails = d.f; if (d.x === 'halt') { this.halt(d.bb); continue; } const n = { k: d.k, i: d.i, b: d.bb, len: d.len, again: d.ag, u: d.u }; n.T = this.fit(d.T, n); if (d.x === 'win') { this.win(n.T); continue; } if (this.nx) { this.cur = this.nx; this.nx = null; this.start(this.cur); } this.nx = n; this.ready(n); } }

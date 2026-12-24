@@ -16,7 +16,7 @@ export class Crowd {
   // it has begun
   call(f, wait) { const g = this.g, b = f.inc_ = { f, p: f.tgt, a: f.atk || null, t0: this.now, land: this.now + wait, gl: 0 }; if (b.p?.isPlayer) { this.inc.push(b); g.telegraph(f, wait); } return b.land; }
   // a guest is told of a blow, or of a volley, by whoever leads: how long it has left, by their clock
-  hear(f, a, wait) { const g = this.g; if (wait < 0.05 || wait > 4) return; this.inc = this.inc.filter(b => b.f !== f); this.inc.push({ f, p: g.P, a, t0: this.now, land: this.now + wait, gl: 0 }); }
+  hear(f, a, wait) { const g = this.g; if (wait > 4) return; this.inc = this.inc.filter(b => b.f !== f); this.inc.push({ f, p: g.P, a, t0: this.now, land: this.now + wait, gl: 0 }); }
   volley(id, wait, n) { const g = this.g; this.v = { p: g.P, l: [], gone: 1, at: g.time + wait, land: this.now + wait, t0: g.time, n, id, back: 0 }; g.au.play('warn', g.P.pos); }
   toll(v) { if (v.rang || !v.p.isPlayer || this.g.time < v.at - 0.42) return; v.rang = 1; this.g.fx.ring(_a.copy(v.p.pos).setY(v.p.pos.y + 1.1), UP, 3.4, 0.55, 0.12, 0.42, HOT, 0.8); }
   // is that drum still free on this one's account? Then it is taken
