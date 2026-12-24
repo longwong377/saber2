@@ -1,4 +1,5 @@
 // The Borz. The blade is a sprung weight in your hand; everything else hangs off it.
+import { aimHelp } from './ease.js';
 import * as THREE from 'three';
 import { v3, V3, Q4, M4, clamp, lerp, damp, dampA, angDiff, smooth, rnd, segSeg, segOut, segPoint, Spring3, hex, UP, TAU } from './util.js';
 import { Rig, Mantle, cutPose, reel } from './rig.js';
@@ -52,7 +53,7 @@ export class Player {
   center(o = v3()) { return o.set(this.pos.x, this.pos.y + 1.15, this.pos.z); }
   floor(x, z) { const h = this.g.w.H(x, z); return Math.abs(this.lvl - h) > 0.25 && this.lvl > h ? this.lvl : h; }
   // the moment in which a guard is a parry. Pawing at it shrinks it to almost nothing until you stop, or land one
-  get parW() { return this.m.parry * (this.tap ? 0.22 : 1); }
+  get parW() { return this.m.parry * (this.tap ? 0.22 : 1) * (this.g.pvp ? 1 : this.g.app.set.parry || 1); }
   hook(n, ...a) { if (n === 'parry' || n === 'deflect') { this.gGood = 1; this.tap = 0; } const h = this.hooks[n]; if (h) for (const f of h) f(this, ...a); }
   on(n, f) { (this.hooks[n] || (this.hooks[n] = [])).push(f); }
   get F0() { return FORMS[this.form]; }
@@ -67,7 +68,7 @@ export class Player {
     const busy = this.cast || this.guard; this.br = clamp(this.br + (busy ? 7 : 19) * this.m.regen * dt, 0, this.maxbr); this.hook('tick', dt); this.wsong.update(dt); mstep(this, dt); if (this.starT > g.time && this.armed && !this.away) for (const b of this.bl) if (b.on && b.base) { _a.lerpVectors(b.base, b.tip, 0.2 + Math.random() * 0.8); g.fx.p(1, _a.x, _a.y, _a.z, rnd(-0.6, 0.6), rnd(0.8, 2.6), rnd(-0.6, 0.6), rnd(0.12, 0.34), 0.45, STARC); g.gfx.light(_a, STARC, 7, 1.2); }
     this.locking(dt, inp);
     // look
-    const free = this.free, sens = I.sens; const dx = inp.dx * sens, dy = inp.dy * sens; const ck = (free ? 0.38 : this.act?.k === 'drill' ? 0.6 : 1) * (this.lk ? 0.3 : 1); this.ay -= dx * ck; this.ap = clamp(this.ap - dy * ck, -1.35, 1.25); this.flick.x = damp(this.flick.x, dx / Math.max(dt, 1e-3), 16, dt); this.flick.y = damp(this.flick.y, -dy / Math.max(dt, 1e-3), 16, dt); if (free) { this.gx = clamp(this.gx + dx * 1.25, -1.25, 1.25); this.gy = clamp(this.gy - dy * 1.25, -1.1, 1.1); const l = Math.hypot(this.gx, this.gy); if (l > 1.25) { this.gx *= 1.25 / l; this.gy *= 1.25 / l; } }
+    const free = this.free, sens = I.sens; const dx = inp.dx * sens, dy = inp.dy * sens; const ck = (free ? 0.38 : this.act?.k === 'drill' ? 0.6 : 1) * (this.lk ? 0.3 : 1); this.ay -= dx * ck; this.ap = clamp(this.ap - dy * ck, -1.35, 1.25); aimHelp(this, dt, dx, dy); this.flick.x = damp(this.flick.x, dx / Math.max(dt, 1e-3), 16, dt); this.flick.y = damp(this.flick.y, -dy / Math.max(dt, 1e-3), 16, dt); if (free) { this.gx = clamp(this.gx + dx * 1.25, -1.25, 1.25); this.gy = clamp(this.gy - dy * 1.25, -1.1, 1.1); const l = Math.hypot(this.gx, this.gy); if (l > 1.25) { this.gx *= 1.25 / l; this.gy *= 1.25 / l; } }
     const cp = Math.cos(this.ap), F = this.F.set(Math.sin(this.ay) * cp, Math.sin(this.ap), Math.cos(this.ay) * cp), Rt = this.Rt.set(-Math.cos(this.ay), 0, Math.sin(this.ay)); this.U.crossVectors(Rt, F).normalize(); this.FF.set(Math.sin(this.ay), 0, Math.cos(this.ay));
     if (this.pull) { this.ay = dampA(this.ay, this.pull.a, 5, dt); this.pull.t -= dt; if (this.pull.t <= 0) this.pull = null; }
     this.aim(); this.move(dt, inp); this.weapons(dt, inp); this.powers(dt, inp, wdt); this.pose(dt); this.camera(dt); if (!this.away) this.hazardsCheck(dt); this.gT = (this.gT || 0); }

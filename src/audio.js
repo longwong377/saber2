@@ -3,7 +3,7 @@ import { clamp, rnd } from './util.js';
 import { Score, HAND } from './score.js';
 import { Airs } from './airs.js';
 // these are never dropped, however loud the field is
-const MUST = new Set(['perfect', 'parry', 'warn', 'toll', 'incoming', 'bite', 'ui', 'horn']);
+const MUST = new Set(['perfect', 'parry', 'warn', 'toll', 'incoming', 'bite', 'ui', 'horn', 'glint']);
 // what lands gets weight under it and a tail behind it
 const BODY = { cut: [150, 46, 0.5, 0.18], hit: [130, 40, 0.75, 0.2], clash: [210, 70, 0.45, 0.16], deflect: [260, 90, 0.25, 0.1], boom: [70, 22, 0.9, 0.9], thud: [95, 30, 0.7, 0.24], parry: [120, 34, 0.7, 0.35], perfect: [110, 30, 0.8, 0.5], land: [80, 32, 0.4, 0.16] };
 const TAIL = { cut: [1500, 0.1, 0.28], clash: [2600, 0.12, 0.4], boom: [420, 0.4, 1.7], thud: [500, 0.18, 0.5], hit: [800, 0.12, 0.3], shoot: [1300, 0.09, 0.45], lance: [900, 0.14, 0.7], parry: [3200, 0.1, 0.5] };
@@ -40,7 +40,7 @@ export class Audio {
   tune(r, sc) { this.root = r; this.scale = sc; }
   music(k, full = 0) { if (this.score && k) this.score.play(k, full); }
   sting(k) { this.score?.sting(k); }
-  place() { return this.on && this.c.state === 'running' ? this.score?.place() ?? null : null; }
+  place() { if (this.score) this.score.late = this.late || 0; return this.on && this.c.state === 'running' ? this.score?.place() ?? null : null; }
   // a note of your song, played by the land you learnt it in. at: when, if it is to be on the beat
   sing(i, land, k, at) { if (this.on) this.score?.sing(i, land, k, at); }
   voices(l) { if (this.on) this.score?.need(new Set(['harp', 'bell', 'horn', 'ah', ...l.map(t => HAND[t]).filter(Boolean)])); }

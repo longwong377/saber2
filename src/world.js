@@ -206,7 +206,8 @@ export class World {
   update(dt, cam) {
     this.time += dt; if (this.dirtyT.size) { for (const k of this.dirtyT) this._tile(k % TILE, (k / TILE) | 0, 64); this.dirtyT.clear(); } this.sky.update(dt, cam);
     this.phys.step(dt); this.tk_ = (this.tk_ | 0) + 1; let rag = 0;
-    for (const p of this.pieces) { if (p.dead) continue; p.age += dt; p.v0.copy(p.v); if (p.b) { const t = p.b.translation(), q = p.b.rotation(), v = p.b.linvel(); p.pos.set(t.x, t.y, t.z); p.q.set(q.x, q.y, q.z, q.w); p.v.set(v.x, v.y, v.z); if (p.thrown > 0) p.thrown -= dt; p.still = p.v.lengthSq() < 0.12 ? p.still + dt : 0; if (p.pos.y < -60) { this.remove(p); continue; } if (((p.id + this.tk_) & 15) === 0) this.settle(p); }
+    for (const p of this.pieces) { if (p.dead) continue; p.age += dt; p.v0.copy(p.v); if (p.b) { const zz = p.b.isSleeping(); if (!zz || !p.zz) { const t = p.b.translation(), q = p.b.rotation(), v = p.b.linvel(); p.pos.set(t.x, t.y, t.z); p.q.set(q.x, q.y, q.z, q.w); p.v.set(v.x, v.y, v.z); } p.zz = zz; // what lies still is not asked again
+      if (p.thrown > 0) p.thrown -= dt; p.still = p.v.lengthSq() < 0.12 ? p.still + dt : 0; if (p.pos.y < -60) { this.remove(p); continue; } if (((p.id + this.tk_) & 15) === 0) this.settle(p); }
       for (const q of p.parts) if (q.heat > 0) q.heat = Math.max(0, q.heat - dt * 0.16); if (p.age > p.life - 1.2) { p.dis = clamp((p.age - p.life + 1.2) / 1.2); if (p.dis >= 1) this.remove(p); } if (p.rag) rag++; }
     if (this.pieces.some(p => p.dead)) this.pieces = this.pieces.filter(p => !p.dead); if (rag > 170) { let k = rag - 170; for (const p of this.pieces) if (p.rag && k > 0 && p.life > p.age + 1.3) { p.life = p.age + 1.2; k--; } }
     for (const s of this.statics) if (s.heat > 0) { s.heat = Math.max(0, s.heat - dt * 0.12); this.dirty = true; }
