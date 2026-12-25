@@ -37,14 +37,19 @@ jobs:
       - run: npm ci
       - run: npm run game
       - run: npx electron-builder --publish never
+      # once as a player would start it (these machines have Microsoft's own software card), once on the other renderer
       - name: start it (Windows)
         if: runner.os == 'Windows'
+        run: WOLF_CHECK=1 timeout 700 ./out/win-unpacked/wolfnote.exe | cat
+      - name: start it (Windows, software)
+        if: runner.os == 'Windows' && !cancelled()
         run: WOLF_CHECK=1 timeout 700 ./out/win-unpacked/wolfnote.exe $FLAGS | cat
+      # a Mac has no software renderer: it runs on its own Metal
       - name: start it (Mac)
         if: runner.os == 'macOS'
         run: |
           APP=$(ls -d out/mac*/*.app | head -1)
-          WOLF_CHECK=1 perl -e 'alarm 700; exec @ARGV' "$APP/Contents/MacOS/$(ls "$APP/Contents/MacOS" | head -1)" $FLAGS
+          WOLF_CHECK=1 perl -e 'alarm 700; exec @ARGV' "$APP/Contents/MacOS/$(ls "$APP/Contents/MacOS" | head -1)" --ignore-gpu-blocklist
       - name: start it (Linux)
         if: runner.os == 'Linux'
         run: WOLF_CHECK=1 timeout 700 xvfb-run -a -s "-screen 0 1280x720x24" ./out/linux-unpacked/wolfnote $FLAGS
