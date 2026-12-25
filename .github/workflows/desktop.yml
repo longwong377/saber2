@@ -3,8 +3,8 @@ name: desktop
 
 on:
   push:
-    branches: ['claude/**']
-    paths: ['desktop/**', '.github/workflows/desktop.yml', 'tools/pack.mjs']
+    branches: ['claude/lightsaber-combat-game-lxw391']
+    paths: ['desktop/**', 'src/**', 'vendor/**', 'assets/**', '.github/workflows/desktop.yml', 'tools/pack.mjs', 'tools/cut.mjs']
   workflow_dispatch:
 
 permissions:
@@ -21,7 +21,7 @@ jobs:
       matrix:
         os: [windows-latest, macos-latest, ubuntu-latest]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
+    timeout-minutes: 60
     defaults:
       run:
         shell: bash
@@ -36,6 +36,13 @@ jobs:
           node-version: '22'
       - run: npm ci
       - run: npm run game
+      - uses: actions/cache@v4
+        with:
+          path: desktop/app/cut
+          key: cut-${{ matrix.os }}-${{ github.sha }}
+          restore-keys: cut-${{ matrix.os }}-
+      - run: npm run cut
+        timeout-minutes: 30
       - run: npx electron-builder --publish never
       # once as a player would start it (these machines have Microsoft's own software card), once on the other renderer
       - name: start it (Windows)

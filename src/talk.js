@@ -34,6 +34,24 @@ const EV = {
   bow: { old: ['They bowed first? Then somebody taught them properly. I wonder which of us.'] },
   star: { smith: ['That fell out of the sky, and you hit people with it. Fine. Good.'] },
   trader: { trader: ['That was my cousin with the cart. He is a thief. What did he charge you? I would have charged you more.'] },
+  singer_h: { cook: ['They stopped her? In the middle of it? No. Do not tell me how it went. I would only hum it.'], old: ['A song that is cut off is not finished. Somebody has to carry the rest. You, I think.'] },
+  singer_l: { cook: ['There was somebody SINGING out there, and you walked past?'] },
+  tired_h: { old: ['They had put them down. You knew that. I will not say it twice.'], medic: ['I washed your sleeves. Then I washed them again.'] },
+  tired_l: { old: ['There were some sitting by the road with their pikes in the grass. You left them sitting. That is something.'] },
+  cup_l: { trader: ['You saw a full cup, and you did not drink it. You are growing up. It is terrible for business.'] },
+  doe_h: { cook: ['It did not wait for you? They never do. My mother ran.'] },
+  doe_l: { old: ['Something white was looking at you, and you had a fight to get to. There will be another one. I have seen two.'] },
+  star_h: { smith: ['It fell out of the sky, and you let THEM have it? That was good iron.'] },
+  bow_h: { old: ['They came to ask you nicely, and you hit them first. I did that once. I was wrong as well.'] },
+  trader_l: { trader: ['My cousin says that you walked straight past his cart. I have never been so proud.'] },
+  grave: { old: ['You stood a while at those stones. Nobody does. I think they told each other about it.'], medic: ['Somebody thanked me in a dream, for a kindness I never did. I think it was meant for you.'] },
+  grave_l: { old: ['You passed some stones on the road. It is all right. They are not in a hurry.'] },
+  wager: { trader: ['You made the drum PAY? It owes me for a mule!'], smith: ['All of them, in the time it takes to heat a nail. I would have liked to hear that.'] },
+  wager_h: { trader: ['The drum was right, was it? It is always right. It will ask you again, you know. It has a very good memory for a drum.'] },
+  asleep: { cook: ['You took it from UNDER him? And he went on snoring? What do you suppose he was dreaming about?'] },
+  asleep_h: { medic: ['You woke him up. I can see that you woke him up. It goes all the way down your back.'] },
+  late: { medic: ['You brought me one with a pulse. That is the kind of present I like.'], old: ['You were late, and you went anyway. Most people only do the first half.'] },
+  late_h: { old: ['You came late, and then it was too late. It happens. It still happens to me, most nights.'] },
   a1: { trader: ['There is a Duke sitting on my stool. He says I have something of his. I found the jar. He sneezed. He cried. I gave him his money back. I feel ill.'], medic: ['He has a cold now, your Duke. He is delighted about it.'] },
   a3: { old: ['It has eaten my blanket. It is the same goat.'], cook: ['It looked at me. That goat looked at me as if I owed it something. I gave it a turnip. I think I did owe it something.'] },
   a5: { cook: ['Two bowls. TWO BOWLS. Do not speak to me, I am counting them.'], smith: ['He has not stopped talking since she came in. He has not stopped. She just sits there and hums. It is unbearable. Do not tell them I said it was nice.'], medic: ['I told her he waited. She said she knew. She could hear him from there.'] },
@@ -55,7 +73,7 @@ export function facts(g, r, won, T) {
   const l = [], n = g?.mode?.node || {}, w = r.winter || 0; T.streak = !won && r.stage < 3 ? (T.streak || 0) + 1 : 0;
   if (T.came_) { l.push('a' + T.came_); T.came_ = 0; }
   if (!won && n.o === 'duel') l.push('near'); if (!won && n.o === 'giant') l.push('fellbig'); if (!won && n.o === 'rival') l.push('rival');
-  if (T.streak > 2) l.push('streak'); if (r.gk) l.push('beat_' + r.gk); if (r.rvb) l.push('rvbeat'); for (const k of [...(r.met_ || [])].reverse()) if (EV[k]) l.push(k); if (r.paid) l.push('stood'); if (r.mercy) l.push(r.mercy); if (n.o === 'duel' && n.fin && n.fin !== 'baton') l.push('f' + n.fin); if (r.stage > 4 && EV[r.shp]) l.push(r.shp); if (r.vow_) l.push('vow'); { const b = (r.vows || []).includes('barehand') ? 'bare' : 'b' + (r.form || g?.P?.form || ''); if (EV[b] && r.stage > 2) l.push(b); } if (w) l.push('winter'); return l;
+  if (T.streak > 2) l.push('streak'); if (r.gk) l.push('beat_' + r.gk); if (r.rvb) l.push('rvbeat'); for (const k of [...(r.met_ || [])].reverse()) { const how = r.roads?.[k], q = how === 'done' ? k : how === 'hurt' ? k + '_h' : how === 'left' ? k + '_l' : ''; if (EV[q]) l.push(q); } if (r.paid) l.push('stood'); if (r.mercy) l.push(r.mercy); if (n.o === 'duel' && n.fin && n.fin !== 'baton') l.push('f' + n.fin); if (r.stage > 4 && EV[r.shp]) l.push(r.shp); if (r.vow_) l.push('vow'); { const b = (r.vows || []).includes('barehand') ? 'bare' : 'b' + (r.form || g?.P?.form || ''); if (EV[b] && r.stage > 2) l.push(b); } if (w) l.push('winter'); return l;
 }
 export function onFact(T, k) { const U = T.used ||= {}; for (const f of T.last?.f || []) { const q = EV[f]?.[k]; if (!q) continue; const i = U[f + k] || 0; if (i < q.length) return [q[i], f + k, i + 1]; } return null; }
 export function onIdle(T, k) { const U = T.used ||= {}, i = U['i' + k] || 0, q = IDLE[k]; return q && i < q.length ? [q[i], 'i' + k, i + 1] : null; }

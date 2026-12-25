@@ -40,7 +40,7 @@ export class Threat {
     this.a = on ? Math.min(1, this.a + dt * 9) : Math.max(0, this.a - dt * 7); if (this.a > 0.01 && this.k !== undefined && !p.mount) this.lay(p.pos.x, p.pos.z, R0, R0 - 0.2, R0 + 1.02, this.red, on ? this.k : 1, this.a, on ? Math.max(0, this.left) : 0.05, this.face);
     let n = 0; for (const q of L) { if (q.left > SEE || n > 2) break; n++; const k = clamp(1 - q.left / SEE); for (const f of q.all || [q.f]) { if (f.flash > 0.45) continue; this.lit.push([f, f.flash]); f.flash = (q.red ? 4 : 2) + 0.15 + 0.8 * k; } }
     if (lk && !(lk.flash > 0.02)) { this.lit.push([lk, lk.flash]); lk.flash = -1; } // a thin line round the one you hold in your eye
-    for (const h of g.hazards) { if (h.team !== 1 && h.team !== 9) continue; h.T ??= Math.max(0.3, h.t); if (h.p.distanceToSquared(p.pos) > 3600) continue; this.lay(h.p.x, h.p.z, h.r, 0, h.r * 1.12 + 0.3, h.gold ? 4 : h.team === 9 && h.v ? 3 : 2, clamp(1 - h.t / h.T), smooth(0, 0.15, h.T - h.t), h.t, 0); }
+    for (const h of g.hazards) { if (h.team !== 1 && h.team !== 9 && h.team !== 0) continue; h.T ??= Math.max(0.3, h.t); const q = h.p.distanceToSquared(p.pos); if (q > 3600 || h.team === 0 && q > (h.r + 7) ** 2) continue; this.lay(h.p.x, h.p.z, h.r, 0, h.r * 1.12 + 0.3, h.gold ? 4 : h.team === 9 && h.v ? 3 : 2, clamp(1 - h.t / h.T), smooth(0, 0.15, h.T - h.t), h.t, 0); }
     this.end(); }
   // the light on them is only for the picture
   after() { for (const [f, v] of this.lit) if (f.flash > 1.5 || f.flash < 0) f.flash = v; this.lit.length = 0; }

@@ -4,6 +4,7 @@ import { shapeA } from './shapes.js';
 import { Mantle } from './rig.js';
 import { whole, BOD } from './look.js';
 import { hashStr } from './util.js';
+import { yours, inYours } from './pack.js';
 
 const ROLE = { fang: { top: ['tunic', 'bind', 'harness'], arm: ['ribs', 'lam', 'none'], legs: ['wraps', 'loose'], boots: ['wraps', 'fur'], belt: ['rope', 'wide'], br: 0, mu: 0.4, be: -0.2 }, thorn: { top: ['coat', 'vest'], arm: ['quill', 'none', 'none'], legs: ['hide', 'loose'], boots: ['tall', 'fur'], belt: ['wide', 'chain'], br: -0.3, mu: -0.2, be: -0.3 }, wall: { top: ['mail', 'quilt'], arm: ['bell', 'bark', 'scale'], legs: ['hide', 'wraps'], boots: ['plate', 'fur'], belt: ['buckle'], br: 0.8, mu: 0.7, be: 0.45 }, mender: { top: ['quilt', 'tunic'], arm: ['none'], legs: ['loose'], boots: ['wraps', 'tall'], belt: ['rope', 'wide'], br: -0.2, mu: -0.3, be: 0.2 }, horn: { top: ['quilt', 'vest', 'coat'], arm: ['antler', 'lam'], legs: ['hide'], boots: ['tall'], belt: ['bones', 'buckle'], br: 0.4, mu: 0.2, be: 0.5 } };
 const HEAD = { headHound: 'wolf', headHelm: 'iron', headFace: 'none', headWrap: 'half' };
@@ -26,6 +27,7 @@ export function lookOf(m, key) {
   if (key && KEEP[key]) return keeper(key, base);
   return whole({ ...base, kin: h % 100 < 74 ? 'hearth' : p(['toll', 'hart', 'mend', 'knot'], 2), feat: h % 3, face: h % 10, hair: p(w ? ['braid', 'long', 'bob', 'tail', 'twin', 'knot', 'side', 'locks'] : ['crop', 'sweep', 'locks', 'none', 'curl', 'side', 'knot', 'mane'], 4), beard: w ? 'none' : p(['none', 'stub', 'short', 'full', 'tache', 'none', 'chin', 'braid'], 5), mask: HEAD[c.mask] || 'sworn', top: p(R.top, 6), legs: p(R.legs, 2), boots: p(R.boots, 3), belt: p(R.belt, 1), sash: p(['none', 'cross', 'none', 'none'], 5), chest: a, shoulder: a, bracer: p([a, 'none'], 2), greave: 'none', trophy: (m.kills || 0) > 30 ? p(['masks', 'teeth', 'skull'], 2) : 'none', mark: p(['none', 'bar', 'none', 'stripe', 'tears', 'none', 'half', 'spots'], 6), paint: c.cape, scar: p(['none', 'cheek', 'none', 'eye', 'brow', 'none'], 4), eyes: p(['#6a3a20', '#2f5d50', '#3b3f78', '#8a5a34', '#5f8f86'], 3), br: R.br + 0.3 * f(1), mu: R.mu + 0.3 * f(2), be: R.be + 0.35 * f(3), fe: w ? 0.55 + 0.2 * f(4) : 0, age: Math.max(0, 0.35 + 0.5 * f(5)), jaw: (w ? -0.3 : 0.2) + 0.4 * f(6), cheek: 0.6 * f(2), nose: 0.7 * f(3), brow: 0.6 * f(4), lips: 0.6 * f(5), ears: 0.6 * f(6) });
 }
+const inPack = (l, y) => ({ ...l, sash: 'cross', sashC: y.hot, paint: y.hot });
 // nothing hangs off these: the pack keep the light cape they always had
 const bare = { hood: null, cape: null, skirt: null, set() {}, paint() {}, show() {}, reset() {} };
 const free = []; let next = 0; const MAX = 34;
@@ -33,7 +35,7 @@ const free = []; let next = 0; const MAX = 34;
 export function readyCamp(app) { let p = Promise.resolve(); const one = (l) => { p = p.then(() => Promise.all([warm(l), far(l)])).then(() => trim(app.gfx, l)).catch(() => {}); }; for (const k in KEEP) one(keeper(k, {})); const q = p; if (app.save.taught) for (const m of app.save.pack.men.slice(0, MAX)) one(lookOf(m)); return q; }
 const far = (l) => Promise.all(needs(l).map(n => shapeA(n, 1)));
 export function wear(f, key) {
-  const g = f.g; if (g.gfx.quality === 'low' || g.war || f.team || f.dead) return; const l = lookOf(f.man, key), sig = JSON.stringify(l); if (f.wsig === sig) return; f.wsig = sig;
+  const g = f.g; if (g.gfx.quality === 'low' || g.war || f.team || f.dead) return; const y = key ? null : yours(g), l = y ? inPack(lookOf({ ...f.man, c: inYours(f.man.c, y) }, key), y) : lookOf(f.man, key), sig = JSON.stringify(l); if (f.wsig === sig) return; f.wsig = sig;
   const go = () => Promise.all([warm(l), far(l)]).then(() => trim(G, l)), hold = !g.app?.save?.taught, G = g.gfx, on = () => { G.soon--; }; G.soon = (G.soon || 0) + 1; // the one who teaches is dressed first
   (hold || !key ? new Promise(ok => setTimeout(ok, hold ? 4000 : G.hurry ? 0 : 500)).then(go) : go()).then(() => { if (f.dead || f.gone_ || f.wsig !== sig || !f.rig) return; let o = f.fit; if (!o) { const s = free.pop() ?? (next < MAX ? next++ : -1); if (s < 0) return; const mt = key ? new Mantle(g.gfx, f.rows.c) : bare; o = new Outfit(g.gfx, 'w' + s, f.rig, mt); o.slot_ = s; f.fit = o; f.shed = () => { if (!f.fit) return; f.fit.dispose(); if (mt !== bare) for (const k of ['hood', 'cape', 'skirt']) mt[k]?.dispose(); free.push(s); f.fit = null; f.wsig = null; }; if (key && f.cape) { f.cape.dispose(); f.cape = null; f.nocape = 1; } }
     o.set(l, key ? {} : { noHood: true }); o.sew(false, g.camp ? 10 : 4.4); f.rig.k = f.k * (l[BOD]?.k || 1); f.rig.first = true; }).catch(e => console.warn('wear', e.message)).then(on); }

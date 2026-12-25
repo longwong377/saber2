@@ -40,7 +40,7 @@ export function ridge2(x, y, oct = 4, s = 0) { let a = 0.5, r = 0; for (let i = 
 export function noise3(x, y, z, s = 0) { const zi = Math.floor(z); let w = z - zi; w = w * w * (3 - 2 * w); return lerp(noise2(x, y, s + zi * 57), noise2(x, y, s + (zi + 1) * 57), w); }
 
 // Closest points between segments p1q1 and p2q2. Returns distance; sets out.s / out.t.
-export const segOut = { s: 0, t: 0 };
+export const segOut = { s: 0.5, t: 0.5 };
 const _d1 = v3(), _d2 = v3(), _r = v3();
 export function segSeg(p1, q1, p2, q2) {
   _d1.subVectors(q1, p1); _d2.subVectors(q2, p2); _r.subVectors(p1, p2);

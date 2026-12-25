@@ -1,6 +1,6 @@
-// Shapes that came cut already, in files next to the desktop game. tools/cut.mjs makes them. A page on the web has none, and carves its own.
+// Shapes that came cut already. tools/cut.mjs makes them. The desktop game has them on its disk; a page on the web asks for the ones it wants (tools/cutweb.mjs). Whatever is not there is carved.
 // Two lists and two heaps: cut/shapes for the game's own shapes, cut/bodies for the pieces of people. The heaps are squeezed; desktop/main.cjs opens them on the way here.
-const at = () => globalThis.WOLF_CUT || (globalThis.DESK?.cut ? 'cut/' : ''), LISTS = {}, bytes = async (f) => { const r = await fetch(at() + f); if (!r.ok) throw new Error('no ' + f); return new Uint8Array(await r.arrayBuffer()); };
+const at = () => globalThis.DESK?.cut ? 'cut/' : '', LISTS = {}, bytes = async (f) => { const r = await fetch(at() + f); if (!r.ok) throw new Error('no ' + f); return new Uint8Array(await r.arrayBuffer()); };
 const list = (n) => LISTS[n] ||= (async () => { try { const r = at() && await fetch(at() + n + '.json'); return r && r.ok ? await r.json() : null; } catch { return null; } })();
 // How a shape is written. Triangles: each leans on an edge of one of the last thirty-odd, so most of them are one small number. Corners are named in the order they come up.
 // Then for every corner each number as its distance from what the edge it leans on would make it: place (3), which way it faces (2, on an unfolded eight-sided die), what it is made of (4), shade (2).
@@ -16,5 +16,14 @@ export function open(m, u, p) { const [n, t, x, w, sq, lx, ly, lz, st] = m, I = 
   return { i: I, position: [P, 3], normal: [N, 3], slotW: [W, 4], ao: [O, 2] }; }
 // every shape in the game, under the same name and mark as on the browser's own shelf
 export async function shapes() { const l = await list('shapes'); if (!l) return null; try { const u = await bytes('shapes.br'), out = {}; let p = 0; for (const [n, k, a, b] of l) { const pa = p, pb = p + size(a); p = pb + size(b); out[n] = { k, get a() { return open(a, u, pa); }, get b() { return open(b, u, pb); } }; } return p === u.length ? out : null; } catch { return null; } }
+// ---- on the web: pieces of one long file. Those that lie close together and are wanted at the same time come in one go
+export const web = () => !globalThis.DESK && globalThis.WOLF_CUT || ''; let WL = null, ask = null, busy = 0; const line = [];
+const wlist = () => WL ||= (async () => { try { if (!web() || typeof DecompressionStream === 'undefined') return null; const r = await fetch(web() + 'list.json'); return r.ok ? await r.json() : null; } catch { return null; } })();
+const loose = async (z) => new Uint8Array(await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+const run = () => { ask = null; line.sort((a, b) => a.p - b.p); while (line.length && busy < 6) { const l = [line.shift()]; let e = l[0].p + l[0].n; while (line.length && line[0].p - e < 40000 && line[0].p + line[0].n - l[0].p < 3e6) { const q = line.shift(); l.push(q); e = Math.max(e, q.p + q.n); } busy++; const p0 = l[0].p, go = async (n) => { try { const r = await fetch(web() + 'all.bin', { headers: { range: `bytes=${p0}-${e - 1}` } }); if (r.status !== 206) throw new Error('it came whole: ' + r.status); const b = new Uint8Array(await r.arrayBuffer()); if (b.length !== e - p0) throw new Error('short'); for (const q of l) loose(b.subarray(q.p - p0, q.p - p0 + q.n)).then(q.ok, q.no); } catch (x) { if (n) return go(n - 1); for (const q of l) q.no(x); } }; go(1).finally(() => { busy--; if (line.length && !ask) run(); }); } };
+const get = (p, n) => new Promise((ok, no) => { line.push({ p, n, ok, no }); ask ||= setTimeout(run, 4); });
+// one of the game's own shapes, both sizes of it: { k, a, b }, or nothing
+export async function one(n) { const q = (await wlist())?.s[n]; if (!q) return null; try { const [k, a, b, p, l] = q, u = await get(p, l); return { k, a: open(a, u, 0), b: open(b, u, size(a)) }; } catch { return null; } }
+const limb = async (k) => { const q = (await wlist())?.b[k]; if (!q) return null; try { return { t: q[0], g: open(q[1], await get(q[2], q[3]), 0) }; } catch { return null; } };
 // one piece of a body: { t, g }, or nothing
-export async function piece(k) { const q = (await list('bodies'))?.[k]; if (!q) return null; try { return { t: q[0], g: open(q[1], await bytes(`bodies.br?${q[2]},${q[3]}`), 0) }; } catch { return null; } }
+export async function piece(k) { if (web()) return limb(k); const q = (await list('bodies'))?.[k]; if (!q) return null; try { return { t: q[0], g: open(q[1], await bytes(`bodies.br?${q[2]},${q[3]}`), 0) }; } catch { return null; } }

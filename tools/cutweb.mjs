@@ -1,0 +1,8 @@
+// The shapes that came cut (tools/cut.mjs), laid out for the web: one long file, every shape squeezed by itself, so a page can ask for just the ones it needs.
+//   node --import ./tools/lab-hook.mjs tools/cutweb.mjs <where cut.mjs wrote> <folder>   prints the name of the folder it made in there
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'; import { join } from 'node:path'; import { brotliDecompressSync, deflateRawSync } from 'node:zlib'; import { createHash } from 'node:crypto';
+const { size } = await import('../src/readycut.js'), [, , IN, OUT] = process.argv, js = (n) => JSON.parse(readFileSync(join(IN, n + '.json'))), br = (n) => readFileSync(join(IN, n + '.br')), out = [], list = { s: {}, b: {} }; let at = 0;
+const put = (b) => { const z = deflateRawSync(b, { level: 9 }), p = at; out.push(z); at += z.length; return [p, z.length]; };
+{ const u = brotliDecompressSync(br('shapes')); let p = 0; for (const [n, k, a, b] of js('shapes')) { const l = size(a) + size(b); list.s[n] = [k, a, b, ...put(u.subarray(p, p + l))]; p += l; } if (p !== u.length) throw new Error('the heap and its list do not agree'); }
+{ const u = br('bodies'), l = js('bodies'); for (const k in l) { const [t, m, p, n] = l[k]; list.b[k] = [t, m, ...put(brotliDecompressSync(u.subarray(p, p + n)))]; } }
+const body = Buffer.concat(out), head = JSON.stringify(list), name = createHash('sha256').update(head).update(body).digest('hex').slice(0, 10), dir = join(OUT, name); mkdirSync(dir, { recursive: true }); writeFileSync(join(dir, 'list.json'), head); writeFileSync(join(dir, 'all.bin'), body); console.error(`${dir}  ${(body.length / 1e6).toFixed(1)} MB`); console.log(name); process.exit(0);

@@ -1,0 +1,10 @@
+# the same on every machine: Windows would put its own line ends in
+* text=auto eol=lf
+*.png binary
+*.webp binary
+*.mp3 binary
+*.woff2 binary
+*.wasm binary
+*.br binary
+*.bin binary
+*.ico binary

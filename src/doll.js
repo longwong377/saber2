@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { v3 } from './util.js';
 import { palette } from './gfx.js';
 import { M } from './models.js';
-import { Rig, Mantle } from './rig.js';
+import { Rig, Mantle, Stand } from './rig.js';
 import { Outfit, hiltName } from './fit.js';
 import { shape } from './shapes.js';
 import { studio } from './studio.js';
@@ -17,7 +17,7 @@ const DRY = { dry: 1 }, noScene = { scene: { add() {}, remove() {} }, shadowScen
 let bar = null; const rod = () => bar || (bar = (() => { const g = new THREE.CylinderGeometry(1, 1, 1, 7, 1).rotateX(Math.PI / 2).translate(0, 0, 0.5), n = g.attributes.position.count, w = new Float32Array(n * 4), a = new Float32Array(n * 2); for (let i = 0; i < n; i++) { w[i * 4] = 1; a[i * 2] = 1; } g.setAttribute('slotW', new THREE.BufferAttribute(w, 4)); g.setAttribute('ao', new THREE.BufferAttribute(a, 2)); return g; })());
 export class Doll {
   constructor(gfx) { this.st = studio(gfx); this.items = []; const to = { push: (g, e, row) => { this.items.push({ g, m: new THREE.Matrix4().fromArray(e), row }); } }; this.rig = new Rig('hero', 1); this.mantle = new Mantle(noScene, 0); this.fit = new Outfit(null, 'doll', this.rig, this.mantle, to); this.fit.lv = 2; const s = () => ({ hand: { p: v3() }, dir: { p: v3(0, 1, 0) } });
-    this.P = { look: {}, g: { app: { state: 'menu' } }, pos: v3(), vel: v3(), yaw: 0, rig: this.rig, fit: this.fit, bl: [s(), s()], m: { reach: 1 }, armed: true, grounded: true, F0: FORMS.fang }; this.o = { pos: this.P.pos, vel: ZERO, H: FLAT, handL: v3(), handR: v3(), gripL: v3(), gripR: v3(), look: v3(0, 0, 1) }; }
+    this.P = { look: {}, g: { app: { state: 'menu' } }, pos: v3(), vel: v3(), yaw: 0, rig: this.rig, fit: this.fit, bl: [s(), s()], m: { reach: 1 }, armed: true, grounded: true, F0: FORMS.fang }; this.o = new Stand(this.P.pos, ZERO, FLAT); this.o.look.z = 1; }
   // stand: a stance, or nothing for arms at the sides
   pose(l, stand) { const P = this.P, o = this.o, rig = this.rig; P.look = { stance: stand || 'ready' }; P.F0 = FORMS[l.form]; P.stW = stand && stand !== 'ready' ? 1 : 0; rig.first = true; rig.crouch = 0; rig.ph = 0; for (let i = 0; i < 14; i++) { Object.assign(o, { yaw: 0, grounded: true, stance: 0.62, crouch: 0, kneel: 0, chestYaw: 0, chestPitch: 0, chestRoll: 0, flip: 0, sink: 0 }); o.look.set(0, 0, 1); const b = P.bl[0]; b.hand.p.set(-0.12, 1.02 * rig.k, 0.36); b.dir.p.set(0.35, 0.86, 0.36).normalize(); P.bl[1].hand.p.set(0.2, 1.02 * rig.k, 0.34); P.bl[1].dir.p.set(0.1, 0.9, 0.42).normalize(); stance(P, o, 0.05, false); const D = b.dir.p; o.gripR.copy(D); o.gripL.copy(D); const hl = v3(), hr = v3().copy(b.hand.p); if (P.F0.dual) { hl.copy(P.bl[1].hand.p); o.gripL.copy(P.bl[1].dir.p); } else hl.copy(hr).addScaledVector(D, -0.12); o.handL = stand ? hl : null; o.handR = stand ? hr : null; if (stand) hands(P, o); else { o.gripL = v3(0, 0, 1); o.gripR = v3(0, 0, 1); } rig.solve(0.05, o); if (stand) legs(P); } if (!stand) this.fit.openL = this.fit.openR = true; }
   hold(l, items) { const P = this.P, R = this.fit.rows, m = new THREE.Matrix4(), put = (p, D) => { const S = v3(1, 0, 0).addScaledVector(D, -D.x).normalize(), Y = v3().crossVectors(D, S).normalize(); m.makeBasis(S, Y, D).setPosition(p); items.push(...this.blade(l, m, R.W)); }; put(P.bl[0].hand.p, P.bl[0].dir.p); if (P.F0.dual) put(P.bl[1].hand.p, P.bl[1].dir.p); }

@@ -178,6 +178,8 @@ export class World {
   spill(x, z, r, k = 1) { if (this.strokes.length < 512) this.strokes.push([x, z, x, z, -r, k, 0, 0]); } // gold on the ground; in the fen, a hush
   land(x, z) { const u = (x / SIZE + 0.5) * N, v = (z / SIZE + 0.5) * N; if (u < 0 || v < 0 || u >= N || v >= N) return this.raw(x, z); const i = u | 0, j = v | 0, a = u - i, b = v - j, o = i + j * (N + 1), h = this.hs; return (h[o] * (1 - a) + h[o + 1] * a) * (1 - b) + (h[o + N + 1] * (1 - a) + h[o + N + 2] * a) * b; }
   Nrm(x, z, out = v3()) { const e = 0.8; return out.set(this.H(x - e, z) - this.H(x + e, z), 2 * e, this.H(x, z - e) - this.H(x, z + e)).normalize(); }
+  // the ground itself, whatever lies across it, asked the same way
+  bare(q) { if (!this.decks.length) this.at(q); else q[2] = this.land(q[0], q[1]) + (this.nd ? this.dent(q[0], q[1]) : 0); }
   // surf() for whoever asks a hundred times a frame: q[0], q[1] is where, q[2] the answer, q[3] the ground without the water
   surfAt(q) { this.at(q); const h = q[2], wa = this.t.water; q[3] = h; q[2] = wa !== undefined && wa > h ? wa : h; }
   // H(), for the same crowd: q[0], q[1] is where, q[2] the answer. Not one number has to be wrapped up to be handed over

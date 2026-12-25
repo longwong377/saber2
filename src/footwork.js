@@ -23,10 +23,13 @@ export const step = (form, n, last) => { const l = STEPS[form] || STEPS.fang; re
 export const first = (S, l, r, F, go) => { const front = (l.x - r.x) * F.x + (l.z - r.z) * F.z > 0 ? 0 : 1; return S.m === 'swap' || go ? 1 - front : front; };
 // the feet of a blow. a: { w, h } when it strikes, in parts of itself. big: the last of a run
 const OUT = [0, 0, 0, 0];
-export const stepIn = (a, q, blade) => { OUT[0] = a.w - 0.12; OUT[1] = a.w + 0.07; OUT[2] = a.h - 0.03; OUT[3] = Math.min(0.99, a.h + 0.17); return { id: a.id ?? 1, q, dur: a.dur, heavy: true, a: OUT, st: !blade ? FOE.blow : a.thr || a.dur > 0.95 ? FOE.big : FOE.cut }; };
+export const stepIn = (a, q, blade) => { OUT[0] = a.w - 0.12; OUT[1] = a.w + 0.07; OUT[2] = a.h - 0.03; OUT[3] = Math.min(0.99, a.h + 0.17); return new Step(a.id ?? 1, q, a.dur, true, OUT, !blade ? FOE.blow : a.thr || a.dur > 0.95 ? FOE.big : FOE.cut, 0, 0, false); };
+
+// a blow as the legs know it. Every number is there from birth, as a number that is not whole, or the machine has to learn each new sort of blow again
+export class Step { constructor(id, q, dur, heavy, a, st, go, lt, spin) { this.id = ''; this.q = this.dur = this.lt = 0.5; this.id = id; this.q = q; this.dur = dur; this.heavy = heavy; this.a = a; this.st = st; this.go = go; this.lt = lt; this.spin = spin; } }
 
 // one foot of the two, for one moment of a blow. Everything is worked out in the open: this runs for whoever is fighting
-export function tread(rig, i, sg, f, o, W, F, Rt, PF, PR, v, sp, piv, dt) { const k = rig.k, S = W.st || FOE.blow, A = W.a || S.a, lead = rig.swL === i, q = W.q, P = f.p, x0 = o.pos.x, z0 = o.pos.z, lo = S.drag && !W.go; let a0 = lead ? A[0] : lo ? A[2] : W.go ? 0.42 : A[2], a1 = lead ? A[1] : lo ? A[3] : W.go ? 0.82 : A[3];
+export function tread(rig, i, sg, f, o, W, F, Rt, PF, PR, v, piv, dt) { const sp = Math.sqrt(v.x * v.x + v.z * v.z), k = rig.k, S = W.st || FOE.blow, A = W.a || S.a, lead = rig.swL === i, q = W.q, P = f.p, x0 = o.pos.x, z0 = o.pos.z, lo = S.drag && !W.go; let a0 = lead ? A[0] : lo ? A[2] : W.go ? 0.42 : A[2], a1 = lead ? A[1] : lo ? A[3] : W.go ? 0.82 : A[3];
   // the body is leaving it behind: it goes now, not when it was meant to
   if (!piv && !lead && !f.mv && q < a0 && (P.x - x0) ** 2 + (P.z - z0) ** 2 > 0.8 * k * k) f.es = q + 1e-4; if (f.es && !lead) { a0 = f.es; a1 = Math.min(0.97, Math.max(a0 + 0.3, A[1] + 0.12)); } let t = (q - a0) / (a1 - a0); t = t < 0 ? 0 : t > 1 ? 1 : t; f.t = 1;
   // round on one foot: the lead one stays where it is and turns, the other is carried by the hips and put down when they stop

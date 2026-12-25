@@ -10,6 +10,12 @@ grep -rlE "\.\./(vendor|assets)/" "$b/src" | xargs -r sed -i -E "s#\.\./(vendor|
 if [ "${4:-}" = front ]; then
   cp -r "$tree/vendor" "$out/"; cp -r "$tree/assets/fonts" "$out/assets/"; cp "$tree/assets/menu/wolfnote.webp" "$out/assets/menu/"
   sed "s#\./src/#./b/$ver/src/#g" "$tree/index.play.html" > "$out/index.html"
+  # shapes that came cut (tools/cutweb.mjs), if there are any: the page asks for the ones it needs instead of carving them
+  if [ -n "${CUT:-}" ] && [ -d "$CUT" ]; then
+    n=$(ls "$CUT" | head -1); mkdir -p "$out/cut"; cp -r "$CUT/$n" "$out/cut/"
+    sed -i "s#<script type=\"module\" src=#<script>globalThis.WOLF_CUT = './cut/$n/';</script>\n&#" "$out/index.html"
+    grep -q WOLF_CUT "$out/index.html"
+  fi
   # a page someone already has open from before builds had folders
   cp -r "$tree/src" "$out/"
 fi

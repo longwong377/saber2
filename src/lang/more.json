@@ -72,7 +72,7 @@
 "Friends",
 "{0} x{1}"
 ],
-"not": [
+"not": ["it came whole: {0}", 
 "The",
 "SL",
 "Escape",
@@ -126,7 +126,7 @@
 "no peer library",
 "BCDFGHKLMNPRSTVWZ",
 "AEIOU",
-"Tova Bram Isk Maren Oro Dell Sura Venn Kasha Hob Lio Petra Anzor Wick Yara Tam Rusk Nadi Corin Bex Olm Zara Fenn Ilsa Dov Marta Qui Rook Sel Umma Jorn Aset Keld Mira Pav Tarn Vika Loam Eshe Grit Hale Ondra Baru Cass Thane Nell Ruda Imre Sook Wren Aldo Fitch Lune Ode Karst Mossa Teo Brisk Yann Dara Elk Noor Stig Ova",
+"Tova Bram Isk Maro Oro Dell Sura Venn Kasha Hob Lio Pell Anzor Wick Yara Tam Rusk Nadi Corin Bex Olm Zara Fenn Ilsa Dov Marta Qui Rook Sel Umma Jorn Aset Keld Mira Pav Tarn Vika Loam Eshe Grit Hale Ondra Baru Cass Thane Nell Ruda Imre Sook Wren Aldo Fitch Lorn Ode Karst Mossa Teo Brisk Yann Dara Elk Noor Stig Ova",
 "b ph-go",
 "camera lost its place",
 "no picture",

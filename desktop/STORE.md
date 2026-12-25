@@ -21,7 +21,7 @@ The world has been made quiet. You are one of the last who can still sing, and y
 
 **Controls:** mouse and keyboard, or a gamepad. Buttons can be changed.
 
-**Language:** English
+**Languages:** English, German, Spanish, French, Brazilian Portuguese. Words on the screen, no spoken lines
 
 **Things only a person can fill in:** price, date, age rating answers, support address, the machine it needs, below, once somebody has measured it. Steam also asks whether AI made any of it: the answer is yes, all of it.
 

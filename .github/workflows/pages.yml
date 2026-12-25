@@ -67,6 +67,32 @@ jobs:
         with:
           ref: ${{ github.event.before || github.sha }}
           path: _prev
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      # Shapes are cut here once, so nobody's computer has to. Only what changed since the last time is cut again.
+      # If any of this goes wrong the game is published without them, and carves its own as it always did.
+      - name: Shapes cut the last time
+        uses: actions/cache/restore@v4
+        continue-on-error: true
+        with:
+          path: _cutraw
+          key: cut-${{ github.sha }}
+          restore-keys: cut-
+      - name: Cut the shapes
+        id: cut
+        continue-on-error: true
+        timeout-minutes: 30
+        run: |
+          CUT_THREADS=4 node --import ./tools/lab-hook.mjs tools/cut.mjs _cutraw
+          node --import ./tools/lab-hook.mjs tools/cutweb.mjs _cutraw _cutweb
+      - name: Keep them for the next time
+        if: steps.cut.outcome == 'success'
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: _cutraw
+          key: cut-${{ github.sha }}
       - name: Stage both games
         # TWO LINKS, AND THE ROOT STAYS DARK.
         #   /saber2/shark/     Battlefield Borz, the old game, exactly as it was
@@ -76,7 +102,7 @@ jobs:
           rm -rf _site && mkdir -p _site/shark _site/wolfnote/assets/menu
           tar -C _borz --exclude=./.git --exclude=./node_modules --exclude=./assets/reference -cf - . | tar -xf - -C _site/shark
           cp _borz/index.play.html _site/shark/index.html
-          tools/stage.sh . "${GITHUB_SHA::8}" _site front
+          CUT=$([ "${{ steps.cut.outcome }}" = success ] && echo _cutweb || true) tools/stage.sh . "${GITHUB_SHA::8}" _site front
           # the build before this one stays up, for a page that is still loading it
           prev="${{ github.event.before }}"; prev="${prev::8}"
           if [ -n "$prev" ] && [ -f _prev/src/main.js ] && [ "$prev" != "${GITHUB_SHA::8}" ]; then tools/stage.sh _prev "$prev" _site; fi

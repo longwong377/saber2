@@ -5,7 +5,7 @@ const rd = (f) => readFile(resolve(ROOT, f)); const b64 = async (f, t) => `data:
 const mods = new Map();
 // the same eight letters that the page on the web has in its address, so that two builds which differ are told so
 const stamp = async () => { try { const { execFileSync } = await import('node:child_process'); return execFileSync('git', ['rev-parse', '--short=8', 'HEAD'], { cwd: ROOT }).toString().trim().slice(0, 8); } catch { return ''; } };
-async function add(file) { const key = 'borz/' + relative(ROOT, file); if (mods.has(key)) return key; mods.set(key, ''); let s = await readFile(file, 'utf8');
+async function add(file) { const key = 'borz/' + relative(ROOT, file).replaceAll('\\', '/'); if (mods.has(key)) return key; mods.set(key, ''); let s = await readFile(file, 'utf8');
   s = s.replace(/'\.\.\/vendor\/three\/three\.module\.js'/g, "'three'"); for (const m of [...s.matchAll(/^((?:import|export)[^'"\n;]*?(?:from\s*)?)(['"])(\.[^'"]+)\2/gm)]) { const k = await add(resolve(dirname(file), m[3])); s = s.replace(m[0], `${m[1]}'${k}'`); }
   if (key.endsWith('src/net.js')) { const v = await stamp(); s = s.replace(/const BUILD = [^;]+;/, `const BUILD = '${v}';`); }
   mods.set(key, s); return key; }
