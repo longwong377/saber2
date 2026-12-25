@@ -191,3 +191,10 @@ Broken: desktop Left hand preset: backquote both changes blade and opens the map
 feel 8 | skill ceiling 9 | playstyles 8 | enemies and bosses 8.5 | physics 8 | destruction 9
 Fixes: 1 Longjaw finisher threw foes out of reach [DONE] 2 pack capes same red as the hero: darken to ~45%, keep a trim (pack.js:42) 3 thin the wolf when it stands in the way, keep it out of the lane between hero and target 4 flash .7 for rivals and allies (fighters.js:199, duel.js:42) 5 a signature blow for each of the four commonest foes 6 ten verses that are only numbers get a visible act at level three 7 pairs strike every 6-9 s from field 5 (crowd.js:8) 8 light the edge of a leaning tower gold when a foe stands where it falls
 ## ART: stopped before it finished.
+
+## Round 16 (four fresh judges, high setting, software render)
+design: originality 6, replay 6, pacing 5, story 6, first hour 5, world 7, camp 6
+fight: feel 6 (not seen), skill 7, playstyles 5, enemies 6, physics 6 (code), destruction 7 (code)
+tech: controls 7, settings 8, performance 5 (unproven), loading 6, stability 7, netcode 6, music 6 (not heard), sfx 6, languages 8, steam 4
+art: direction 8, characters 6, creatures 7, environments 7, effects 6, animation 5, interface 6, readability 4
+Top fixes: readability (enemy colour/outline, fade allies); first hour (show only what is taught, name abilities); pacing (shorter hunt, story beats early); variety (verses change shout/mend, more third choices early)
