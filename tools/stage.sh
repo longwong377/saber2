@@ -8,7 +8,7 @@ mkdir -p "$b" "$out/assets/menu"
 cp -r "$tree/src" "$b/"
 grep -rlE "\.\./(vendor|assets)/" "$b/src" | xargs -r sed -i -E "s#\.\./(vendor|assets)/#../../../\1/#g"
 if [ "${4:-}" = front ]; then
-  cp -r "$tree/vendor" "$out/"; cp -r "$tree/assets/fonts" "$out/assets/"; cp "$tree/assets/menu/wolfnote.webp" "$out/assets/menu/"
+  cp -r "$tree/vendor" "$out/"; cp -r "$tree/assets/fonts" "$out/assets/"; cp "$tree"/assets/menu/wolfnote*.webp "$out/assets/menu/"
   sed "s#\./src/#./b/$ver/src/#g" "$tree/index.play.html" > "$out/index.html"
   # shapes that came cut (tools/cutweb.mjs), if there are any: the page asks for the ones it needs instead of carving them
   if [ -n "${CUT:-}" ] && [ -d "$CUT" ]; then
