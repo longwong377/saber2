@@ -10,6 +10,8 @@ import { march, open_ } from './interlude.js';
 import { startEmote } from './emotes.js';
 export const firstTime = (a, n) => !a.net && !a.save.taught && !(a.save.best.hunts && a.save.best.hunt) && !a.save.run?.stage && (n ? !n.menu && a.run && !a.run.single && !n.stage && n.o !== 'rest' : true);
 
+// where it is, whichever door you leave by
+export const firstRoad = (r) => ({ o: 'cull', t: 'saffron', seed: r.seed, stage: 0, hour: 'dawn' });
 // what the hands should learn, in the order they need it. on: which of your own deeds counts
 // own: done this often before he asks, and he does not ask
 const STEPS = [
