@@ -17,6 +17,11 @@ export default {
   'BOTH HANDS': 'BEIDHÄNDIG',
   'PASSED ON': 'WEITERGEREICHT',
   'SHOULDERED': 'WEGGERAMMT',
+  // bare
+  'Update the driver of your graphics card, then start the game again.': 'Aktualisiere den Treiber deiner Grafikkarte und starte das Spiel dann neu.',
+  'In Firefox, open Settings, then Performance, and turn on hardware acceleration. Then restart the browser.': 'Öffne in Firefox die Einstellungen, dann Leistung, und schalte die Hardwarebeschleunigung ein. Starte den Browser danach neu.',
+  'Open your browser’s Settings, then System, and turn on “Use graphics acceleration when available”. Then restart the browser.': 'Öffne die Einstellungen deines Browsers, dann System, und schalte „Grafikbeschleunigung verwenden, falls verfügbar“ ein. Starte den Browser danach neu.',
+  'Turn on hardware acceleration in your browser’s settings, or try another browser.': 'Schalte in den Einstellungen deines Browsers die Hardwarebeschleunigung ein oder nimm einen anderen Browser.',
   // battle
   'BROUGHT DOWN': 'ZU FALL GEBRACHT',
   // beasts
@@ -3360,6 +3365,7 @@ export default {
   'IT LANDED SHORT': 'ZU KURZ GELANDET',
   'INSIDE IT': 'MITTENDRIN',
   // ui
+  'Your graphics card is not being used, so the game runs slowly.': 'Deine Grafikkarte wird nicht benutzt, darum läuft das Spiel langsam.',
   'Knock along': 'Klopf mit',
   'Sixteen knocks. Each time you hear one, press a key or touch the drum. Do not look for it. Listen.': 'Sechzehnmal klopft es. Jedes Mal, wenn du es hörst, drück eine Taste oder tippe auf die Trommel. Such nicht danach. Hör zu.',
   'Drum': 'Trommel',
@@ -3547,7 +3553,9 @@ export default {
   'Medium': 'Mittel',
   'Low': 'Niedrig',
   'Auto ({0})': 'Auto ({0})',
+  'Lowest': 'Minimal',
   'Ultra': 'Ultra',
+  'Your graphics card:': 'Deine Grafikkarte:',
   'Resolution': 'Auflösung',
   'Full, {0}': 'Voll, {0}',
   'Frames a second': 'Bilder pro Sekunde',

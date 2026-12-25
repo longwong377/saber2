@@ -214,3 +214,5 @@ body.touch .page.settings .r{min-height:46px}body.touch .page.settings input[typ
 /*the words on a verse lie on their own dark, whatever is painted behind them*/.verse::after{content:'';position:absolute;inset:38% 0 0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(20,10,14,0),rgba(20,10,14,.74) 34%,rgba(20,10,14,.88))}.verse b,.verse i{text-shadow:0 1px 3px #1b1114,0 0 7px rgba(27,17,20,.8)}
 @media(max-aspect-ratio:1/1){.rel b{font-size:clamp(10.5px,2.9vw,13px);letter-spacing:-.01em;overflow-wrap:normal;word-break:normal;hyphens:manual}}
 @media(min-aspect-ratio:1/1) and (max-height:800px) and (min-height:461px){.page.paths{padding-bottom:26px;gap:clamp(6px,1.4vh,12px)}.page.paths .road .im{max-height:27vh}}
+.slow{position:absolute;top:clamp(20px,5vh,56px);right:clamp(22px,4vw,64px);max-width:min(400px,38vw);padding:14px 18px;background:rgba(27,13,18,.9);border-left:5px solid var(--ember);font-size:18px;line-height:1.35}.slow b{display:block;font:700 21px/1.2 'Reem Kufi',sans-serif;color:var(--ember);margin-bottom:6px}.slow p{margin:0}.sn.bad{color:var(--ember)}
+@media (max-width:700px){.slow{position:static;order:9;max-width:none}}

@@ -10,6 +10,7 @@
     "game": "node -e \"fs.mkdirSync('app',{recursive:true})\" && node ../tools/pack.mjs app/index.html",
     "cut": "node --import ../tools/lab-hook.mjs ../tools/cut.mjs app/cut",
     "honours": "node ../tools/honours.mjs",
+    "steam": "node ../tools/steamfiles.mjs",
     "start": "npm run game && electron .",
     "build": "npm run game && npm run cut && electron-builder --publish never"
   },
@@ -25,6 +26,7 @@
       "preload.cjs",
       "steam.cjs",
       "log.cjs",
+      "words.cjs",
       "steam.json",
       "icon.png",
       "app/**",
@@ -59,6 +61,10 @@
     "mac": {
       "target": "dir",
       "category": "public.app-category.action-games",
+      "hardenedRuntime": true,
+      "gatekeeperAssess": false,
+      "entitlements": "mac.plist",
+      "entitlementsInherit": "mac.plist",
       "files": [
         "main.cjs",
         "!node_modules/steamworks.js/dist/{win64,linux64}/**"

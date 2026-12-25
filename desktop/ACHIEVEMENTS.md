@@ -2,7 +2,7 @@
 
 Written by `npm run honours` from `src/honours.js`. Change them there, not here.
 
-On the Steamworks site: Stats & Achievements, Achievements, New Achievement. Copy each row. "API Name" must be exact. Pictures are in `achievements/`. "Set by" stays Client. Then publish.
+On the Steamworks site: Stats & Achievements, Achievements, New Achievement. Copy each row. "API Name" must be exact. Pictures are in `achievements/`. "Set by" stays Client. Make them in this order: `achievements.vdf` (Achievement Localization, upload) has the other languages and counts on it. Then publish.
 
 | API Name | Display name | Description | Hidden | Achieved | Unachieved |
 |---|---|---|---|---|---|
@@ -21,8 +21,8 @@ On the Steamworks site: Stats & Achievements, Achievements, New Achievement. Cop
 | FIRST_WINTER | Snow on the Collar | Win a hunt in the first winter. | no | FIRST_WINTER.png | FIRST_WINTER_off.png |
 | FIFTH_WINTER | Half the Dark | Win your way through five winters. | no | FIFTH_WINTER.png | FIFTH_WINTER_off.png |
 | LAST_WINTER | No Fire Lit | Win your way to the last winter. | no | LAST_WINTER.png | LAST_WINTER_off.png |
-| THOUSAND | A Thousand Fewer | Silence a thousand of the Mute. | no | THOUSAND.png | THOUSAND_off.png |
-| TEN_THOUSAND | They Tell Children About You | Silence ten thousand of the Mute. | no | TEN_THOUSAND.png | TEN_THOUSAND_off.png |
+| THOUSAND | A Thousand Fewer | Free a thousand of the Mute. | no | THOUSAND.png | THOUSAND_off.png |
+| TEN_THOUSAND | They Tell Children About You | Free ten thousand of the Mute. | no | TEN_THOUSAND.png | TEN_THOUSAND_off.png |
 | CHAIN | Without a Breath | Reach a chain of fifty. | no | CHAIN.png | CHAIN_off.png |
 | HOWL | Heard Three Valleys Over | Fight a field so well that it is called a Howl. | no | HOWL.png | HOWL_off.png |
 | EVERY_LAND | Mud from Everywhere | Win a field in every land. | no | EVERY_LAND.png | EVERY_LAND_off.png |
