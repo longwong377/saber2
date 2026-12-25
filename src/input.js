@@ -10,7 +10,7 @@ const FREE = [...'LKIUYTGBNJ'].map(c => 'Key' + c).concat('Digit6', 'Digit7', 'D
 const WHEELS = ['calls', 'pack', 'beast', 'vwheel', 'emote'];
 export const KEY_LABEL = { fwd: 'Forward', back: 'Backward', left: 'Left', right: 'Right', jump: 'Jump, glide', dash: 'Dash, sprint', attack: 'Strike', guard: 'Guard, parry', lock: 'Hold one in your eye', shout: 'Shout', draw: 'Draw, grip', use: 'Use, at home', thunder: 'Thunder', still: 'Stillness', shell: 'Shell', drill: 'Corkscrew', throw: 'Throw, recall', howl: 'Howl', wolf: 'Wolf', calls: 'Calls', pack: 'The pack', beast: 'Beast', w1: 'Fang', w2: 'Twins', w3: 'Longjaw', w4: 'Maul', w5: 'Open Hand', voice: 'Quick voice', vwheel: 'Change quick voice', next: 'Next blade', prev: 'Blade before', swap: 'Shoulder', view: 'First person', emote: 'Gestures', map: 'Map', photo: 'Take a picture', pause: 'Pause' };
 // everything you fight with is one button: the triggers are the blade, the bumpers the two loud voices
-export const PAD = { 0: 'jump', 1: 'dash', 2: 'draw', 3: 'throw', 4: 'shout', 5: 'thunder', 6: 'guard', 7: 'attack', 8: 'map', 9: 'pause', 10: 'howl', 11: 'lock', 12: 'still', 13: 'wolf', 14: 'drill', 15: 'next' };
+export const PAD = { 0: 'jump', 1: 'dash', 2: 'draw', 3: 'throw', 4: 'shout', 5: 'voice', 6: 'guard', 7: 'attack', 8: 'map', 9: 'pause', 10: 'howl', 11: 'lock', 12: 'still', 13: 'wolf', 14: 'drill', 15: 'next' };
 // What is printed on the keys of this keyboard. A key is remembered by its place; W A S D in one country is Z Q S D in the next. The browser tells, or else each key says it when it is pressed
 const LAY = {}, SEEN_ = /^[a-z\u00df-\u00ff;,.:!/\\'`[\]\-=#+<^\u00b2$*]$/i, PLACE = /^(Key|Back|Semi|Quote|Comma|Period|Slash|Bracket|Minus|Equal|Intl)/;
 const printed = (c, k) => { if (!PLACE.test(c) || !SEEN_.test(k)) return false; k = k === '\u00df' ? k : k.toUpperCase(); if (LAY[c] === k) return false; LAY[c] = k; return true; };
@@ -20,7 +20,7 @@ export const keyName = (c) => LAY[c] || ({ Mouse0: 'LMB', Mouse1: 'MMB', Mouse2:
 // what the pad in your hand calls its buttons
 const XB = { 0: 'A', 1: 'B', 2: 'X', 3: 'Y', 4: 'LB', 5: 'RB', 6: 'LT', 7: 'RT', 8: 'VIEW', 9: 'MENU', 10: 'L3', 11: 'R3', 12: '\u25b2', 13: '\u25bc', 14: '\u25c0', 15: '\u25b6' }, PS = { ...XB, 0: '\u2715', 1: '\u25cb', 2: '\u25a1', 3: '\u25b3', 4: 'L1', 5: 'R1', 6: 'L2', 7: 'R2', 8: 'SHARE', 9: 'OPTIONS' }, NX = { ...XB, 0: 'B', 1: 'A', 2: 'Y', 3: 'X', 4: 'L', 5: 'R', 6: 'ZL', 7: 'ZR', 8: '\u2212', 9: '+' }, SD = { ...XB, 4: 'L1', 5: 'R1', 6: 'L2', 7: 'R2' };
 // guard held with one of these makes it another
-export const COMBO = { shell: 'shout', voice: 'thunder', beast: 'wolf', emote: 'howl', vwheel: 'lock' };
+export const COMBO = { shell: 'shout', beast: 'wolf', emote: 'howl', vwheel: 'lock' };
 const COMBO_ = { ...COMBO };
 // a tap is the one, holding it down is the other
 export const HOLD = { calls: 'map', pack: 'next' }; const TAP = Object.fromEntries(Object.entries(HOLD).map(([a, b]) => [b, a])), LONG = 0.2;
