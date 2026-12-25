@@ -12,7 +12,7 @@ export const LINE = 12, BARS = [0, 4, 7, 11], ENDS = [4, 7, 11, 12];
 export const N8 = 8, STEPS = [[0, 2, 6, 7], [0, 3, 4], [0, 2, 6, 7], [0]];
 // and where each one stands on a page: how high, and how far along
 export const DEG = [1, 5, 4, 3, 4, 3, 2, 1, 5, 6, 7, 5], PLACE = (() => { const l = []; let x = 0; STEPS.forEach(s => s.forEach((q, i) => { l.push(x); x += Math.sqrt((s[i + 1] ?? N8) - q) + (i === s.length - 1 ? 0.55 : 0); })); return l; })();
-const LOUD = [1, 1.6, 2.4, 4], LV = [1, 1.5, 2];
+const LOUD = [1.3, 2.1, 3.1, 5.2], LV = [1, 1.5, 2]; /* a hunt teaches a third fewer verses than it did, so each is sung a third louder */
 const _a = v3(), _b = v3();
 
 // ------------------------------------------------ on paper
