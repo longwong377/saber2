@@ -3695,7 +3695,7 @@ export default {
   'Every shout comes back a moment later.': 'Chaque cri revient un instant plus tard.',
   'Every shout comes back twice.': 'Chaque cri revient deux fois.',
   'Under Breath': 'À mi-voix',
-  'Your voices cost {0}% less breath, and each one warms you and yours.': 'Tes voix coûtent {0} % de souffle en moins, et chacune te réchauffe, toi et les tiens.',
+  'Your voices cost {0}% less breath, and each shout warms you and yours.': 'Tes voix coûtent {0} % de souffle en moins, et chaque cri te réchauffe, toi et les tiens.',
   'Lullaby': 'Berceuse',
   'Every voice slows whoever is within {0} metres, for {1} seconds.': 'Chaque voix ralentit ceux qui sont à moins de {0} mètres, pendant {1} secondes.',
   'Bad Weather': 'Mauvais temps',
@@ -4019,6 +4019,7 @@ export default {
   'Shaping the land': 'Le pays prend forme',
   'Friends': 'Amis',
   // no longer found in the source
+  'Your voices cost {0}% less breath, and each one warms you and yours.': 'Tes voix coûtent {0} % de souffle en moins, et chacune te réchauffe, toi et les tiens.',
   'Now the one it trades with.': 'Maintenant, celle avec qui l\'échanger.',
   'Now the key it should live under.': 'Et maintenant, la touche où la mettre.',
   'Touch two and they trade places.': 'Touches-en deux et elles échangent leurs places.',

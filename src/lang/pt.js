@@ -3695,7 +3695,7 @@ export default {
   'Every shout comes back a moment later.': 'Cada grito volta um instante depois.',
   'Every shout comes back twice.': 'Cada grito volta duas vezes.',
   'Under Breath': 'Meia-Voz',
-  'Your voices cost {0}% less breath, and each one warms you and yours.': 'Suas vozes custam {0}% menos fôlego, e cada uma aquece você e os seus.',
+  'Your voices cost {0}% less breath, and each shout warms you and yours.': 'Suas vozes custam {0}% menos fôlego, e cada grito aquece você e os seus.',
   'Lullaby': 'Cantiga de Ninar',
   'Every voice slows whoever is within {0} metres, for {1} seconds.': 'Cada voz deixa lento quem estiver a até {0} metros, por {1} segundos.',
   'Bad Weather': 'Tempo Feio',
@@ -4019,6 +4019,7 @@ export default {
   'Shaping the land': 'Moldar o terreno',
   'Friends': 'Amigos',
   // no longer found in the source
+  'Your voices cost {0}% less breath, and each one warms you and yours.': 'Suas vozes custam {0}% menos fôlego, e cada uma aquece você e os seus.',
   'Now the one it trades with.': 'Agora, aquela com quem ela troca.',
   'Now the key it should live under.': 'Agora, a tecla onde ela vai morar.',
   'Touch two and they trade places.': 'Toque em duas e elas trocam de lugar.',
