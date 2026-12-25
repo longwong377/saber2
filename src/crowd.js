@@ -24,7 +24,7 @@ export class Crowd {
     // another tune, or none: the clock jumps, and whatever is on its way jumps with it
     const j = now - this.now - dt; this.now = now; if (Math.abs(j) > 0.25) { this.skip = (this.skip || 0) + j; for (const b of this.inc) { b.land += j; b.t0 += j; } for (const f of g.fighters) { if (f.atk?.land) f.atk.land += j; if (f.duo) f.duo.land += j; } if (this.duo) { this.duo.t1 += j; this.duo.t2 += j; } for (const p of g.players) if (p.landAt !== undefined) p.landAt += j; if (this.v) this.v.land += j; if (this.quiet) this.quiet += j; } this.src = c ? 1 : 0;
     // every blow on its way to somebody. The edge is heard before it falls
-    if (this.inc.length) this.inc = this.inc.filter(b => { const l = b.land - now; if (l > 0.12 && b.a && !b.fin && !b.duo && (b.f.dead || b.f.atk !== b.a && b.f.stagT > 0) && this.led(b.f, 1)) this.owe = now + 2.5; if (b.off || b.f.dead || b.a && b.f.atk !== b.a || !b.a && !b.fin && b.f.stagT > 0 || l < -0.12) return false; if (!b.gl && l < this.ting + (c?.lat || 0)) { b.gl = 1; g.au.play('glint', b.f.pos, 1); } return true; }); }
+    if (this.inc.length) this.inc = this.inc.filter(b => { const l = b.land - now; if (l > 0.12 && b.a && !b.fin && !b.duo && (b.f.dead || b.f.atk !== b.a && b.f.stagT > 0) && this.led(b.f, 1)) this.owe = now + 2.5; if (b.off || b.f.dead || b.a && b.f.atk !== b.a || !b.a && !b.fin && b.f.stagT > 0 || l < -0.12) { /* it fell short. The next of them takes the drum after it */ if (l < -0.12 && !b.off && !b.fin && !b.duo && b.a && !b.f.dead && b.p && this.led(b.f, 1) && b.f.pos.distanceToSquared(b.p.pos) > ((b.f.T.reach || 2) + 1) ** 2) this.owe = now + 2.5; return false; } if (!b.gl && l < this.ting + (c?.lat || 0)) { b.gl = 1; g.au.play('glint', b.f.pos, 1); } return true; }); }
   // it has begun
   call(f, wait) { const g = this.g, b = f.inc_ = { f, p: f.tgt, a: f.atk || null, t0: this.now, land: this.now + wait, gl: 0 }; if (b.p?.isPlayer) { this.inc.push(b); g.telegraph(f, wait); } return b.land; }
   // a guest is told of a blow, or of a volley, by whoever leads: how long it has left, by their clock
@@ -43,7 +43,7 @@ export class Crowd {
   // is that drum still free on this one's account? Then it is taken
   book(p, wait) { const at = this.now + wait; if (Math.abs(at - (p.landAt ?? -9)) < 0.3 || this.v && this.v.p === p && Math.abs(at - this.v.land) < 0.42) return false; p.landAt = at; return true; }
   // seconds from one blow to the next, on the whole
-  every(s) { const g = this.g; return Math.max(0.55, (this.hunt ? Math.min([1.15, 0.75][s] ?? 0.92, 2.3 * Math.pow(0.895, s)) : 2.3 * Math.pow(0.895, s)) / Math.pow(g.mod.aggr ?? 1, 0.8) / (1 + 0.3 * (g.players.length - 1))); }
+  every(s) { const g = this.g; return Math.max(0.55, (this.hunt ? Math.min([1.15, 0.75, 0.9, 0.88][s] ?? 0.82, 2.15 * Math.pow(0.885, s)) : 2.3 * Math.pow(0.895, s)) / Math.pow(g.mod.aggr ?? 1, 0.8) / (1 + 0.3 * (g.players.length - 1))); }
   // the fields where they are still being learned: one more of them at a time, slower to wind up, and not as hard
   get early() { const s = this.g.mode?.stage ?? 9; return this.hunt ? [4, 3, 2, 1, 0.8][s] || 0 : 0; }
   // an open field of the hunt: from the second one on there is always somebody about to ask

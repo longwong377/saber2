@@ -56,7 +56,7 @@ export class Voice {
   update(dt, I, ok) {
     const p = this.p, g = this.g;
     if (!ok) { this.end(); }
-    for (const id of SLOTS.map(s => this.slots[s])) { const V = VOICES[id]; if (V.old) continue;
+    for (let A_ = SLOTS.map(s => this.slots[s]), I_ = 0; I_ < A_.length; I_++) { const id = A_[I_]; const V = VOICES[id]; if (V.old) continue;
       if (V.hold) continue;
       if (ok && this.tap(id, I)) { if (id === 'bind' && this.field && !this.field.dead) { this.field.t = this.field.T; this.say('bind2', this.field.p); continue; } if ((p.cd[id] || 0) > 0) { g.hud?.low(); continue; } const t = this.aim(id); if (t === null) { g.hud?.note('NO ONE THERE'); g.hud?.low(); continue; } if (!p.spend(this.cost(id))) continue; p.cd[id] = this.cd(id); this.used(id); const at = id === 'raise' || id === 'bind' ? this.ground(id === 'raise' ? 16 : 26) : p.pos.clone(); this.say(id, at, t || undefined); } }
     if (ok && this.held('mend', I) && !p.held) this.mend(dt); else if (this.mendT) { this.mendT = 0; }
@@ -93,7 +93,7 @@ export function voiceAt(p, id, at, f, k, V) { const g = p.g, h = g.hs; g.hs = p.
 
 // a word in the ear of the Mute. It stands with you until the word runs out, and then it comes apart
 export function turn(g, f, p, max) { const l = g.fighters.filter(e => e.comp && e.comp.p === p && !e.dead); while (l.length >= max) l.shift().comp.t = 0; const was = f.team; f.team = 1 - was; f.atk = null; f.tgt = null; f.think = 0; f.stagT = 0.5; f.hp = Math.max(f.hp, f.maxhp * 0.7); g.dropToken(f); f.comp = { p, t: 26 }; const die = f.die; f.die = function (o = {}) { this.team = was; this.comp = null; die.call(this, o); }; g.actors.push({ update(dt) { if (f.dead || !f.comp) return false; f.comp.t -= dt; if (f.comp.t <= 0) { f.lastSrc = p; f.die({ src: p, dir: v3(), kind: 'word' }); return false; } return true; }, draw() {} }); }
-export function crowns(g) { for (const f of g.fighters) if ((f.comp || (f.net && f.team === 0 && f.T.thr && !f.isMate)) && !f.dead) { const y = f.pos.y + (f.h || 1.8) + 0.35; const t = g.time * 2.2 + f.pos.x; const pts = []; for (let i = 0; i <= 16; i++) { const a = i / 16 * TAU + t; pts.push(v3(f.pos.x + Math.cos(a) * 0.3, y + Math.sin(a * 3) * 0.05, f.pos.z + Math.sin(a) * 0.3)); } g.fx.line(pts, 0.022, C.gold, 1); } }
+export function crowns(g) { for (let A_ = g.fighters, I_ = 0; I_ < A_.length; I_++) { const f = A_[I_]; if ((f.comp || (f.net && f.team === 0 && f.T.thr && !f.isMate)) && !f.dead) { const y = f.pos.y + (f.h || 1.8) + 0.35; const t = g.time * 2.2 + f.pos.x; const pts = []; for (let i = 0; i <= 16; i++) { const a = i / 16 * TAU + t; pts.push(v3(f.pos.x + Math.cos(a) * 0.3, y + Math.sin(a * 3) * 0.05, f.pos.z + Math.sin(a) * 0.3)); } g.fx.line(pts, 0.022, C.gold, 1); } } }
 
 // a held breath: nothing inside it moves
 class Field {

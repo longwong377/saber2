@@ -248,8 +248,8 @@ float hol=0.;
  { float e=min(min(vC.x,vC.y),min(vC.z,vC.w)); if(e<.022&&uKiln>-.5) c+=vec3(3.,1.1,.25)*vP.y*vP.y*smoothstep(.022,.0,e); }
 #endif
  if(vP.z>1.5){ // about to strike: lit along the edge, gold if it can be turned aside, red if it cannot
-  float rd=step(3.5,vP.z),k=fract(vP.z),e=1.-max(dot(n,V),0.); vec3 tc=mix(vec3(2.5,1.55,.42),pow(uHarm,vec3(2.2))*3.+vec3(.12,.03,.02),rd); float w=smoothstep(mix(.84,.60,k),mix(1.,.88,k),e); c=mix(c,c*.72,k*.5)+tc*(w*(.55+1.0*k)+.015*k); }
- if(vP.z<-.01&&vP.z>-.5){ float e=1.-max(dot(n,V),0.); vec3 rc=1.8*mix(vec3(1.),1.-uSunC/max(max(uSunC.r,max(uSunC.g,uSunC.b)),.01),.42); c=mix(c,rc,smoothstep(.68,.88,e)*-vP.z*2.3); } // you, so that you never lose yourself
+  float rd=step(3.5,vP.z),k=fract(vP.z),e=1.-max(dot(n,V),0.); vec3 tc=mix(vec3(2.5,1.55,.42),pow(uHarm,vec3(2.2))*3.+vec3(.12,.03,.02),rd); float far=smoothstep(5.,22.,vD)*.22; float w=smoothstep(mix(.80,.52,k)-far,mix(.98,.82,k)-far,e); c=mix(c,c*.72,k*.4)+tc*(w*(.65+1.1*k)+.055*k+.03); }
+ if(vP.z<-.25&&vP.z>-.5) c*=.78; /* somebody else is about to strike: the rest step back into the shade */ else if(vP.z<-.01&&vP.z>-.5){ float e=1.-max(dot(n,V),0.); vec3 rc=1.8*mix(vec3(1.),1.-uSunC/max(max(uSunC.r,max(uSunC.g,uSunC.b)),.01),.42); c=mix(c,rc,smoothstep(.68,.88,e)*-vP.z*2.3); } // you, so that you never lose yourself
  if(vP.z<-.5){ float e=1.-max(dot(n,V),0.); c=mix(c,vec3(2.1,1.75,1.15),smoothstep(.66,.84,e)*.85); } // the one you hold in your eye
  float fl=vP.z>1.5?0.:clamp(vP.z,0.,1.); { float rm=1.-max(dot(n,V),0.); c=mix(c,c*1.12+vec3(2.3,1.8,1.3)*(.05+1.2*rm*rm),fl*.85); }
  float under=smoothstep(uWater+.05,uWater-.3,vW.y); c=mix(c,uFogC*.5,under*.6);

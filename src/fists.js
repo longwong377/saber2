@@ -19,7 +19,7 @@ export const HANDS = [['Still Hand', 'Holds six shots, not three.', 25], ['Iron 
 export const handRank = (n) => { let r = 0; for (const h of HANDS) if (n >= h[2]) r++; return r; };
 
 export class Fists {
-  constructor(p, use) { this.p = p; this.g = p.g; this.use = use || { n: 0 }; this.i = 0; this.iT = 0; this.held = []; this.ch = 0; this.hx = [v3(), v3()]; }
+  constructor(p, use) { this.lastE = this.par = this.lw = this.kk = this.tr = this.sk = this.dvT = this.dvF = undefined; this.p = p; this.g = p.g; this.use = use || { n: 0 }; this.i = 0; this.iT = 0; this.held = []; this.ch = 0; this.hx = [v3(), v3()]; }
   get rk() { return handRank(this.use.n || 0); }
   get cap() { return this.rk >= 1 ? 6 : 3; }
   start(k, o = {}) { const p = this.p, g = this.g, m = M[k]; const sp = m.dur / p.m.speed * (p.rage > 0 ? 0.85 : 1); const F = p.FF.clone(); const t = p.lockOn(k === 'ram' ? 8 : 4.6); if (t && !m.all && k !== 'palm') { _a.subVectors(t.pos, p.pos).setY(0); const d = _a.length() || 1; F.copy(_a.divideScalar(d)); p.pull = { a: Math.atan2(F.x, F.z), t: 0.12 }; } p.act = { k: 'fist', m: k, M: m, t: 0, dur: sp, at: sp * m.hit / m.dur, id: p.nid++, lt: sp * 0.55, lunge: m.lg ? F.multiplyScalar(m.lg) : null, F: F.lengthSq() > 0.1 ? F.clone().normalize() : p.FF.clone(), hit: new Set(), ch: o.ch || 0, tg: o.tg }; g.net?.act?.(p, 'fist', p.act); g.au.play('whoosh', p.pos, 0.55 + m.f * 0.02); if (m.jump) { p.vel.y = 6; p.grounded = false; } if (k === 'dive') { const e = p.tgt && p.tgt.pos.distanceTo(p.pos) < 18 ? p.tgt.center(v3()) : p.aimP.clone(); _a.subVectors(e, p.pos); if (_a.y > -1) _a.y = -1; p.act.v = _a.normalize().multiplyScalar(24).clone(); p.inv = Math.max(p.inv, 0.15); } return p.act; }

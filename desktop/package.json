@@ -24,11 +24,18 @@
       "main.cjs",
       "preload.cjs",
       "steam.cjs",
+      "log.cjs",
       "steam.json",
       "icon.png",
       "app/**",
       "!node_modules/@types/**",
       "!node_modules/undici-types/**"
+    ],
+    "extraFiles": [
+      {
+        "from": "../THIRD_PARTY_NOTICES",
+        "to": "THIRD_PARTY_NOTICES.txt"
+      }
     ],
     "directories": {
       "output": "out"

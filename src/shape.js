@@ -1,4 +1,4 @@
-// The shape of a hunt. Ten fields and then him, but what stands on the way, and where, is different from one hunt to the next.
+// The shape of a hunt. Nine fields and then him, but what stands on the way, and where, is different from one hunt to the next.
 import { hashStr } from './util.js';
 export const giantAt = (seed, ten) => 3 + hashStr(seed + 'big' + ten) % 3;
 export const SHAPES = {
@@ -13,7 +13,17 @@ export const shapeOf = of;
 export const kindAt = (r, s) => of(r).at(giantAt(r.seed, ten(s)))[s % 10] || '';
 // is there a fire before this field
 export const fireAt = (r, s) => of(r).fire(giantAt(r.seed, ten(s))).includes(s % 10) && s % 10 > 0;
-// the first hunt is the plain one. The second is the one with somebody in it. After that, never the same twice running
-export function shapeFor(save, seed) { const n = save.best?.hunts || 0; if (!n) return 'climb'; if (n === 1) return save.shp = 'after'; const l = Object.keys(SHAPES).filter(k => k !== save.shp); return save.shp = l[hashStr(seed + 'shape') % l.length]; }
+// every hunt you set out on, however it ended
+export const hunts = (save) => Math.max(save.best?.hunts || 0, save.tale?.hunts || 0);
+// the first hunt is the plain one. The second is the one with somebody in it. After that they are dealt like cards: all four before any of them comes round again
+export function shapeFor(save, seed) { const T = save.tale || {}, n = hunts(save); if (!n) return T.shp = 'climb'; const cut = (l) => l.map((k, i) => [hashStr(seed + k + i), k]).sort((a, b) => a[0] - b[0]).map(q => q[1]); let B = T.bag?.filter(k => SHAPES[k]); if (!B) B = ['after', ...cut(['door', 'two'])]; else if (!B.length) { B = cut(Object.keys(SHAPES)); if (B[0] === T.shp) B.push(B.shift()); } T.shp = B.shift(); T.bag = B; return T.shp; }
+// which way each of them goes: 0 the warm lands, 1 the broken ones, 2 the cold
+const WAY = { climb: [0, 1, 2], door: [2, 1, 0], two: [1, 2, 0], after: [0, 2, 1] };
+export const legAt = (r, s) => { const q = s % 10; return q > 8 ? 3 : (WAY[r?.daily ? 'climb' : r?.shp] || WAY.climb)[q / 3 | 0]; };
+// fields that do not run like the rest: `short` is a minute and no more, `flood` is all of them at once and then what is left, `spill` begins on the ground you are still standing on
+const BEAT = { climb: { 1: 'spill', 2: 'short', 6: 'flood' }, door: { 1: 'flood', 3: 'short', 7: 'spill' }, two: { 1: 'short', 3: 'flood', 7: 'spill' }, after: { 1: 'short', 3: 'spill', 5: 'flood' } };
+export const beatAt = (r, s) => { if (!r || !r.shp || r.daily || r.single || s % 10 === 9 || kindAt(r, s)) return ''; const b = BEAT[r.shp]?.[s % 10] || ''; return b === 'spill' && (r.first || fireAt(r, s)) ? '' : b; };
+// where each of the last ones stands
+export const LASTLAND = { baton: 'firs', pair: 'nave', ride: 'coast', choir: 'bells', mirror: 'glass' };
 // how many times they will have met you when you get to this field
 export const meetings = (r, s) => { let n = 0; for (let i = s - s % 10; i <= s; i++) if (kindAt(r, i) === 'hunter') n++; return n; };

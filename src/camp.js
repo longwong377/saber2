@@ -1,4 +1,5 @@
 // Home. The place you walk about in between fights, the people in it, and the great beast that takes you away and brings you back.
+import { hunts } from './shape.js';
 import { mouth } from './speech.js';
 import { Together } from './together.js';
 import { v3, clamp, lerp, damp, dampA, smooth, rnd, hex, UP, TAU } from './util.js';
@@ -86,7 +87,7 @@ export class Camp {
   onFall() {} cast() { return false; } pay() { return false; }
 
   // ------------------------------------------------ the news on arriving: ranks, graves
-  news() { const s = this.save, c = this.c; if (!s.seen?.led && s.best.hunts > 0 && s.best.hunts < 3 && !this.app.net) this.tour = new Tour(this); const rk = c.rk || (c.rk = {}); this.cheers = []; for (const m of s.pack.men) { const r = rankOf(m); if (rk[m.id] === undefined) rk[m.id] = r; else if (r > rk[m.id]) { rk[m.id] = r; tell(s, LINES.rank(m.n, RANKS[r][0]), 'rank'); this.cheers.push(m); } } for (const k in rk) if (!s.pack.men.some(m => m.id === k)) delete rk[k]; this.owed = owed(s); if (has(s, 'yurt') && c.yd !== s.pack.day) { c.yd = s.pack.day; const m = s.pack.men.filter(q => q.hurt > 0).sort((a, b) => b.hurt - a.hurt)[0]; if (m) m.hurt = 0; } this.toBury = s.pack.graves.filter(q => q.wake); if (s.fresh?.length) { const l = s.fresh; s.fresh = []; for (const k of l) tell(s, `${MARKS[k][0]}: ${MARKS[k][1]}`, 'built'); this.shown = l; } this.app.saveNow(); }
+  news() { const s = this.save, c = this.c; if (!s.seen?.led && hunts(s) > 0 && hunts(s) < 3 && !this.app.net) this.tour = new Tour(this); const rk = c.rk || (c.rk = {}); this.cheers = []; for (const m of s.pack.men) { const r = rankOf(m); if (rk[m.id] === undefined) rk[m.id] = r; else if (r > rk[m.id]) { rk[m.id] = r; tell(s, LINES.rank(m.n, RANKS[r][0]), 'rank'); this.cheers.push(m); } } for (const k in rk) if (!s.pack.men.some(m => m.id === k)) delete rk[k]; this.owed = owed(s); if (has(s, 'yurt') && c.yd !== s.pack.day) { c.yd = s.pack.day; const m = s.pack.men.filter(q => q.hurt > 0).sort((a, b) => b.hurt - a.hurt)[0]; if (m) m.hurt = 0; } this.toBury = s.pack.graves.filter(q => q.wake); if (s.fresh?.length) { const l = s.fresh; s.fresh = []; for (const k of l) tell(s, `${MARKS[k][0]}: ${MARKS[k][1]}`, 'built'); this.shown = l; } this.app.saveNow(); }
 
   // ------------------------------------------------ things you can walk up to
   wireSpots() { const p = this.place, S = this.spots = [], add = (id, at, r, word, use, o = {}) => S.push({ id, p: at, r, word, use, ...o }); const s = this.save; const Y = (v, y) => v3(v.x, this.g.w.H(v.x, v.z) + y, v.z);

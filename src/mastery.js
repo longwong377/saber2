@@ -20,7 +20,7 @@ export const mastOf = (s) => (s.mast ||= {});
 export const learnt = (n) => NEED3.filter(q => (n || 0) >= q).length;
 const foes = (p, r) => p.g.fighters.filter(f => f.team === 1 && !f.dead && f.pos.distanceTo(p.pos) < r + f.r);
 const wound = (p, f, d, o = {}) => { const at = f.center(v3()); f.hurt(d * p.m.dmg, { src: p, dir: p.FF.clone(), kind: 'blade', at, cut: f.rig ? [rnd() < 0.5 ? 1 : 3, at, v3(rnd(-1, 1), 1, rnd(-1, 1)).normalize()] : null, ...o }); };
-const slash = (p, o) => { const f = p.F0; const a = p.act = { k: 'slash', solo: true, t: 0, dur: f.dur, ang: 0, heavy: true, third: false, id: p.nid++, air: false, amp: 1.85, crit: true, charge: 0, hold: false, run: false, hand: f.dual ? 2 : 0, mv: 1, ...o }; a.lt ??= a.dur * 0.6; p.combo = 0; p.comboT = 0.4; p.free = false; p.swT = p.t; p.g.net?.act?.(p, 'slash', a); return a; };
+const slash = (p, o) => { const f = p.F0; const a = p.act = { k: 'slash', solo: true, t: 0, dur: f.dur, ang: 0, heavy: true, third: false, id: p.nid++, air: false, amp: 1.85, crit: true, charge: 0, hold: false, run: false, hand: f.dual ? 2 : 0, mv: 1, gap: 0.2, ...o }; p.hook('begin', a); a.lt ??= a.dur * 0.6; p.combo = 0; p.comboT = 0.4; p.free = false; p.swT = p.t; p.swE = p.t + a.dur * 0.7; p.g.net?.act?.(p, 'slash', a); return a; };
 const ahead = (p, r) => { const t = p.lockOn(r); if (!t) return [p.FF.clone(), r * 0.7, null]; const d = v3().subVectors(t.pos, p.pos).setY(0), l = d.length() || 1; return [d.divideScalar(l), l, t]; };
 const say = (p, i) => p.g.hud?.note(MOVES3[p.form][i][0].toUpperCase());
 
