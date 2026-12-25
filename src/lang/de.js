@@ -3445,7 +3445,7 @@ export default {
   'It opens to {0} {1} verses. You have none': 'Es öffnet sich für {_0} {1}-Strophen. Du hast keine',
   'It opens to {0} {1} verse. You have {2}': 'Es öffnet sich für {_0} {1}-Strophe. Du hast {hast 2}',
   'It opens to {0} {1} verse. You have none': 'Es öffnet sich für {_0} {1}-Strophe. Du hast keine',
-  'Nine fields, and then him. The large marks are the large ones. Fall anywhere, and it starts again.': 'Neun Felder, und dann er. Die großen Zeichen sind die Großen. Fällst du irgendwo, fängt es von vorn an.',
+  'Six fields, and then him. The large marks are the large ones. Fall anywhere, and it starts again.': 'Sechs Felder, und dann er. Die großen Zeichen sind die Großen. Fällst du irgendwo, fängt es von vorn an.',
   'The coloured word is the kind of verse waiting there. A second wind gets you up once, if you fall.': 'Das farbige Wort sagt, welche Art Strophe dort wartet. Ein zweiter Atem bringt dich einmal wieder auf die Beine, wenn du fällst.',
   'The red line is an omen. It makes the field worse, and what it pays better.': 'Die rote Zeile ist ein Omen. Sie macht das Feld schlimmer und den Lohn besser.',
   'Other roads': 'Andere Wege',

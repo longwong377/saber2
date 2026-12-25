@@ -3440,7 +3440,7 @@ export default {
   'It opens to {0} {1} verses. You have none': 'Se abre con {0} estrofas {de 1}. No tienes ninguna',
   'It opens to {0} {1} verse. You have {2}': 'Se abre con {0} estrofa {de 1}. Tienes {2}',
   'It opens to {0} {1} verse. You have none': 'Se abre con {0} estrofa {de 1}. No tienes ninguna',
-  'Nine fields, and then him. The large marks are the large ones. Fall anywhere, and it starts again.': 'Nueve campos, y luego él. Las marcas grandes son los grandes. Si caes en cualquiera, vuelve a empezar.',
+  'Six fields, and then him. The large marks are the large ones. Fall anywhere, and it starts again.': 'Seis campos, y luego él. Las marcas grandes son los grandes. Si caes en cualquiera, vuelve a empezar.',
   'The coloured word is the kind of verse waiting there. A second wind gets you up once, if you fall.': 'La palabra de color dice qué clase de estrofa espera allí. Un segundo aliento te levanta una vez, si caes.',
   'The red line is an omen. It makes the field worse, and what it pays better.': 'La línea roja es un presagio. Empeora el campo y mejora la paga.',
   'Other roads': 'Otros caminos',

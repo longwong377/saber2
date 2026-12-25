@@ -1,6 +1,7 @@
 // What they say of you: thirty-two things worth remembering, read off what the save already counts. Under Steam they are its achievements as well.
 // [the name Steam knows it by, its title, one line, its mark, how far (have, need), 1 if it is not told beforehand]
 // The names in capitals may never change once the game is out. desktop/ACHIEVEMENTS.md is written from this list by tools/honours.mjs
+import { fieldNo } from './shape.js';
 import { RELICS } from './verses.js';
 import { VOWS } from './vows.js'; // after the verses: the two lean on each other
 import { T_KEYS, THEATRES } from './theatres.js';
@@ -53,5 +54,5 @@ export function honoursPage(ui, back, { el, icon }) { const a = ui.app, s = a.sa
 
 // ---------------------------------------------------------------- what friends see next to your name in Steam
 const MODE = { front: 'The Front', war: 'Two Armies', endless: 'Endless', ladder: 'Duels', sandbox: 'The Sandbox', pvp: 'Fighting a friend' };
-export function whereAt(a) { const g = a.g, r = a.run, k = (a.net?.mates.size || 1) - 1, w = k > 0 ? k > 1 ? `, with ${['', '', 'two', 'three'][k]} friends` : ', with a friend' : ''; let t = 'At the front page', f = ''; if (a.net && a.state === 'menu' && !r) t = 'Calling a pack'; if (g?.camp) t = 'At the Camp'; else if (r && a.state === 'field' && g?.mode) { const nd = g.mode.node || {}, land = THEATRES[g.w.key]?.name || ''; if (r.single) t = `${MODE[r.mode] || 'One fight'}, ${land}`; else { f = String(r.stage + 1); t = nd.o === 'duel' ? `The last fight: ${FINALS[nd.fin || 'baton']?.[0] || ''}` : nd.o === 'rest' ? `At the fire before field ${f}` : `${land}, field ${f}`; } } return { where: t + w, field: f }; }
+export function whereAt(a) { const g = a.g, r = a.run, k = (a.net?.mates.size || 1) - 1, w = k > 0 ? k > 1 ? `, with ${['', '', 'two', 'three'][k]} friends` : ', with a friend' : ''; let t = 'At the front page', f = ''; if (a.net && a.state === 'menu' && !r) t = 'Calling a pack'; if (g?.camp) t = 'At the Camp'; else if (r && a.state === 'field' && g?.mode) { const nd = g.mode.node || {}, land = THEATRES[g.w.key]?.name || ''; if (r.single) t = `${MODE[r.mode] || 'One fight'}, ${land}`; else { f = String(fieldNo(r, r.stage)); t = nd.o === 'duel' ? `The last fight: ${FINALS[nd.fin || 'baton']?.[0] || ''}` : nd.o === 'rest' ? `At the fire before field ${f}` : `${land}, field ${f}`; } } return { where: t + w, field: f }; }
 let told = ''; export function tellFriends(a) { const S = globalThis.WOLF_STEAM; if (!S) return; const o = whereAt(a), k = o.where; if (k === told) return; told = k; S.presence({ status: k, steam_display: '#Where', ...o }); }
