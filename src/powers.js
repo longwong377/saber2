@@ -26,11 +26,11 @@ export const VOICES = {
   raise: { n: 'Raise', s: 'Stone comes up. It throws them, and then it is cover.', c: 22, cd: 4, up: 'Three stones, in a row.' },
   spark: { n: 'Live Wire', s: 'Thunder runs down the blade and into whatever it touches.', c: 30, cd: 15, up: 'It lasts twice as long.' },
 };
-// Three keys. Your shout, your mending, and one other that you choose; there is one more to choose from after every hunt
+// Three keys. Your shout, your mending, and one other that you choose; there are two more to choose from after every hunt
 export const SLOTS = ['shout', 'draw', 'voice'];
 export const DEF_SLOTS = { shout: 'shout', draw: 'draw', voice: 'mend' };
 const CHOICE = ['draw', 'bind', 'echo', 'drill', 'still', 'thunder', 'raise', 'shell', 'listen', 'spark', 'lend', 'outcry', 'choir', 'compel', 'rend'];
-export const opened = (s) => CHOICE.slice(0, 2 + (s?.best?.hunts || 0));
+export const opened = (s) => CHOICE.slice(0, 5 + 2 * (s?.best?.hunts || 0));
 export const okSlots = (s) => ({ ...DEF_SLOTS, draw: CHOICE.includes(s?.draw) ? s.draw : 'draw' });
 // which verses feed which voice, and how well they feed it: 0 to 3
 export const FED = { shout: 'voice', draw: 'wind', thunder: 'storm', still: 'sign', shell: 'stone', drill: 'edge', mend: 'voice', listen: 'voice', bind: 'sign', compel: 'dark', rend: 'edge', outcry: 'wolf', lend: 'stone', choir: 'wolf', echo: 'sign', raise: 'stone', spark: 'storm' };
