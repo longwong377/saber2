@@ -1,0 +1,50 @@
+# Does the desktop game build, start and get into a field on each kind of machine? Nothing is published from here.
+name: desktop
+
+on:
+  push:
+    branches: ['claude/**']
+    paths: ['desktop/**', '.github/workflows/desktop.yml', 'tools/pack.mjs']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+        working-directory: desktop
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      FLAGS: --no-sandbox --ignore-gpu-blocklist --enable-unsafe-swiftshader --use-angle=swiftshader
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npm run game
+      - run: npx electron-builder --publish never
+      - name: start it (Windows)
+        if: runner.os == 'Windows'
+        run: WOLF_CHECK=1 timeout 700 ./out/win-unpacked/wolfnote.exe $FLAGS | cat
+      - name: start it (Mac)
+        if: runner.os == 'macOS'
+        run: |
+          APP=$(ls -d out/mac*/*.app | head -1)
+          WOLF_CHECK=1 perl -e 'alarm 700; exec @ARGV' "$APP/Contents/MacOS/$(ls "$APP/Contents/MacOS" | head -1)" $FLAGS
+      - name: start it (Linux)
+        if: runner.os == 'Linux'
+        run: WOLF_CHECK=1 timeout 700 xvfb-run -a -s "-screen 0 1280x720x24" ./out/linux-unpacked/wolfnote $FLAGS

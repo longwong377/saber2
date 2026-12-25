@@ -30,7 +30,7 @@ function open(sw, app, say, argv = process.argv) {
   const group = () => { rich('steam_player_group', lobby ? String(lobby.id) : ''); rich('steam_player_group_size', lobby ? String(here().length + 1) : ''); };
   const into = async (f) => { const n = ++busy; api.leave(1); const l = await f(); if (n !== busy) { quiet(() => l.leave()); throw new Error('Too late'); } lobby = l; tick ||= setInterval(hear, 4); group(); return String(l.id); };
   const api = { me, app,
-    name: () => quiet(() => c.localplayer.getName(), ''), deck: () => onDeck() || !!quiet(() => c.utils.isSteamRunningOnSteamDeck(), false),
+    name: () => quiet(() => c.localplayer.getName(), ''), lang: () => quiet(() => c.apps?.currentGameLanguage?.(), '') || '', deck: () => onDeck() || !!quiet(() => c.utils.isSteamRunningOnSteamDeck(), false),
     call: (l) => { call = String(l); say('invite', call); }, asked: () => { const l = call; call = null; return l; },
     unlock: (l) => { let k = 0; for (const id of l) if (/^[A-Z0-9_]{2,40}$/.test(id) && !quiet(() => c.achievement.isActivated(id), true)) { quiet(() => c.achievement.activate(id)); k++; } return k; },
     presence: (o) => { for (const k of ['status', 'steam_display', 'where', 'field']) rich(k, String(o?.[k] ?? '').slice(0, 200)); },

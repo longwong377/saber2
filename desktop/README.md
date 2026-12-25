@@ -21,8 +21,9 @@ Windows can be built from Linux too: `npm run build`, then `npx electron-builder
 6. **Cloud save.** The save is one file, `wolfnote.json`. In Auto-Cloud: root `WinAppDataRoaming`, folder `Wolfnote`, file `wolfnote.json` (Mac: `MacAppSupport`, Linux: `LinuxXdgConfigHome`).
 7. **Upload.** One depot for each system, each with its `out/<system>-unpacked` folder. What to start: `Wolfnote.exe` on Windows, `wolfnote` on Linux. Turn on the Steam Overlay.
 8. **Steam Deck.** The Windows or the Linux folder will do. Ask for the Deck review once it has been held in somebody's hands.
-9. **Signing.** Certificates for Windows and Mac are bought by a person.
-10. **Publish** the Steamworks changes. Until then achievements and rich presence do nothing.
+9. **Controller.** In Steam Input choose the ready-made "Gamepad" layout: the game reads any pad itself, shows the right pictures for it, and lets every button be moved.
+10. **Signing.** Certificates for Windows and Mac are bought by a person.
+11. **Publish** the Steamworks changes. Until then achievements and rich presence do nothing.
 
 Text for the store page: `STORE.md`.
 
@@ -34,3 +35,5 @@ Text for the store page: `STORE.md`.
 - `src/readycut.js` and `tools/cut.mjs`: the shapes that come cut already. A shape that changed since is simply carved on the player's machine, as in the browser.
 - `node --import ./tools/lab-hook.mjs tools/smoke-steam.mjs` plays co-op between three pretend friends over a pretend Steam (`tools/fakesteam.mjs`).
 - `WOLF_STEAM_FAKE=<file>` puts a pretend Steam under the real window, only when it is not packed.
+- `.github/workflows/desktop.yml` builds the game on Windows, Mac and Linux whenever something here changes, starts it, and goes into a field (`WOLF_CHECK=1`). It publishes nothing.
+- The window comes back where it was. With more than one screen, Settings, Picture says which one.

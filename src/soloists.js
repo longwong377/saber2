@@ -51,6 +51,15 @@ export function solo() {
       pass(out, 110, 1); outs.push(even(out, H0, open ? 0.125 : 0.14)); }
     return outs;
   }
-  const W = { fid: bow, dud: reed, ney: pipe, ah: (n, s) => choir(n, s, 1), oo: (n, s) => choir(n, s, 0) };
+  // ---- horns: lips against a long tube. The louder it is blown the steeper the wave stands, so it opens as it grows and never only gets louder.
+  // Three people, or two with trumpets. Every note begins with the lips finding it: a little under, a little rough
+  function lips(notes, secs, hard) {
+    const N = secs * SR | 0, outs = [new Float32Array(N), new Float32Array(N)], M = hard ? 2 : 3, H0 = hand(notes, secs, { slide: 0.05, vib: 0, rate: 5, late: 9, scoop: 0, a: hard ? 0.035 : 0.06, r: 0.07, dip: 0.3, swell: 0.45, wob: 0 });
+    for (let v = 0; v < M; v++) { const off = v ? rnd(0.002, 0.02) : 0, det = rnd(-0.05, 0.05), h = hand(notes.map(q => [q[0] + off, q[1], q[2] + det, q[3]]), secs, { slide: hard ? 0.035 : 0.05, vib: hard ? 0.09 : 0.05, rate: rnd(4.6, 5.4), late: rnd(0.45, 0.7), scoop: hard ? 0.35 : 0.55, a: hard ? 0.03 : 0.055, r: 0.075, dip: 0.34, swell: hard ? 0.5 : 0.6, wob: 0.045 }), g = rnd(0.8, 1), pan = M > 1 ? 0.5 + (v / (M - 1) - 0.5) * 0.5 : 0.5; let p = rnd(1), y1 = 0, y2 = 0, a1 = 0, a2 = 0, nz = 0, oi = 0, rough = 0, sub = 0, fl = 0;
+      for (let i = 0; i < N; i++) { const q = i / CR | 0, u = (i % CR) / CR, A = h.A[q] + (h.A[q + 1] - h.A[q]) * u; if (!(i % CR)) while (oi < h.on.length && h.on[oi][0] * SR <= i) { rough = h.on[oi][1] ? 0.35 : 1; oi++; } rough *= 0.99915; nz += (rnd(-1, 1) - nz) * 0.12; fl += (rnd(-1, 1) - fl) * 0.0016; const f = hz(h.P[q] + (h.P[q + 1] - h.P[q]) * u); p += f / SR * (1 + nz * 0.05 * rough); if (p >= 1) { p -= 1; sub = 1 - sub; }
+        const k = Math.min(1.1, A * (1 + fl * 1.6)), be = (hard ? 0.55 : 0.3) + (hard ? 1.05 : 0.95) * k * k, y = Math.sin(T * p + be * 0.5 * (y1 + y2)); y2 = y1; y1 = y; const cut = Math.min(0.62, T * f * ((hard ? 3.2 : 2) + (hard ? 13 : 8.5) * k * k) / SR); const s = y * k * (1 - rough * 0.35 * sub) + nz * k * (0.02 + 0.22 * rough); a1 += (s - a1) * cut; a2 += (a1 - a2) * cut; const o = a2 * g; outs[0][i] += o * Math.cos(pan * 1.57); outs[1][i] += o * Math.sin(pan * 1.57); } }
+    for (const x of outs) { pass(x, 90, 1); peak(x, hard ? [[620, 1.1, 3], [1250, 1.3, 5], [2300, 1.4, 4], [5200, 1, -5]] : [[340, 1.1, 4], [680, 1.4, 3], [1150, 1.6, 2], [2600, 1, -5]]); pass(x, hard ? 9000 : 6000); } return outs.map(x => even(x, H0, hard ? 0.15 : 0.17));
+  }
+  const W = { fid: bow, dud: reed, ney: pipe, horn: (n, s) => lips(n, s, 0), brass: (n, s) => lips(n, s, 1), ah: (n, s) => choir(n, s, 1), oo: (n, s) => choir(n, s, 0) };
   return { SR, who: Object.keys(W), make: (i, notes, secs, seed = 1) => { sd = 1 + (seed * 7919 + notes.length * 104729 + i.charCodeAt(0) * 1299721) % 2147483000; const d = W[i](notes, secs); for (const x of d) { let bad = 0; const f = 0.03 * SR | 0; for (let k = 0; k < x.length; k++) { if (!(Math.abs(x[k]) < 50)) { bad = 1; break; } } if (bad) x.fill(0); for (let k = 0; k < f; k++) x[x.length - 1 - k] *= k / f; } return d; } };
 }

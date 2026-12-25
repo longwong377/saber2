@@ -23,4 +23,15 @@ The world has been made quiet. You are one of the last who can still sing, and y
 
 **Language:** English
 
-**Things only a person can fill in:** price, date, age rating answers, support address, lowest graphics card it runs well on (nobody has measured one yet). Steam also asks whether AI made any of it: the answer is yes, all of it.
+**Things only a person can fill in:** price, date, age rating answers, support address, the machine it needs, below, once somebody has measured it. Steam also asks whether AI made any of it: the answer is yes, all of it.
+
+**What it needs** (a first guess from what the game asks for. Nobody has measured it on real machines yet, so do not print it before somebody has)
+
+| | Least | Better |
+|---|---|---|
+| System | Windows 10, 64 bit | Windows 11, 64 bit |
+| Processor | 4 cores, 2.5 GHz | 6 cores, 3.5 GHz |
+| Memory | 8 GB | 16 GB |
+| Graphics | GTX 1050 Ti or RX 560, 4 GB | RTX 2060 or RX 6600 |
+| Disk | 1 GB | 1 GB |
+| Network | for co-op | for co-op |

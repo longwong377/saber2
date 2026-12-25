@@ -9,7 +9,7 @@ async function add(file) { const key = 'borz/' + relative(ROOT, file); if (mods.
   s = s.replace(/'\.\.\/vendor\/three\/three\.module\.js'/g, "'three'"); for (const m of [...s.matchAll(/^((?:import|export)[^'"\n;]*?(?:from\s*)?)(['"])(\.[^'"]+)\2/gm)]) { const k = await add(resolve(dirname(file), m[3])); s = s.replace(m[0], `${m[1]}'${k}'`); }
   if (key.endsWith('src/net.js')) { const v = await stamp(); s = s.replace(/const BUILD = [^;]+;/, `const BUILD = '${v}';`); }
   mods.set(key, s); return key; }
-await add(resolve(ROOT, 'src/sculptor.js')); const entry = await add(resolve(ROOT, 'src/main.js')); const three = await rd('vendor/three/three.module.js');
+await add(resolve(ROOT, 'src/sculptor.js')); /* the other languages: only the chosen one is ever read */ for (const f of (await readdir(resolve(ROOT, 'src/lang')).catch(() => [])).filter(f => f.endsWith('.js'))) await add(resolve(ROOT, 'src/lang', f)); const entry = await add(resolve(ROOT, 'src/main.js')); const three = await rd('vendor/three/three.module.js');
 const u = (s) => 'data:text/javascript;base64,' + Buffer.from(s).toString('base64'); const map = { three: u(three) }; for (const [k, s] of mods) map[k] = u(s);
 let css = await readFile(resolve(ROOT, 'src/style.css'), 'utf8'); for (const m of [...css.matchAll(/url\(\.\.\/(assets\/[^)]+)\)/g)]) css = css.replace(m[0], `url(${await b64(m[1], 'font/woff2')})`);
 let html = (await rd('index.play.html')).toString(); html = html.replace(/<!--files-->[^]*?<!--\/files-->\n?/, ''); const put = (a, b) => { if (!html.includes(a)) throw new Error('pack: the page no longer contains ' + a); html = html.replace(a, () => b); };

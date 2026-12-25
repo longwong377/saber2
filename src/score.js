@@ -16,7 +16,7 @@ const SKIN = new Set(['dum', 'tai', 'tom', 'tek', 'stp']), BIG = new Set(['dum',
 const SOLO = new Set(['fid', 'ney', 'horn', 'dud']), TREM = new Set(['saz', 'oud', 'sant']);
 const HELD = new Set(['str', 'low', 'fid', 'ney', 'dud', 'ah', 'oo', 'horn', 'brass', 'org']);
 // these play a whole phrase in one breath, when it is ready (soloists.js)
-const BREATH = new Set(['fid', 'ney', 'dud', 'ah', 'oo']);
+const BREATH = new Set(['fid', 'ney', 'dud', 'horn', 'brass', 'ah', 'oo']);
 // how hot each section of a scene stands: it begins alone and ends with everybody. 1 at the front door, 2 when the hunt is won
 const SCENE = [0.1, 0.18, 0.5, 0.3, 0.62, 1, 0.8, 1, 1];
 // softer is darker: a string plucked gently has less on top
