@@ -253,7 +253,7 @@ float hol=0.;
 #endif
  if(vP.z>1.5){ // about to strike: lit along the edge, gold if it can be turned aside, red if it cannot
   float rd=step(3.5,vP.z),k=fract(vP.z),e=1.-max(dot(n,V),0.); vec3 tc=mix(vec3(2.5,1.55,.42),pow(uHarm,vec3(2.2))*3.+vec3(.12,.03,.02),rd); float far=smoothstep(5.,22.,vD)*.22; float w=smoothstep(mix(.80,.52,k)-far,mix(.98,.82,k)-far,e); c=mix(c,c*.72,k*.4)+tc*(w*(.65+1.1*k)+.055*k+.03); }
- if(vP.z<-.25&&vP.z>-.5) c*=.78; /* somebody else is about to strike: the rest step back into the shade */ else if(vP.z<-.01&&vP.z>-.5){ float e=1.-max(dot(n,V),0.); vec3 rc=1.8*mix(vec3(1.),1.-uSunC/max(max(uSunC.r,max(uSunC.g,uSunC.b)),.01),.42); c=mix(c,rc,smoothstep(.68,.88,e)*-vP.z*2.3); } // you, so that you never lose yourself
+ if(vP.z<-.25&&vP.z>-.5) c*=.78; /* somebody else is about to strike: the rest step back into the shade */ else if(vP.z<-.01&&vP.z>-.5){ float e=1.-max(dot(n,V),0.); c=mix(c,vec3(3.4,.16,.3),smoothstep(.5,.8,e)*min(-vP.z*5.,.92)); } // you: one red edge that nothing else wears, so that an enemy is an enemy in any light
  if(vP.z<-.5){ float e=1.-max(dot(n,V),0.); c=mix(c,vec3(2.1,1.75,1.15),smoothstep(.66,.84,e)*.85); } // the one you hold in your eye
  float fl=vP.z>1.5?0.:clamp(vP.z,0.,1.); { float rm=1.-max(dot(n,V),0.); float w=smoothstep(.78,.9,fl); c=mix(c,vec3(3.2,3.0,2.7),w*.82); c+=vec3(2.6,2.2,1.6)*smoothstep(.62,.86,rm)*fl*(1.-w)*.8; }
  float under=smoothstep(uWater+.05,uWater-.3,vW.y); c=mix(c,uFogC*.5,under*.6);
