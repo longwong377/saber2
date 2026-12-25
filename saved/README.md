@@ -8,17 +8,14 @@ branch `claude/kind-clarke-3s3l3w`. The game itself is on the default branch.
 - The bell home works again. Before that, no hunt could get past its first field.
 - New opening screen, new logo, app icon, Steam pictures (`desktop/store/`).
 
-## Unfinished (folder `unfinished/`)
+## Unfinished
 
-Each `.patch` is one agent's work, made on top of commit `82154e3`.
-Read it, `git apply --3way`, run `npm test`, then the labs in `tools/smoke*`.
-
-- `…-838-6` bugs in the run: starting from the Camp table, daily and weekly roads, winters, gifts, gates
-- `…-838-7` bugs in hands and pages: gamepad in menus, rebinding, photo mode, sandbox box. Finished, not merged
-- `…-838-8` bugs in the fight (nine of them; list below)
-- `…-838-9` bugs in the engine: colour rows run out, text left on screen when leaving, music changes with a hole
-- `…-838-10` bugs in co-op
-- `words/` Russian (`src/lang/ru.js` begun), and corrections to German, Spanish, French, Portuguese
+- The bug fixes for the run, for hands and pages, and for the engine are merged into the game.
+- Still to fix: nine fight bugs (below) and ten co-op bugs (guests' men lose what they earned; a 30 s wait
+  when picking up a kept hunt; foes in Endless too soft for guests; no point for the host in "Fight each other";
+  standards shown metres off for guests; a falling tree hurts once per player; shared life reaches only the host;
+  a name left on screen at the Camp; guests never see the bell come; lit fires and footprints missing for guests).
+- `words/` Russian (`src/lang/ru.js` begun). The proof-reading of the other four languages was stopped before it gave results.
 
 Fight bugs found: charged third cut flies past the enemy; a Hollow's second half can be
 skipped; the Carillon without legs never falls again; "Leave the Blade" after a Second
@@ -30,11 +27,12 @@ motion; the lock stays on an enemy you turned.
 
 Design: originality 8.5, replay 8, pacing 7.5, story 8.5, first hour 7.5, world 8, Camp 8.5.
 Tech: controls 8, settings 8.5, performance 7, loading 8, stability 8, netcode 7.5,
-music 7, sound effects 7, languages 7.5, Steam 8. Fight and art were still being judged.
+music 7, sound effects 7, languages 7.5, Steam 8. Fight: feel 8, skill 9, playstyles 8, enemies 8.5, physics 8, destruction 9.
+Art was stopped before it finished.
 
 ## Next, in this order
 
-1. Merge the patches above, test, publish, look at the live game.
+1. Fix the fight and co-op bugs above. The fight judge's list is in `notes/ROUND2.md`.
 2. Music needs a loudness arc: calm 4 dB lower, keep the tune in a fight, danger 3 dB up (`score.js`).
 3. The Conductor should speak during a hunt, not only at its end.
 4. Road meetings: eight of eleven are "stand in the ring" (`wait()` in `roads.js`). Give five their own act.
