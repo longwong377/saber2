@@ -3723,7 +3723,7 @@ export default {
   'Last Wolf': 'Dernier loup',
   'With nobody beside you but the wolf, you hit {0}% harder.': 'Quand tu n\'as que le loup à tes côtés, tu frappes {0} % plus fort.',
   'Held Beat': 'Temps suspendu',
-  'Hold the third cut until the blade rings: {0} times as hard, through any guard. Rushed, it is weak.': 'Tiens le troisième coup jusqu\'à ce que la lame sonne : {0} fois plus fort, à travers toute garde. Pressé, il est faible.',
+  'Hold the last cut of the chain until the blade rings: {0} times as hard, through any guard. Rushed, it is weak.': 'Tiens le dernier coup de la série jusqu\'à ce que la lame sonne : {0} fois plus fort, à travers toute garde. Pressé, il est faible.',
   'HELD': 'TENU',
   'Kept Blow': 'Coup gardé',
   'Blows on a held guard cost half the breath. Your next cut gives them all back, {0} times over.': 'Les coups reçus en garde coûtent moitié moins de souffle. Ton prochain coup les rend tous, multipliés par {0}.',
