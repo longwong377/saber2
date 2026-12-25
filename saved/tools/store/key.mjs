@@ -1,0 +1,10 @@
+import {L} from '../live.mjs'; const k=await L('t=saffron&seed=12',1280,720); const {p,ev}=k; await k.hook(); const N=n=>'st_'+n; 
+const J=(process.env.JOBS||'giant:saffron:dusk,queen:wheat:dawn,giant:coast:dusk').split(',');
+await ev(()=>{window.REAL=3;app.save.taught=true;app.save.set.diff='borz'});
+for(const j of J){ const [gk,t,h]=j.split(':'); await p.evaluate(([gk,t,h])=>{globalThis.WOLF_SKY={hour:h,sky:'clear'};app.startMode('giant',t,{gk,stage:4,seed:303})},[gk,t,h]); await ev(()=>adv(.6)); await p.waitForTimeout(1200); await ev(()=>{const r=app.gfx.render;app.gfx.render=()=>{};app.g.P.hurt=()=>0;adv(11);app.gfx.render=r});
+ for(let v=0;v<3;v++){ console.log(j,v,await ev(async(v)=>{const G=(await import('/src/gfx.js')).G;const g=app.g,P=g.P,f=g.fighters.find(f=>f.team===1&&f.mighty),S=G.uSun.value;app.fade=app.fadeT=0;app.hud.show=false;app.hud.ban=null;document.querySelectorAll('#hud,.hud').forEach(e=>e.style.visibility='hidden');
+  for(const q of [...g.fighters])if(q!==f&&q!==P&&!q.isPlayer&&q.team===1){q.dead=true;q.dispose?.();g.dropToken?.(q)} g.fighters=g.fighters.filter(q=>!q.dead);
+  /* stand so that the light is behind the great one and to one side */ const a=Math.atan2(S.x,S.z)+[-.5,.5,1][v],D=[24,30,22][v]; const hx=f.pos.x-Math.sin(a)*D,hz=f.pos.z-Math.cos(a)*D; P.pos.set(hx,g.w.surf(hx,hz),hz);P.vel.set(0,0,0);P.ay=a;P.ap=.1; f.atk=null; P.yaw=a; const w=g.wolves[0]; if(w){w.pos.set(hx+Math.cos(a)*1.9-Math.sin(a)*.6,0,hz-Math.sin(a)*1.9-Math.cos(a)*.6);w.pos.y=g.w.surf(w.pos.x,w.pos.z);w.yaw=a}
+  const s=[1,-1,1][v]; P.camOverride=(cam)=>{const y=P.pos.y;const bx=-Math.sin(a),bz=-Math.cos(a),rx=Math.cos(a),rz=-Math.sin(a);const cx=P.pos.x+bx*4.2+rx*s*1.5,cz=P.pos.z+bz*4.2+rz*s*1.5;cam.fov=62;cam.position.set(cx,Math.max(g.w.surf(cx,cz)+.35,y+.55),cz);cam.up.set(0,1,0);cam.lookAt(f.pos.x-rx*s*1,y+7.5,f.pos.z-rz*s*1);cam.updateProjectionMatrix();cam.updateMatrixWorld()};
+  adv(.5); return [f.type,g.wolves.length,+f.pos.distanceTo(P.pos).toFixed(1)].join()},v)); await k.sh(N(gk+t+v)); } }
+console.log(k.errs.slice(0,3)); process.exit()

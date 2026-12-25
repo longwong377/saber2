@@ -1,0 +1,16 @@
+# Lane rules (read fully)
+Wolfnote is a browser game: plain ES modules in src/ (dense one-line JS), three.js + Rapier in vendor/, all art and sound made in code, no build step. Read HANDOFF.md and GAMEPLAN.md first.
+- Work ONLY in your own worktree (given in your task). Start every command with `cd <your worktree>`. Never touch another worktree, the main checkout, other branches; never push; never `git stash`; no PRs. Commit locally in your worktree (detached HEAD is fine), several small commits, each message ending with exactly:
+  Co-Authored-By: Claude <noreply@anthropic.com>
+  Claude-Session: https://claude.ai/code/session_01UwtkCK7n5WHT97doW47PkA
+  No model names in code.
+- Other lanes edit other files at the same time and I merge them by git. Keep to the files in your task; if you must touch another file make the smallest edit you can. Lines are very long, so avoid reformatting: change only the characters you need.
+- No outside services, no downloads, no new asset files unless your task says so. No secrets, no personal details anywhere.
+- Player rule (CLAUDE.md): "Never report a state you have not observed." Look at real pictures of your own work and say "unverified" for what you did not see or run.
+- Box: 4 cores shared by four lanes, software rendering. At most ONE browser at a time per lane. Foreground commands at most ~55 s; longer ones run in background writing to a file, always under `timeout`. Kill only processes you started, by pid.
+- Checks: `node --check` after every edit; `npm test 2>&1 | grep -v "^ok"` must end "all good". Headless fights: `node --import ./tools/lab-hook.mjs tools/lab-fight.mjs bot:task:land:stage --n N --sec S --real 700` (bots mash turtle parry dodge good idle; tasks cull hold rival giant duel).
+- Browser: scratchpad /tmp/claude-0/s/969735035246/scratchpad has helpers. `live.mjs` exports L(query,w,h,dsf,base) -> {p,ev,sh,hook,start,errs,close}: `hook()` stops the clock and gives page globals `adv(seconds)` to step the game, `start('sandbox'|'rival'|'giantx'...,'saffron')`. Set env S=<scratchpad> BASE=http://localhost:<your port>/index.play.html. Read existing scripts there (fights.mjs, cine.mjs, camp.mjs, talk.mjs, r2.mjs, coop5.mjs, cofin.mjs, mont.py) for examples; COPY them into your own folder <scratchpad>/lane_<name>/ before changing them. Pictures go to $S/shots/<yourprefix>*. Do not overwrite other pictures; judges use them.
+- Code traps: a code test bans Star Wars words and unknown sound names; every key in DEFAULT_KEYS needs a glyph in glyphs.js; bad colour names (valid C: gold needle pack hot red violet ice white ember smoke dark) freeze the frame; copying a Color into v3() gives NaN (use .clone()); `//` inside a dense line comments out the rest; nothing imported by modes.js may import lessons.js, ui.js or kinpage.js; load() in save.js keeps only top-level keys that are in DEF(); do not edit files while a page is still loading.
+- In-game text: short plain sentences, no jargon, no em dashes.
+- Quality bar: hostile judges compare each aspect with the best games on Steam and must give 9/10. Do the work properly, look at it at full size, and keep improving until YOU would give it 9. Don't pad with extra features.
+- Final report (short): commits, what changed, what you saw with your own eyes (picture paths), numbers before/after, what is unverified, known problems.

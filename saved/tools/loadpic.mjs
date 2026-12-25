@@ -1,0 +1,7 @@
+// the loading screen as it comes: pictures at moments. node loadpic.mjs name w h
+import { createRequire } from 'node:module'; const { chromium } = createRequire('/')('playwright'); const S=process.env.S+'/shots/', [n,w,h]=[process.argv[2],+process.argv[3],+process.argv[4]];
+const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']}); const p=await(await b.newContext({viewport:{width:w,height:h}})).newPage(); p.on('pageerror',e=>console.log('ERR',String(e).slice(0,200)));
+await p.route('**/src/main.js',r=>process.env.HOLD?r.abort():r.continue()); await p.goto(process.env.BASE,{waitUntil:'commit'}); await p.waitForFunction(()=>document.querySelectorAll('#load .pic img.in').length>=(innerWidth/innerHeight>.8?4:1),null,{timeout:60000}).catch(()=>console.log('pictures late'));
+if(process.env.HOLD)await p.evaluate(()=>{document.querySelector('#load i').style.transform='scaleX(.6)';[...document.querySelectorAll('#load s')].forEach((s,k)=>k<7&&s.classList.add('on'));document.querySelector('#load p').textContent='It does not kill anybody, this quiet. People stop calling out, that is all. And then nobody comes.'});
+for(const t of [2500,9000]){ await p.waitForTimeout(t); await p.screenshot({path:S+n+'_'+t+'.png',timeout:60000}); console.log(n,t,await p.evaluate(()=>[document.querySelector('#load')?.className,document.querySelector('#load p')?.textContent,document.querySelector('#load i')?.style.transform].join(' | '))); }
+await b.close(); process.exit();

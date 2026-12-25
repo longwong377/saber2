@@ -1,0 +1,13 @@
+# save.sh : unfinished work, notes and tools go into saved/ on the work branch only (never on the branch the game link is served from)
+cd /home/user/saber2/.claude/worktrees/wip || exit 1; S=/tmp/claude-0/s/969735035246/scratchpad; D=$S/saved_tree; BASE=82154e3
+rm -rf $D; mkdir -p $D/saved/unfinished $D/saved/notes $D/saved/tools $D/saved/logo
+for w in $(git worktree list | awk '{print $1}' | grep "wf_323566da\|/words$"); do n=$(basename $w); git -C $w diff --binary $BASE > $D/saved/unfinished/$n.patch; [ -s $D/saved/unfinished/$n.patch ] || rm $D/saved/unfinished/$n.patch; (cd $w && git ls-files -o --exclude-standard | while read f; do mkdir -p $D/saved/unfinished/$n/$(dirname $f); cp "$f" $D/saved/unfinished/$n/$f; done); done
+git diff --binary HEAD > $D/saved/unfinished/wip.patch; [ -s $D/saved/unfinished/wip.patch ] || rm $D/saved/unfinished/wip.patch
+cp $S/ROUND2.md $S/PANEL15.md $S/HUNT16.md $S/LANE.md $S/BUILD.md $D/saved/notes/; cp $S/words/RULES.md $D/saved/notes/WORDS.md; cp $S/words/pairs.mjs $D/saved/tools/
+cp $S/{pub,pubq,save,b,env}.sh $S/{live,realload,loadpic,hunt16,exit_me}.mjs $D/saved/tools/ 2>/dev/null; mkdir -p $D/saved/tools/store; cp $S/store/{kit,film,key}.mjs $S/store/{layers,caps,sheet}.py $D/saved/tools/store/; cp $S/logo_final_wide.png $S/logo_final_stack.png $S/logo_moon/howl6.py $D/saved/logo/ 2>/dev/null
+[ -f $S/saved_readme.md ] && cp $S/saved_readme.md $D/saved/README.md
+if grep -rIlE "[A-Za-z0-9._-]+@(gmail|outlook|yahoo|icloud|proton)|ghp[_]|github[_]pat|BEGIN [A-Z ]*PRIVAT[E]" $D/saved; then echo "PRIVATE WORDS, not saved"; exit 1; fi
+grep -rIliE "claude-(opus|sonnet|haiku|fable)|the model|the model" $D/saved | while read f; do sed -i -E "s/claude-(opus|sonnet|haiku|fable)[-0-9.a-z]*/the model/Ig; s/Claude(\.[0-9])?/Claude/g; s/opus[- ]?5(\.[0-9])?/the model/Ig" "$f"; done
+git fetch -q origin +refs/heads/claude/kind-clarke-3s3l3w:refs/remotes/origin/kc; export GIT_INDEX_FILE=$S/save.index; rm -f $GIT_INDEX_FILE; git read-tree origin/kc; git rm -rq --cached --ignore-unmatch saved >/dev/null; git --work-tree=$D add -f saved; T=$(git write-tree); unset GIT_INDEX_FILE
+[ "$T" = "$(git rev-parse origin/kc^{tree})" ] && { echo "nothing new to save"; exit 0; }
+C=$(printf 'Unfinished work, notes and tools, kept safe\n\nOnly on the work branch. Not part of the game that is served.\n\nCo-Authored-By: Claude <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01UwtkCK7n5WHT97doW47PkA\n' | git commit-tree $T -p origin/kc) && git push -q origin $C:refs/heads/claude/kind-clarke-3s3l3w && echo "saved $C" && git show --stat --format= $C | tail -40
