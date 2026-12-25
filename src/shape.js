@@ -1,4 +1,4 @@
-// The shape of a hunt. Nine fields and then him, but what stands on the way, and where, is different from one hunt to the next.
+// The shape of a hunt. Six fields and then him, but what stands on the way, and where, is different from one hunt to the next.
 import { hashStr } from './util.js';
 export const giantAt = (seed, ten) => 3 + hashStr(seed + 'big' + ten) % 3;
 export const SHAPES = {
@@ -12,7 +12,13 @@ export const shapeOf = of;
 // what has to stand on this field, if anything has to
 export const kindAt = (r, s) => of(r).at(giantAt(r.seed, ten(s)))[s % 10] || '';
 // is there a fire before this field
-export const fireAt = (r, s) => of(r).fire(giantAt(r.seed, ten(s))).includes(s % 10) && s % 10 > 0;
+export const fireAt = (r, s) => { if (!(s % 10) || skips(r, s)) return false; const f = of(r).fire(giantAt(r.seed, ten(s))); for (let q = s; q % 10 > 0 && (q === s || skips(r, q)); q--) if (f.includes(q % 10)) return true; return false; }; /* one that fell on a field nobody walks is lit at the next */
+// The numbers still run in tens, and three of the nine are not walked: never one with something standing on it, and in a different place for each shape
+const CUT = { climb: (g) => ({ 3: [1, 4, 6], 4: [1, 3, 5], 5: [1, 3, 6] })[g], door: () => [1, 4, 7], two: () => [1, 3, 7], after: () => [1, 3, 5] };
+export const skips = (r, s) => !!r && !r.single && (CUT[r.shp] || CUT.climb)(giantAt(r.seed, ten(s))).includes(s % 10);
+export const nextField = (r, s) => { do s++; while (skips(r, s)); return s; };
+// which field this is as you would count them, from one
+export const fieldNo = (r, s) => { let n = 1; for (let i = 0; i < s; i++) if (!skips(r, i)) n++; return n; };
 // every hunt you set out on, however it ended
 export const hunts = (save) => Math.max(save.best?.hunts || 0, save.tale?.hunts || 0);
 // the first hunt is the plain one. The second is the one with somebody in it. After that they are dealt like cards: all four before any of them comes round again
@@ -27,3 +33,5 @@ export const beatAt = (r, s) => { if (!r || !r.shp || r.daily || r.single || s %
 export const LASTLAND = { baton: 'firs', pair: 'nave', ride: 'coast', choir: 'bells', mirror: 'glass' };
 // how many times they will have met you when you get to this field
 export const meetings = (r, s) => { let n = 0; for (let i = s - s % 10; i <= s; i++) if (kindAt(r, i) === 'hunter') n++; return n; };
+// and which it is within its own third of the hunt, from one
+export const nth = (r, s) => fieldNo(r, s) - fieldNo(r, s - s % 10) + 1;

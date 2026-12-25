@@ -1,4 +1,5 @@
 // The first time out. The old one said he would not come. He comes anyway, shows you each thing on something real, and goes home.
+import { fieldNo } from './shape.js';
 import { VOICES } from './powers.js';
 import { v3, rnd, lerp, UP } from './util.js';
 import { Master, keyPic, node, css } from './lessons.js';
@@ -86,7 +87,7 @@ const TIPS = [
   { id: 'pack', line: 'Look at an enemy. They charge', k: ['pack'], when: (g) => g.band?.up.length, now: (g, P) => g.band?.up.length > 1 && near(g, P, 30), tick: (g) => g.band.O?.k !== 'follow' },
   { id: 'drill', line: 'Become the point', k: ['drill'], on: 'drill' },
 ];
-export function Tips(app, g, n) { const s = app.save, P = g.P; if (app.net || n.menu || n.o === 'rest' || app.run.single || s.best.hunts > 3 || !(n.stage > 0)) return; const T = s.tips || (s.tips = {}), l = TIPS.filter(q => (T[q.id] || 0) < 3); if (!l.length) return; const nw = s.best.hunts < 1 && ORDER[n.stage - 1] || []; if (s.best.hunts < 1 && n.stage < 6) g.few = new Set(['throw', 'hand', 'shout', ...ORDER.slice(0, n.stage).flat()]); const had = new Set(); let card = null, cur = null, t = 0, shut = 0, o0 = 0, dead = 0; const again = () => { card.drop(); card = cur = null; shut = 0; t = -6; return had.size < 2; };
+export function Tips(app, g, n) { const s = app.save, P = g.P; if (app.net || n.menu || n.o === 'rest' || app.run.single || s.best.hunts > 3 || !(n.stage > 0)) return; const T = s.tips || (s.tips = {}), l = TIPS.filter(q => (T[q.id] || 0) < 3); if (!l.length) return; const nw = s.best.hunts < 1 && ORDER[fieldNo(app.run, n.stage) - 2] || []; if (s.best.hunts < 1 && fieldNo(app.run, n.stage) < 7) g.few = new Set(['throw', 'hand', 'shout', ...ORDER.slice(0, fieldNo(app.run, n.stage) - 1).flat()]); const had = new Set(); let card = null, cur = null, t = 0, shut = 0, o0 = 0, dead = 0; const again = () => { card.drop(); card = cur = null; shut = 0; t = -6; return had.size < 2; };
   const ok = () => { if (!cur || shut) return; shut = 1.6; T[cur.id] = 9; card.pips(1); chime(g, P); app.saveNow(); };
   for (const q of l) if (q.on) P.on(q.on, () => { if (cur === q) ok(); else T[q.id] = 9; });
   until(g, () => { dead = 1; card?.drop(); });
