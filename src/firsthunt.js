@@ -1,4 +1,5 @@
 // The first time out. The old one said he would not come. He comes anyway, shows you each thing on something real, and goes home.
+import { VOICES } from './powers.js';
 import { v3, rnd, lerp, UP } from './util.js';
 import { Master, keyPic, node, css } from './lessons.js';
 import { troupe } from './util.js';
@@ -65,7 +66,7 @@ export class FirstHunt {
 // after that, one new thing to a field, and only until you have done it once
 const near = (g, P, r, f = () => 1) => g.fighters.some(q => q.team === 1 && !q.dead && f(q) && q.pos.distanceTo(P.pos) < r);
 // in the very first hunt the voice comes back to you a piece at a time, one to a field
-const ORDER = [['shout', 'wolf'], ['draw'], ['drill'], ['thunder'], ['still', 'shell']];
+const ORDER = [['shout', 'wolf'], ['draw']];
 const TIPS = [
   { id: 'shout', line: 'Shout them off you', k: ['shout'], now: (g, P) => near(g, P, 6), on: 'shout' },
   { id: 'wolf', line: 'Look at one. The wolf goes', k: ['wolf'], now: (g, P) => near(g, P, 24), on: 'bite' },
@@ -89,4 +90,4 @@ export function Tips(app, g, n) { const s = app.save, P = g.P; if (app.net || n.
   const ok = () => { if (!cur || shut) return; shut = 1.6; T[cur.id] = 9; card.pips(1); chime(g, P); app.saveNow(); };
   for (const q of l) if (q.on) P.on(q.on, () => { if (cur === q) ok(); else T[q.id] = 9; });
   until(g, () => { dead = 1; card?.drop(); });
-  g.actors.push({ blow() {}, update: (dt) => { if (dead) return false; if (!g.mode.started || P.away || P.dead) return true; t += dt; if (!cur) { if (t < 9 || g.mode.done) return !g.mode.done; const ql = l.filter(q => (T[q.id] || 0) < 3 && !had.has(q.id)); cur = nw.map(i => ql.find(q => q.id === i && (!q.now || q.now(g, P)))).find(Boolean) || ql.find(q => q.now?.(g, P)) || (t > 26 ? ql.find(q => !q.when || q.when(g, P)) : null); if (!cur) return true; had.add(cur.id); T[cur.id] = (T[cur.id] || 0) + 1; o0 = g.mode.oath; card = new Card(app); card.show({ ...cur, need: 1 }); t = 0; return true; } card.hide(!!g.scene || g.hud?.pw || g.hud?.wheel); if (shut) { shut -= dt; if (shut <= 0) return again(); return true; } o0 = Math.max(o0, g.mode.oath); if (cur.tick?.(g, P, o0)) ok(); if (t > 16) { card.show(null); if (t > 17) return again(); } return true; } }); }
+  g.actors.push({ blow() {}, update: (dt) => { if (dead) return false; if (!g.mode.started || P.away || P.dead) return true; t += dt; if (!cur) { if (t < 9 || g.mode.done) return !g.mode.done; const ql = l.filter(q => (T[q.id] || 0) < 3 && !had.has(q.id) && !(VOICES[q.id] && !P.V.has(q.id))); cur = nw.map(i => ql.find(q => q.id === i && (!q.now || q.now(g, P)))).find(Boolean) || ql.find(q => q.now?.(g, P)) || (t > 26 ? ql.find(q => !q.when || q.when(g, P)) : null); if (!cur) return true; had.add(cur.id); T[cur.id] = (T[cur.id] || 0) + 1; o0 = g.mode.oath; card = new Card(app); card.show({ ...cur, need: 1 }); t = 0; return true; } card.hide(!!g.scene || g.hud?.pw || g.hud?.wheel); if (shut) { shut -= dt; if (shut <= 0) return again(); return true; } o0 = Math.max(o0, g.mode.oath); if (cur.tick?.(g, P, o0)) ok(); if (t > 16) { card.show(null); if (t > 17) return again(); } return true; } }); }

@@ -1,5 +1,5 @@
 // What you can do, as painted signs. Touch one to read one line about it.
-import { VOICES, SLOTS, okSlots, FED, STEP, fed } from './powers.js';
+import { VOICES, SLOTS, opened, okSlots, FED, STEP, fed } from './powers.js';
 import { V, SCHOOLS } from './verses.js';
 import { CALLS, okCalls } from './calls.js';
 import { HANDS, handRank } from './fists.js';
@@ -24,10 +24,10 @@ export function voicePage(ui, bk) {
   const draw = () => {
     tabs.replaceChildren(...PAGES.map(([k, n]) => el('button', pg === k ? 'sel' : '', n, () => { pg = ui.vpg = k; sel = null; a.sound('ui'); draw(); }))); box.replaceChildren(); const G = el('div', 'vgrid'); let q = Promise.resolve();
     if (pg === 'v') {
-      tell(sel ? VOICES[sel].n : '', sel ? thumb ? 'Now the one it trades with.' : 'Now the key it should live under.' : thumb ? 'Touch two and they trade places.' : 'Pick one, then the key it should live under.');
-      const sung = (a.run?.song || []).filter(Boolean).map(q => V[q.id]?.k), num = (id) => sung.filter(k => k === FED[id]).length, rank = (id) => { const n = num(id), r = fed(n), d = pips(r, 3, r < 3 ? (n - STEP[r]) / (STEP[r + 1] - STEP[r]) : 0); d.style.setProperty('--p', SCHOOLS[FED[id]][1]); return d; }, say = (id) => `${VOICES[id].s} ${fed(num(id)) > 2 ? VOICES[id].up : SCHOOLS[FED[id]][0] + ' verses make it stronger.'}`, used = new Set(Object.values(s.slots));
-      const L = el('div', 'vkeys'); for (const k of SLOTS) { const id = s.slots[k]; L.append(cell(id, VOICES[id].n, say(id), tintOf(id), () => { if (sel && sel !== id) { const o = SLOTS.find(q => s.slots[q] === sel); if (o) s.slots[o] = id; s.slots[k] = sel; sel = null; keep(); } else sel = sel === id ? null : id; draw(); }, sel === id ? 'sel' : sel ? 'open' : '', thumb ? rank(id) : [el('em', '', cue(a.input.keys[k])), rank(id)])); } box.append(L);
-      for (const id in VOICES) if (!used.has(id)) G.append(cell(id, VOICES[id].n, say(id), tintOf(id), () => { sel = sel === id ? null : id; draw(); }, sel === id ? 'sel' : 'rest', rank(id)));
+      tell('', 'Your shout and your mending are always with you. Choose the third.');
+      const sung = (a.run?.song || []).filter(Boolean).map(q => V[q.id]?.k), num = (id) => sung.filter(k => k === FED[id]).length, rank = (id) => { const n = num(id), r = fed(n), d = pips(r, 3, r < 3 ? (n - STEP[r]) / (STEP[r + 1] - STEP[r]) : 0); d.style.setProperty('--p', SCHOOLS[FED[id]][1]); return d; }, say = (id) => `${VOICES[id].s} ${fed(num(id)) > 2 ? VOICES[id].up : SCHOOLS[FED[id]][0] + ' verses make it stronger.'}`;
+      const L = el('div', 'vkeys'); for (const k of SLOTS) { const id = s.slots[k]; L.append(cell(id, VOICES[id].n, say(id), tintOf(id), () => tell(VOICES[id].n, say(id)), '', thumb ? rank(id) : [el('em', '', cue(a.input.keys[k])), rank(id)])); } box.append(L);
+      for (const id of opened(s)) if (id !== s.slots.draw) G.append(cell(id, VOICES[id].n, say(id), tintOf(id), () => { s.slots.draw = id; keep(); a.sound('ui'); draw(); }, 'rest', rank(id)));
     } else if (pg === 'h') { tell('', 'Put the blade away and fight. Each one comes with use.'); const n = s.fistUse.n || 0, hr = handRank(n); HANDS.forEach((h, i) => { const lo = i ? HANDS[i - 1][2] : 0; G.append(cell('hand', h[0], h[1], '#d98a4a', null, 'big' + (i < hr ? '' : ' dim'), pips(i < hr ? 1 : 0, 1, i === hr ? (n - lo) / (h[2] - lo) : 0), (im) => { q = q.then(() => im.isConnected && handArt(a, i, s.look)).then(c => put(im, c)).catch(e => console.warn('no hand', i, e)); })); });
     } else { tell('', 'Six come when you call. Choose which.'); G.classList.add('many'); for (const c of CALLS) { const i = s.calls.indexOf(c.id); G.append(cell(c.id, c.n, c.s + '.', tintOf(c.id), () => { if (i >= 0) { if (s.calls.length > 1) s.calls.splice(i, 1); } else { if (s.calls.length >= 6) s.calls.shift(); s.calls.push(c.id); } a.saveNow(); draw(); }, i >= 0 ? 'on' : 'rest')); } }
     box.append(G); };
