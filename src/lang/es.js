@@ -3724,7 +3724,7 @@ export default {
   'Last Wolf': 'Último lobo',
   'With nobody beside you but the wolf, you hit {0}% harder.': 'Sin nadie a tu lado salvo el lobo, pegas un {0}% más fuerte.',
   'Held Beat': 'Golpe contenido',
-  'Hold the third cut until the blade rings: {0} times as hard, through any guard. Rushed, it is weak.': 'Mantén el tercer corte hasta que suene la hoja: {0} veces más fuerte, a través de cualquier guardia. Con prisas, sale flojo.',
+  'Hold the last cut of the chain until the blade rings: {0} times as hard, through any guard. Rushed, it is weak.': 'Mantén el último corte de la serie hasta que suene la hoja: {0} veces más fuerte, a través de cualquier guardia. Con prisas, sale flojo.',
   'HELD': 'CONTENIDO',
   'Kept Blow': 'Golpe guardado',
   'Blows on a held guard cost half the breath. Your next cut gives them all back, {0} times over.': 'Los golpes en tu guardia cuestan la mitad de aliento. Tu próximo corte los devuelve todos, por {0}.',
