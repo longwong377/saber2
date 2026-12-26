@@ -6,6 +6,10 @@ Last updated 26 December 2026 (UTC).
 ## Where it stands
 
 - Wolfnote is live. The player calls it amazing. Nothing is half done.
+- 26 December, second round, done and unplayed by them: about twice the enemies, harder hits, more shooting
+  (`DIFFS.many`, `crowd()` in `modes.js`), a free fall into the first land (`skyfall.js`), the moth out of the
+  view, a detailed great wolf that howls at burials, a real land under the Camp, recorded NPC voices.
+  Ask how hard it feels now, and about frame rate.
 - **Checkpoint 1** is commit `080f6e5855ad4eb901486f9bdcbb142468b82ffc`. "Go back to Checkpoint 1" means:
   put that commit's files back on the live branch as a new commit. No history rewrite. There is no tag.
 - Since then only text has changed: the Steam tagline (`desktop/STORE.md`) and this file.
