@@ -17,7 +17,7 @@ export const raise = (s, id) => { const g = stands(s), q = GROWS.find(x => x[0] 
 export function growth(s) { const c = campOf(s), b = s.best || {}; let rel = 0; for (const id of s.own || []) rel += RELICS.find(r => r.id === id)?.cost || 0; return Math.floor(c.spent / 15 + rel / 15 + (b.hunts || 0) * 2 + (b.hunt || 0) * 1.5 + (b.won || 0) * 10 + (b.kills || 0) / 400); }
 export const has = (s, id) => stands(s).includes(id);
 // the other ways to fight, one at a time: each hunt you come home from opens the next
-const OPENS = { sandbox: 0, ladder: 1, endless: 2, front: 3, war: 4 };
+const OPENS = { sandbox: 0, ladder: 1, endless: 2, front: 3, war: 4, rush: 5 };
 export const isOpen = (s, k) => (s.best?.hunts || 0) + (s.best?.won ? 9 : 0) >= (OPENS[k] ?? 0);
 export const opened = (s) => Object.keys(OPENS).find(k => OPENS[k] && OPENS[k] === (s.best?.hunts || 0) && !s.best?.won);
 export const nextGrow = (s) => nextTwo(s)[0] || null;

@@ -21,6 +21,7 @@ import { edgeFx } from './marks.js';
 import { turn } from './mighty.js';
 import { flowK, flowing, notches } from './cadence.js';
 import { spare, handed, passed, shoulder, reel as sway, unsight, missed, apart } from './answers.js';
+import { eluded } from './nerve.js';
 
 export const FORMS = {
   fang: { name: 'Fang', line: 'Balanced. Three cuts, any angle.', ans: 'Meet a blow with a cut, and it goes on through whoever stands behind', len: 1.3, w: 0.052, dmg: 34, dur: 0.4, k: 1500, reach: 2.3, model: 'fang', hits: 1, off: 0.17 },
@@ -87,7 +88,7 @@ export class Player {
     const g = this.g, w = g.w, v = this.vel, m = this.m; if (this.away) return; const ix = I.mx, iz = I.my; const wish = _a.set(0, 0, 0).addScaledVector(this.FF, iz).addScaledVector(this.Rt, ix); const il = wish.length(); if (il > 1) wish.divideScalar(il); this.wish = (this.wish || v3()).copy(wish);
     if (this.mount) { if (I.pressed('jump')) this.mount.jump(); if (I.pressed('wolf')) this.dismount(); return; }
     const attacking = !!this.act, sprint = I.held('dash') && il > 0.2 && !this.guard && this.dashT <= 0; this.sprint = sprint && this.grounded; if (this.zapT > 0) this.zapT -= dt; let sp = (this.guard || this.held || this.zapT > 0 ? 3.4 : this.free ? 4 : sprint ? 9.2 : 5.9) * m.move * (this.rage > 0 ? 1.15 : 1) * (this.form === 'maul' && attacking ? 0.6 : 1); if (w.wet(this.pos.x, this.pos.z) > 0.45) sp *= 0.72; if (this.stag > 0) sp *= 0.15; if (this.lock_) sp = 0;
-    if (I.pressed('dash')) this.bD = 0.16; else this.bD -= dt; if (this.bD > 0 && this.dashes > 0 && this.stag <= 0 && this.act?.k !== 'drill' && this.act?.k !== 'plunge') { this.bD = 0; this.dashes--; this.dashCd = 0.85; this.dashT = 0.19; this.dashD = (il > 0.1 ? wish.clone().normalize() : this.FF.clone().negate()); this.inv = Math.max(this.inv, 0.26); this.dodgeAt = this.t; this.act = null; this.free = false; g.au.play('dash', this.pos); g.fx.puff(this.pos, 6, g.dust, 0.5, 3); this.rig.land = 0.2; this.hook('dash'); if (w.wet(this.pos.x, this.pos.z) > 0) g.fx.sparks(this.pos, UP, 12, C.ice, 5); }
+    if (I.pressed('dash')) this.bD = 0.16; else this.bD -= dt; if (this.bD > 0 && this.dashes > 0 && this.stag <= 0 && this.act?.k !== 'drill' && this.act?.k !== 'plunge') { this.bD = 0; this.dashes--; this.dashCd = 0.85; this.dashT = 0.19; this.dashD = (il > 0.1 ? wish.clone().normalize() : this.FF.clone().negate()); this.inv = Math.max(this.inv, 0.26); this.dodgeAt = this.t; this.act = null; this.free = false; g.au.play('dash', this.pos); g.fx.puff(this.pos, 6, g.dust, 0.5, 3); this.rig.land = 0.2; this.hook('dash'); eluded(this); if (w.wet(this.pos.x, this.pos.z) > 0) g.fx.sparks(this.pos, UP, 12, C.ice, 5); }
     if (this.dashT > 0) { this.dashT -= dt; const s = 25 * this.m.dash; v.x = this.dashD.x * s; v.z = this.dashD.z * s; if (!this.grounded) v.y = Math.max(v.y, 0); this.ghost = 0.12; if (this.dashT <= 0) { v.x *= 0.38; v.z *= 0.38; } }
     else if (this.act?.k === 'drill') { const a = this.act; const s = 19; _b.copy(this.F); if (this.grounded && _b.y < 0) _b.setY(0.02).normalize(); v.x = damp(v.x, _b.x * s, 14, dt); v.y = damp(v.y, _b.y * s, 14, dt); v.z = damp(v.z, _b.z * s, 14, dt); void a; }
     else if (this.act?.lunge && !this.act.wait_ && this.act.t < this.act.lt) { v.x = damp(v.x, this.act.lunge.x, 24, dt); v.z = damp(v.z, this.act.lunge.z, 24, dt); }

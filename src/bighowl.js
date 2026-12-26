@@ -3,6 +3,7 @@
 import { v3, UP, rnd, clamp, damp } from './util.js';
 import { C } from './battle.js';
 import { G } from './gfx.js';
+import { shaken } from './nerve.js';
 
 // by bar, one to four: how far, how hurt you must be to go down, how hard the end of it lands
 const FAR = [10, 13, 16, 20], WEAK = [0.4, 0.55, 0.75, 1], END = [16, 30, 48, 80];
@@ -10,7 +11,7 @@ const plain = (f) => !(f.T.boss || f.isRival || f.T.duel || f.T.thing || f.type 
 const foes = (g, p, R) => g.fighters.filter(f => f.team !== (p.team || 0) && !f.dead && f.pos.distanceTo(p.pos) < R + (f.r ?? 0.4));
 
 export function howlOut(p, b) { const g = p.g, R = FAR[b]; if (p.wsong.mine) { g.night_ = { b, t: 0 }; g.freeze((g.net ? 0.08 : 0.16) + 0.05 * b); g.au.play('knell', p.pos, 0.7 + 0.15 * b); g.au.c && g.au.dip?.(g.au.c.currentTime + 0.02, 0.35, 0.5 + 0.2 * b); }
-  if (p.remote) return; for (const f of foes(g, p, R)) { if (!plain(f) || f.hp > f.maxhp * WEAK[b]) continue; const d = f.pos.distanceTo(p.pos); g.after(0.06 + d * 0.032, () => { if (f.dead || p.dead) return; const dir = v3().subVectors(f.pos, p.pos).setY(0).normalize(), at = f.center(v3()); g.fx.sparks(at, UP, 14, C.gold, 7); g.fx.glow(at, C.gold, 1.4, 0.25, 1); f.hurt(f.hp + (f.bub > 0 ? f.bub : 0) + 1, { dir, src: p, kind: 'howl', heavy: true, at, imp: dir.clone().multiplyScalar(7).setY(4) }); }); } }
+  if (p.remote) return; shaken(g, p.pos, R * 1.25, 0.5 + 0.25 * b, p.team ? 0 : 1); for (const f of foes(g, p, R)) { if (!plain(f) || f.hp > f.maxhp * WEAK[b]) continue; const d = f.pos.distanceTo(p.pos); g.after(0.06 + d * 0.032, () => { if (f.dead || p.dead) return; const dir = v3().subVectors(f.pos, p.pos).setY(0).normalize(), at = f.center(v3()); g.fx.sparks(at, UP, 14, C.gold, 7); g.fx.glow(at, C.gold, 1.4, 0.25, 1); f.hurt(f.hp + (f.bub > 0 ? f.bub : 0) + 1, { dir, src: p, kind: 'howl', heavy: true, at, imp: dir.clone().multiplyScalar(7).setY(4) }); }); } }
 
 export function howlEnd(p, b) { const g = p.g, R = FAR[b] * 0.8, o = p.center(v3()); if (p.wsong.mine) g.freeze(0.05 + 0.03 * b); g.shake(0.4 + 0.2 * b, o); g.au.play('boom', p.pos, 0.6 + 0.2 * b); g.fx.ring(o, UP, 0.8, R, 2.4, 0.55, C.gold, 1); g.fx.puff(p.pos, 8 + 6 * b, g.dust, 1.2, 8);
   if (p.remote) return; for (const f of foes(g, p, R)) { if (f.held) continue; const dir = v3().subVectors(f.pos, p.pos).setY(0).normalize(), k = 1 - 0.5 * clamp(f.pos.distanceTo(p.pos) / R); f.hurt(END[b] * k * p.m.slam, { dir, src: p, kind: 'howl', heavy: true, at: f.center(v3()), poise: 30 + 20 * b }); if (!f.dead && plain(f)) f.launch(dir.multiplyScalar((9 + 3 * b) * k).setY(5 + b), rnd(-4, 4)); } }

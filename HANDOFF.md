@@ -15,12 +15,6 @@ Last updated 26 December 2026 (UTC).
 - Since then only text has changed: the Steam tagline (`desktop/STORE.md`) and this file.
 - The last talk was questions about how the game works, not new work. Do not start work unasked.
 
-## Asked and not answered
-
-- A dodge sings a note only if the blow still reaches you after you dash. In a two-player lab with one
-  enemy, dashing toward it mostly sang, sideways never, away only sometimes. We proposed that any
-  well-timed dash counts, whatever the direction.
-
 ## Ideas offered, not wanted or not taken
 
 - Falling towers and severing blows singing notes. The player wanted only the tagline to say so.
@@ -67,6 +61,11 @@ run with `node --import ./tools/lab-hook.mjs`. Never more than one two-player la
 
 - `src/bighowl.js`: what a howl does to the light and to whoever is near. Light it changes is remembered and put back; anything set by
   others meanwhile becomes the new "before". By bar: how far, how hurt an ordinary enemy must be to go down, how hard the end lands.
+- `src/nerve.js`: fear. A howl, a fallen captain and a fallen gifted one make plain foes back off for a moment. Keep it short: the
+  player finds the game easy. Also `eluded`: a dash as a blow is about to land counts as a dodge, whichever way you went.
+- `src/skyfight.js`: fog and dust shorten how far guns see, dust wind bends shots, and a storm strikes the ground. Guard under
+  the strike and you hold it. The storm strikes only when playing alone. Keep the wind weak or shots miss and there is nothing to send back.
+- `src/rush.js`: The Five, every giant against the clock. Solo. Opens after five hunts. Best time is `save.best.rush`.
 - `src/coup.js`: the finisher on a giant (five giants, a way for each blade and for bare hands). Solo only, only when the last blow is
   yours. Bosses that are people still plead or have their own scene. Test with `f.halfd = 9`, or the giant gets up again at half.
 - Drum-cannon: `DRUM` in `machines.js`, four shells, 3.4 s each to come back. Bare hands: table `M` in `fists.js`; the vow is x1.5.
