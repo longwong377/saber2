@@ -50,7 +50,10 @@ float grainH(vec3 q,float k){ vec3 a=q*7.;
  return nz(q.xy*2.2+q.z*1.4).x*.012+nz(q.zy*6.).y*.004; }
 vec3 grain(vec3 n,vec3 wp,vec3 q,float d){ if(gM.z<=0.||d>18.) return n; float f=smoothstep(18.,4.,d)*gM.z; return bend(n,wp,grainH(q,gM.y)*f); }
 // what a brush would add close up: wear, crackle in the glaze, grain, stains, all in the colour
-vec3 worn(vec3 c,vec3 q,float ao,float ed,float d){ float f=smoothstep(16.,5.,d); if(f<=0.) return c; float k=gM.y; vec4 a=nz(q.xy*.8+q.z*.53),b=nz(q.zy*2.1+q.x*1.3); float br=nz(vec2(q.x*1.2+q.z,q.y*3.7)).z; vec3 o=c;
+// the coat of something as big as a hill: strands a hand wide, seen from across a field. 7.42 they run along z, 7.44 along x, 7.46 along y, 7.48 down a tuft; 7.495 is the moss on it
+vec3 pelt(vec3 c,vec3 q,float ao,float ed,float d,float k){ float m=smoothstep(230.,70.,d),n=smoothstep(60.,14.,d); if(k>7.487){ vec4 a=nz(q.xz*.11+q.y*.07),b=nz(q.xz*.83+q.yy*.61); c=mix(c*vec3(.62,.80,.72),c*vec3(1.28,1.12,.78),smoothstep(.40,.60,a.x*.6+b.y*.4)); c*=1.-.34*smoothstep(.54,.62,b.x)*n; return c*(.86+.28*nz(q.xz*3.1+q.y*2.3).z*n+.14*(1.-n)); }
+ vec3 e=k<7.43?q:k<7.45?q.yzx:k<7.47?q.zxy:q*vec3(26.,26.,14.); float s=e.x*.83+e.y*.71; float h=nz(vec2(s*.26+nz(e.xy*.05).y*.3,e.z*.030)).x,g=nz(vec2(s*.80,e.z*.075+.3)).y,j=nz(vec2(s*2.6,e.z*.21+.7)).z,w=nz(q.xy*.021+q.z*.017).w; vec3 o=c*mix(1.,.80+.68*smoothstep(.30,.70,h),m); o*=mix(1.,.74+.52*smoothstep(.36,.64,g),m*.9); o*=mix(1.,.80+.40*j,n); o=mix(o,o*vec3(1.16,1.0,.94),smoothstep(.42,.62,w)*.7); return o*mix(vec3(.56,.50,.54),vec3(1.),smoothstep(.06,.50,ao)); }
+vec3 worn(vec3 c,vec3 q,float ao,float ed,float d){ if(gM.y>7.41&&gM.y<7.499) return pelt(c,q,ao,ed,d,gM.y); float f=smoothstep(16.,5.,d); if(f<=0.) return c; float k=gM.y; vec4 a=nz(q.xy*.8+q.z*.53),b=nz(q.zy*2.1+q.x*1.3); float br=nz(vec2(q.x*1.2+q.z,q.y*3.7)).z; vec3 o=c;
  if(k<.5) o*=.9+.2*a.x;
  else if(k<1.5){ o*=.80+.34*a.x; o*=1.-.16*smoothstep(.52,.62,b.y); o=mix(o,o*1.3+.015,smoothstep(.55,.85,ed)*.5); o*=1.-.5*smoothstep(.55,.2,ao)*.8; }
  else if(k<2.5){ o*=mix(vec3(1.),vec3(1.09,.93,.88),smoothstep(.42,.62,a.x)*.8); o*=.95+.1*br; }
@@ -288,7 +291,7 @@ export function solidMat({ inst = true, cloth = false, leaf = false, kiln = 1, r
 // ---------- palettes: each row is a 4-colour scheme. alpha <=.5 metalness, >.6 glow
 const palData = new Float32Array(8 * ROWS * 4); let palNext = 0; const palIdx = {};
 export const palTex = new THREE.DataTexture(palData, 8, ROWS, THREE.RGBAFormat, THREE.FloatType); palTex.needsUpdate = true; G.uPal.value = palTex;
-const KIND = { plain: [0.75, 0, 0, 0], cloth: [0.92, 1, 0.8, 0.35], skin: [0.74, 2, 0.3, 0.06], porc: [0.26, 3, 0.35, 0], stone: [0.93, 4, 0.9, 0], wood: [0.72, 5, 0.9, 0], metal: [0.32, 6, 0.8, 0], fur: [0.85, 7, 1, 0.35], lock: [0.85, 7.25, 1, 0.35], hide: [0.55, 8, 0.8, 0.05], leaf: [0.6, 9, 0, 0] };
+const KIND = { plain: [0.75, 0, 0, 0], cloth: [0.92, 1, 0.8, 0.35], skin: [0.74, 2, 0.3, 0.06], porc: [0.26, 3, 0.35, 0], stone: [0.93, 4, 0.9, 0], wood: [0.72, 5, 0.9, 0], metal: [0.32, 6, 0.8, 0], fur: [0.85, 7, 1, 0.35], lock: [0.85, 7.25, 1, 0.35], furZ: [0.86, 7.42, 1, 0.3], furX: [0.86, 7.44, 1, 0.3], furY: [0.86, 7.46, 1, 0.3], furT: [0.86, 7.48, 1, 0.35], moss: [0.95, 7.492, 1, 0.1], hide: [0.55, 8, 0.8, 0.05], leaf: [0.6, 9, 0, 0] };
 // what each colour row is made of, by its name. Anything with a metal code is metal, whatever the name says.
 const MADE = [[/^(t_leaf|th_leaf|tilel_|cFlow|kbloom)/, 'leaf leaf leaf leaf'], [/^(t_stone|t_mound|t_herd|th_crust|th_mound|tilep_|cStoneR|cFireR|cForgeR|gr\d|mkEarth|gRock|cPotR)/, 'stone stone stone stone'], [/^(t_wood|t_rope|th_bark|th_cart|th_boat|th_hull|cWoodR|cGoods|cWag|cBark|gBoard|lullD|cTusk)/, 'wood cloth wood cloth'],
   [/^(cHide|cYurtR|cBedR|cCotR|cSackR|ban\d|awn\d|ru\d|canopy|gMatR|t_banner|t_maskp)/, 'cloth cloth wood cloth'], [/^(kin|t_small|dollwolf|wolf|lull|white_doe|gWolfR)/, 'fur fur hide fur'], [/^m[E\d]+b$/, 'cloth metal hide hide'], [/^m[E\d]+c$/, 'cloth metal cloth cloth'], [/^m[E\d]+s$/, 'porc metal hide cloth'],
