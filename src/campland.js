@@ -1,9 +1,10 @@
 // The Camp: a green shelf under the hills, with the whole world laid out below it. Its light, its ground and where things stand.
-import { clamp, lerp, smooth, noise2, fbm2, ridge2 } from './util.js';
+import { clamp, lerp, smooth, noise2, fbm2 } from './util.js';
 import { THEATRES } from './theatres.js';
+import { farH } from './farshape.js';
 
 // kept out of T_KEYS: nobody is ever sent here to fight
-export const CAMP_T = { name: 'The Camp', line: 'Home', camp: true, sun: [0.62, 0.36, 0.7], sunC: 0xffd49a, sunP: 2.75, skyC: 0x93b6dc, gndC: 0x86905a, ambP: 0.66, fogC: 0xd8cfc0, fogS: 0xffb868, fogSP: 0.55, fog: [0.00125, 0.012, -60, 0.7], zen: 0x3f86b4, hor: 0xffe0ae, cA: 0xfff4e0, cB: 0xe3b79a, moon: 0xf6e6d4, moonD: [-0.55, 0.42, 0.8], moonS: 0.2, cover: 0.5, stars: 0, haze: 1.1, ink: 0x2c1c1c, wind: [0.9, 0.35, 0.8, 0], rays: 0.42, sat: 1.06,
+export const CAMP_T = { name: 'The Camp', line: 'Home', camp: true, sun: [0.62, 0.36, 0.7], sunC: 0xffd49a, sunP: 2.75, skyC: 0x93b6dc, gndC: 0x86905a, ambP: 0.66, fogC: 0xd8cfc0, fogS: 0xffb868, fogSP: 0.55, fog: [0.0009, 0.0115, -66, 0.3], zen: 0x3f86b4, hor: 0xffe0ae, cA: 0xfff4e0, cB: 0xe3b79a, moon: 0xf6e6d4, moonD: [-0.55, 0.42, 0.8], moonS: 0.2, cover: 0.5, stars: 0, haze: 0.62, ink: 0x2c1c1c, wind: [0.9, 0.35, 0.8, 0], rays: 0.42, sat: 1.06,
   ground: [0x64804a, 0x7c6a74, 0x7d9a4e, 0x54693a], grass: { a: 0x37622f, b: 0xb2be58, d: 1, h: 0.5 }, relief: 'hills', amp: 0, water: -104, waterC: [0x2f7f9a, 0x9fe0d8], stone: [0x8c7f90, 0x7f925a, 0x5a4e60, 0x5a4e60], leaf: [0x4f8a3c, 0xb8cc58, 0, 0], wood: [0x6a4a36, 0x8c6848, 0, 0], props: {}, tree: 'fir', motes: ['pollen', 0xffe8a8], hf: campHeight };
 THEATRES.camp = CAMP_T;
 
@@ -24,16 +25,17 @@ export const lip = (a, s = 7) => 66 + 5 * noise2(a * 2.3, 5, s) + 3 * noise2(a *
 // The ground climbs in steps towards the wolf: the hearth lowest, then the shelf where the tents are, then the shelf under its chin. Towards the drop it falls away, and rises once more for the map
 export const bank1 = (x) => 24.5 + 1.1 * smooth(1, 12, x) + 0.35 * Math.sin(x * 0.55 + 1), bank2 = (x) => 32.7 + 0.3 * Math.sin(x * 0.6);
 export const WOLF_Y = 3; // the height of the grass it lies on
-export function campHeight(seed) { const s = 7; void seed; return (x, z) => { const r = Math.hypot(x, z), a = Math.atan2(x, z), aa = Math.abs(a);
+// how far out the shelf goes at angle a. behind the wolf it goes on a little way, and then there is sky on that side too
+export const brink = (a, s = 7) => lerp(lip(a), 150 + 12 * noise2(a * 2.1, 3, s) + 6 * noise2(a * 7, 5, s), smooth(1.5, 1.78, Math.abs(a)));
+// far: from here on the land under the shelf is farland.js. Until that is built nobody needs to know how high it is
+export function campHeight(seed) { const s = 7; void seed; const f = (x, z) => { const r = Math.hypot(x, z), a = Math.atan2(x, z), aa = Math.abs(a);
   let h = 0.42 * fbm2(x * 0.03, z * 0.03, 3, s) + 0.1 * noise2(x * 0.16, z * 0.16, s); h *= smooth(6, 22, r) * 0.9 + 0.1;
   { const d = Math.hypot(x, z - 14), up = smooth(1.5, -4.5, z), in_ = smooth(20, 17.5, Math.abs(x)); h += 1.5 * up * smooth(-0.85, 0.85, d - bank1(x)) + 1.5 * up * Math.max(in_ * smooth(-0.8, 0.8, d - bank2(x)), smooth(36, 49, d)); }
   h -= 0.28 * smooth(5.2, 4.0, r) + 1.7 * smooth(25, 43, z); h += 1.9 * Math.exp(-(((((x - 10) ** 2 + (z - 62) ** 2) / 62) ** 1.6)));
   for (const [bx, bz, bh, bw] of HILLS) { const d = ((x - bx) ** 2 + (z - bz) ** 2) / (bw * bw); if (d < 6) h += bh * Math.exp(-d * 1.2); }
-  // the shelf goes on a little way behind the wolf, and then there is sky on that side too
-  const back = smooth(1.5, 1.78, aa), R = lerp(lip(a), 150 + 12 * noise2(a * 2.1, 3, s) + 6 * noise2(a * 7, 5, s), back); h += back * (smooth(66, 120, r) * (3 + 7 * fbm2(x * 0.02, z * 0.02, 3, s + 3)));
-  const low = -96 + 17 * fbm2(x * 0.0075, z * 0.0075, 4, s + 11) + 5 * noise2(x * 0.03, z * 0.03, s) + smooth(420, 1600, r) * 210 * ridge2(x * 0.0016, z * 0.0016, 4, s + 2) - smooth(300, 160, r) * 3;
-  const ledge = 5 * noise2(a * 9, r * 0.09, s) + 2.4 * noise2(x * 0.11, z * 0.11, s + 4); const t = smooth(R - 1.5, R + 24 + ledge, r + ledge * 0.6);
-  return lerp(h, low, t * 0.86 + 0.14 * smooth(R + 20, R + 95, r)); }; }
+  const back = smooth(1.5, 1.78, aa), R = brink(a); if (r > 440 && !f.far) return -96; h += back * (smooth(66, 120, r) * (3 + 7 * fbm2(x * 0.02, z * 0.02, 3, s + 3)));
+  const ledge = 5 * noise2(a * 9, r * 0.09, s) + 2.4 * noise2(x * 0.11, z * 0.11, s + 4), t = smooth(R - 1.5, R + 24 + ledge, r + ledge * 0.6); if (t <= 0) return h;
+  return lerp(h, farH(x, z), t * 0.86 + 0.14 * smooth(R + 20, R + 95, r)); }; return f; }
 const HILLS = [[-47, -30, 7.5, 13], [-60, 6, 2.6, 14], [29, 47, 1.6, 11]];
 
 // what stands where. x, z, yaw (0 faces out over the drop)
