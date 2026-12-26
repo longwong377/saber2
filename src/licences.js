@@ -8,6 +8,7 @@ export const THANKS = [
   { n: 'EventEmitter3', s: 'Inside PeerJS', c: 'Copyright (c) 2014 Arnout Kazemier', l: 'MIT', at: 'https://github.com/primus/eventemitter3' },
   { n: 'webrtc-adapter', s: 'Inside PeerJS', c: 'Copyright (c) 2014, The WebRTC project authors. All rights reserved.\nCopyright (c) 2018, The adapter.js project authors. All rights reserved.', l: 'BSD-3-Clause', at: 'https://github.com/webrtcHacks/adapter' },
   { n: 'sdp', s: 'Inside PeerJS', c: 'Copyright (c) 2017 Philipp Hancke', l: 'MIT', at: 'https://github.com/fippo/sdp' },
+  { n: 'Kokoro-82M', s: 'The voices', c: 'Copyright hexgrad and contributors', l: 'Apache-2.0', at: 'https://github.com/hexgrad/kokoro', m: 'The spoken lines were recorded with it, from voices blended for Wolfnote. The model itself is not in the game.' },
   { n: 'Reem Kufi', s: 'The letters of the titles', c: 'Copyright 2015-2022 The Reem Kufi Project Authors (https://github.com/aliftype/reem-kufi)', l: 'OFL-1.1', at: 'https://github.com/aliftype/reem-kufi' },
   { n: 'Alegreya Sans', s: 'The letters of everything else', c: 'Copyright 2013 The Alegreya Sans Project Authors (https://github.com/huertatipografica/Alegreya-Sans)', l: 'OFL-1.1', at: 'https://github.com/huertatipografica/Alegreya-Sans' },
   { n: 'Electron', s: 'The window it runs in', c: 'Copyright (c) Electron contributors\nCopyright (c) 2013-2020 GitHub Inc.', l: 'MIT', at: 'https://www.electronjs.org', d: 1, m: 'Electron carries Chromium, Node.js and FFmpeg. Their licences are in LICENSES.chromium.html, next to the game.' },

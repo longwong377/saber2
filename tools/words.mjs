@@ -7,7 +7,7 @@
 import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs'; import { createRequire } from 'node:module'; import { execFileSync } from 'node:child_process'; import { fileURLToPath } from 'node:url';
 const ROOT = fileURLToPath(new URL('../', import.meta.url)), ME = fileURLToPath(import.meta.url);
 // files with no words in them, or with words that must stay (the licences of others)
-const NOT = new Set(['licences.js', 'speech.js', 'gfx.js', 'sdf.js', 'score.js', 'pieces.js', 'audio.js', 'foley.js', 'bench.js', 'steampipe.js', 'lang.js', 'cardart.js', 'posters.js', 'shape_.js', 'wolffur.js']);
+const NOT = new Set(['licences.js', 'speech.js', 'voicelist.js', 'gfx.js', 'sdf.js', 'score.js', 'pieces.js', 'audio.js', 'foley.js', 'bench.js', 'steampipe.js', 'lang.js', 'cardart.js', 'posters.js', 'shape_.js', 'wolffur.js']);
 // words of one small word, or put together by hand, that the rules below would not see
 const MORE = JSON.parse(readFileSync(ROOT + 'src/lang/more.json', 'utf8'));
 const parse = () => { const A = createRequire(import.meta.url)('internal/deps/acorn/acorn/dist/acorn'), out = new Map();
