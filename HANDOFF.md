@@ -140,7 +140,7 @@ run with `node --import ./tools/lab-hook.mjs`. Never more than one two-player la
 - Verses marked `way: 1` in `verses.js` change what a button does (Held Beat, Kept Blow, Shouted Down, Lightning Rod, Through Them, Set On). They are always awake once written, whatever the song is doing. `offer()` puts one in the hand early in a hunt.
 - In a duel the camera stands to one side (`orb` in `player.js`), so the other one is not behind your back. `aimO` is the eye the aim is taken from.
 - What a thing is made of, and so how it breaks: `src/matter.js`. The big buildings are hollow.
-- The Camp lies in a great wolf: `greatwolf.js` (what it does), `hushkit.js` (its shape), `hushpose.js` (how it lies). `wakeOf()` says how awake it is. It hums `tale.tune`, the song of your last hunt.
+- The Camp lies in a great wolf: `greatwolf.js` (what it does), `hushkit.js` (its shape), `hushpose.js` (how it lies). `wakeOf()` says how awake it is. It hums `tale.tune`, the song of your last hunt. `howl()` lifts it at a burial, however asleep it is; its voice there is `bay()` in `campsound.js`. A mirrored matrix lights a shape from the wrong side: cut the other side instead (`gwLegR`).
 - The hero's legs in a combo: `footwork.js`. The hero's coat: `herokit.js`.
 - Rivals have a second half (`second()` and `SETS2` in `rivals.js`). Three
   sequences each that only come after half life are in `turns.js` (`LATE`); the
