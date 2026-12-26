@@ -171,7 +171,8 @@ run with `node --import ./tools/lab-hook.mjs`. Never more than one two-player la
 - Grass is `turf.js`: only the beds in sight are drawn.
 - `late.js` lists what each land is built from, so only that is cut before you enter.
 
-- The country under the Camp: `farshape.js` (heights, rivers, roads, villages, as numbers) and `farland.js` (drawn, made once and kept). It hides the old ground past the lip. Anything new down there must ask `water()` and `road()` first.
+- The country under the Camp, all made once and kept: `farshape.js` (heights, rivers, roads, villages, fields, the chalk wolf, as numbers), `farland.js` (draws it), `fartools.js` (its light and bricks), `farkit.js` (the bell, face, hand, arch, horn), `farwork.js` (what people built), `farlife.js` (carts, boats, folk, beasts, birds; the card moves them, each has its hours). Anything new down there must ask `water()` and `road()` first.
+- Down there the tale shows: until act 3 the face has no mouth and one patch stays grey. After it, a new mouth and scaffolding, and the grass comes back.
 
 ### Since a56ef9f
 

@@ -99,8 +99,6 @@ export class Place {
     // flowers, in drifts
     for (let i = 0, k = 0; i < 900 && k < 190; i++) { const a = r.r(-3.14, 3.14), d = r.r(5, 62), x = Math.sin(a) * d, z = Math.cos(a) * d; if (noise2(x * 0.09, z * 0.09, 21) < 0.16 || (Math.abs(a) < 1.7 && d > lip(a) - 2) || !clear(x, z, 3.4) || !off(x, z)) continue; k++; this.on('cGarden', x, z, { row: ['cFlow', 'cFlowB', 'cFlowC'][Math.floor((noise2(x * 0.03, z * 0.03, 4) + 1) * 1.49)], yaw: r.r(0, 6), s: r.r(0.8, 1.35), y: -0.04, far: 75, r: 0.9 }); }
     new Farland(this.g); // the whole country under the shelf
-    // far below and far away: old giants asleep in the lake country
-    for (const [nm, a, d, k, sink, yaw] of [['greatBell', -0.35, 420, 20, 0.5, 0.4], ['face', 0.5, 560, 26, 0.2, 0.2], ['arch', 0.12, 760, 34, 0.35, 0.3], ['hand2', 0.95, 520, 24, 0.4, 2.8], ['mesa', -0.8, 700, 16, 0.2, 1], ['arch', -1.2, 480, 16, 0.4, 1.2]]) { const x = Math.sin(a) * d, z = Math.cos(a) * d, y = Math.max(w.raw(x, z), w.t.water); _m.compose(_a.set(x, y - k * sink, z), _q.setFromAxisAngle(UP, yaw), _s.set(k, k, k)); w.vista.push({ n: nm, e: _m.elements.slice(), row: w.rowFor(nm) }); } w._drawVista();
     this.graves(); }
   // what gathers round people who stay: stacks, sacks, wash on a line, stones to step on, a few lights from the first night
   clutter(ok) { const S = SPOT, r = new Rng(5), by = (k, u, v) => { const [x, z, a] = S[k], F = [Math.sin(a), Math.cos(a)], R = [F[1], -F[0]]; return [x + R[0] * u + F[0] * v, z + R[1] * u + F[1] * v]; }, it = (n, k, u, v, o) => { const p = by(k, u, v); this.on(n, p[0], p[1], { yaw: r.r(0, 6), ...o }); };
