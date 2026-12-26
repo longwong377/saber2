@@ -30,6 +30,8 @@ import { el } from './ui.js';
 import { Pen } from './campkin.js';
 import { makerCam, wolfStand } from './maker.js';
 import { Tour } from './campguide.js';
+import { valeSpot, comeUp } from './valeroad.js';
+import { finds } from './valehome.js';
 const _a = v3(), _b = v3(), _c = v3(), _p = v3();
 // the four who keep the place going. They are nobody's soldiers and are never lost
 const keep = (n, role, sex, pitch, st, c) => ({ id: 'keep' + n, n, role, tr: ['steady'], xp: 0, kills: 0, saves: 0, hunts: 0, hurt: 0, sq: 0, go: false, str: 1, st, sex, pitch, c });
@@ -46,7 +48,7 @@ export class Camp {
     const gd = g.dispose.bind(g); g.dispose = () => { this.dispose(); gd(); }; this.husks = this.place.husks.map(h => ({ ...h, f: null, t: 0 })); for (const h of this.husks) this.raise(h);
     this.keepers = {}; for (const k in KEEP) { const at = this.keeperAt(k); const f = this.keepers[k] = new Folk(this, KEEP[k], at.x, at.z, { keeper: k }); this.folk.push(f); } this.crowdUp(true); this.beds = [...this.place.beds, ...this.place.cots]; this.wireSpots(); teacher(this, SPOT); this.bouts = new Bouts(this, SPOT.yard); people(this); this.ui(); this.news(); stories(this); g.actors.push(this.actor = { update: (dt) => { this.tick(dt); return !this.dead; }, draw: (dt) => this.drawAll(dt) });
     if (app.net) this.tog = new Together(this, app.net);
-    if (o.from === 'hunt') this.flyIn(o); else if (o.from === 'map') this.atMap(); else if (o.from === 'bed') this.stepTo(this.place.bed.x + 1.3, this.place.bed.z + 0.9, 0); else this.wake(); if (o.up) raiseUp(this, o.up); }
+    if (o.from === 'vale') comeUp(this, o); else if (o.from === 'hunt') this.flyIn(o); else if (o.from === 'map') this.atMap(); else if (o.from === 'bed') this.stepTo(this.place.bed.x + 1.3, this.place.bed.z + 0.9, 0); else this.wake(); if (o.up) raiseUp(this, o.up); }
   stepTo(x, z, yaw) { const P = this.P; if (this.sat) this.stand(); P.pos.set(x, this.g.w.H(x, z) + 0.05, z); P.vel.set(0, 0, 0); P.yaw = P.ay = yaw; P.ap = -0.1; P.lvl = P.pos.y; P.grounded = true; P.body.setTranslation({ x, y: P.pos.y + 0.9, z }, false); P.mantle.reset(); P.rig.first = true; const W = this.g.wolves[0]; if (W) { W.pos.set(x + 1.6, this.g.w.H(x + 1.6, z - 1), z - 1); W.lieT = undefined; } }
   atMap() { this.stepTo(SPOT.map[0], SPOT.map[1] - 2.6, 0); Do.map(this); }
   toMap() { this.app.curtain(() => { if (!this.dead) this.atMap(); }); }
@@ -94,6 +96,7 @@ export class Camp {
   // ------------------------------------------------ things you can walk up to
   wireSpots() { const p = this.place, S = this.spots = [], add = (id, at, r, word, use, o = {}) => S.push({ id, p: at, r, word, use, ...o }); const s = this.save; const Y = (v, y) => v3(v.x, this.g.w.H(v.x, v.z) + y, v.z);
     add('fire', Y(v3(0, 0, 0), 1.0), 3.5, 'Sit', () => this.sitDown(), { low: 1 }); add('pot', p.pot, 2.3, 'Cook', () => Do.cook(this), { show: () => !this.c.meal }); add('eat', p.tb.p.clone().setY(p.tb.p.y + 1.1), 3.4, 'Eat', () => Do.eat(this), { show: () => this.c.meal && !this.c.ate }); add('smith', p.forge, 3.4, 'Smith', () => Do.smith(this)); add('raise', Y(p.hammerWood, 1.0), 2.6, 'Raise', () => this.choose2(), { show: () => this.owed > 0 && !(this.tour && !this.tour.off && this.tour.i < 2) && !!nextTwo(this.save).length }); add('trader', p.shelf.p, 2.9, 'Trade', () => Do.trade(this)); add('medic', Y(p.medicAt, 1.5), 2.4, 'Heal', () => Do.medic(this)); add('stone', p.stone.clone().setY(p.stone.y + 1.7), 3.4, 'Read', () => Do.stone(this)); add('book', p.book, 1.7, 'Story', () => Do.book(this)); add('bed', v3(p.bed.x, this.g.w.H(p.bed.x, p.bed.z) + 0.4, p.bed.z), 1.9, 'Sleep', () => Do.sleep(this)); add('ring', p.ring.clone().setY(p.ringH + 1.2), 7.4, 'Bet', () => Do.ring(this), { low: 1 }); add('race', Y(p.startAt, 1.3), 4.2, 'Race', () => Do.race(this)); add('map', p.map.clone().setY(p.map.y + 1.0), 3.0, 'Road', () => Do.map(this), { show: () => !this.node });
+    valeSpot(this, add); finds(this); // the way down to the land below (vale.js), and what was found there
     for (const q of p.games) add(q.id, v3(q.x, q.y + 0.35, q.z), 2.4, q.id === 'rope' ? 'The Rope' : 'Stones', () => Do.play(this, q)); this.boardP = v3(); add('lull', this.boardP, 11, () => this.node ? 'Climb on' : 'Greet', () => this.node ? this.climb() : this.pat(), { move: () => this.boardP.copy(this.lull.pos).add(_a.set(Math.sin(this.lull.yaw), -2.0, Math.cos(this.lull.yaw)).multiplyScalar(1)).setY(this.lull.pos.y - 0.7) }); void s; }
   // whoever is close to you and awake
   person() { const P = this.P; let b = null, bd = 2.5; for (const f of this.folk) { if (f.keeper || f.lying || f.leap || f.ride || f.act?.must) continue; _a.subVectors(f.pos, P.pos).setY(0); const d = _a.length(); if (d > 2.7) continue; const q = d - Math.max(0, _a.normalize().dot(P.FF)) * 1.2; if (q < bd) { bd = q; b = f; } } return b; }

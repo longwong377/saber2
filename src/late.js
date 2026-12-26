@@ -15,5 +15,6 @@ export const LATE = {
 };
 // the Camp is not a land you are sent to, so whoever goes through the list does not find it
 Object.defineProperty(LATE, 'camp', { value: 'cPost ffBell ffFace ffMouth ffHand ffArch ffHorn' });
+Object.defineProperty(LATE, 'vale', { value: 'ffBell ffFace ffMouth ffHand ffArch ffHorn vHouseA vHouseB vHouseC vHall vWell vWheel vStall vSheep vSheepH vCreel vDeck vRail vNest vHives vPile vBridge vRam wMill wSail wStack wCart wFence wCrow wBarn mReed tBoat vLadle vTongs vShawl vHat vGoatB vStick vOar lFore lHind lTail lWing lWingT lAnt lLeg lShin lDeck' }); // nor the valley under it (vale.js)
 // and what the front page shows the very first time, with nobody in the pack yet
 export const FRONT = 'banner bstd crFan crHorn crate fang folkEyes hand hatchet headFace headHelm headHound headWrap heroChest heroFArm heroFoot heroHead heroPelvis heroShin heroThigh heroUArm jar mshield needler paul pike rockA rockB rockC satchel trunk wolfChest wolfHead wolfHip wolfLegA wolfLegB wolfTail';

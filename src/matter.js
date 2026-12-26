@@ -26,9 +26,9 @@ export const MATTER = {
 // what each thing is. Written out, land by land
 const L = {
   stone: 'rockA rockB rockC mesa arch hand2 face obelisk stoneUp cairn pillar gRock tBust tSpan cHoodoo cFin cNat lmArch lmBell mHeron dCairn bBeast bLant bMount oStack yBase yVent yStone mdWall',
-  brick: 'tHouse tDome lmClock lmSpire naNave naHermit naButt naRose bPagoda lmPagoda wMill lmMill oLight lmLight',
+  brick: 'vBridge vHouseA vHouseB vHouseC vHall vWell tHouse tDome lmClock lmSpire naNave naHermit naButt naRose bPagoda lmPagoda wMill lmMill oLight lmLight',
   adobe: 'cAdobe mound',
-  wood: 'trunk crate maskpole saWheelFrame saRack glShip dBow dMast asStall fiGreat fiLean fiWatch fiGhost fiElk fiStump fiPile lmTree naPew tBoat cPost cPlank mHut mJetty lSled bFrame bPine wCrow wBarn wCart wFence oWreck oGroyne oKeel oNet oTally yBow yBolt mtPlank mtBeam mtChair mtTable mtBarrel mtGear',
+  wood: 'vPile vRam vLadle vStick vOar vWheel vStall vCreel vDeck vRail vNest trunk crate maskpole saWheelFrame saRack glShip dBow dMast asStall fiGreat fiLean fiWatch fiGhost fiElk fiStump fiPile lmTree naPew tBoat cPost cPlank mHut mJetty lSled bFrame bPine wCrow wBarn wCart wFence oWreck oGroyne oKeel oNet oTally yBow yBolt mtPlank mtBeam mtChair mtTable mtBarrel mtGear',
   root: 'mRoot lmRoot',
   glass: 'crystal glWave glCurl glWhale glCrown glFluke glPane lmWave dRidge dShoal dChips mtPane',
   metal: 'greatBell pipe pod saFallBell saCupBell saBellTongue saBellShard tLamp cVane bBell oAnchor oBuoy yBraz',
@@ -37,7 +37,7 @@ const L = {
   salt: 'lSalt dCrust',
   slag: 'basalt asSinger asHorn asCone asHead asFlute asBlister lmOrgan',
   fungus: 'mShroom yPod',
-  straw: 'wStack bush fir crown mtTuft',
+  straw: 'vHives vSheep vSheepH wStack bush fir crown mtTuft',
   reed: 'mReed dWort dKelp',
   cloth: 'banner saRopeCoil wSail',
   ice: 'glSlab',
