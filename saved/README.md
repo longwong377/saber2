@@ -6,7 +6,7 @@ branch `claude/kind-clarke-3s3l3w`. The game itself is on the default branch.
 ## Checkpoint 1
 
 The version the player called amazing: commit `080f6e5855ad4eb901486f9bdcbb142468b82ffc`
-on the default branch, tag `wolfnote-checkpoint-1`. To go back to it, put that commit's files
+on the default branch (no tag: GitHub refused it from the session). To go back to it, put that commit's files
 back on the default branch as a new commit. Do not rewrite history.
 
 It has: three abilities (shout, mend, one chosen), six fields and the boss in each third of a hunt,
