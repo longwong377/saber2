@@ -73,6 +73,10 @@ run with `node --import ./tools/lab-hook.mjs`. Never more than one two-player la
 - `src/skyfight.js`: fog and dust shorten how far guns see, dust wind bends shots, and a storm strikes the ground. Guard under
   the strike and you hold it. The storm strikes only when playing alone. Keep the wind weak or shots miss and there is nothing to send back.
 - `src/rush.js`: The Five, every giant against the clock. Solo. Opens after five hunts. Best time is `save.best.rush`.
+- `src/bind.js`: the blade lock. Lean with their weight, strike on the drum, guard the shove, read three to open them. The player
+  found plain clicking "super lame". Keep it a contest of reading.
+- Riding the wolf is limited on purpose (`RIDE` in `player.js`): one cut at a time at half weight, no calls but the howl. The player
+  found it overpowered. First person is `set.fp` (Settings, and the view key), in the saddle too.
 - `src/coup.js`: the finisher on a giant (five giants, a way for each blade and for bare hands). Solo only, only when the last blow is
   yours. Bosses that are people still plead or have their own scene. Test with `f.halfd = 9`, or the giant gets up again at half.
 - Drum-cannon: `DRUM` in `machines.js`, four shells, 3.4 s each to come back. Bare hands: table `M` in `fists.js`; the vow is x1.5.

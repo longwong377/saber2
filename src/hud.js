@@ -3,6 +3,7 @@ import { clamp, lerp, damp, smooth, v3, TAU } from './util.js';
 import { songHud } from './songhud.js';
 import { T as TR, lang } from './lang.js';
 import { cue } from './input.js';
+import { LEAN, TURN } from './bind.js';
 import { mark } from './glyphs.js';
 import { VOICES, SLOTS } from './powers.js';
 import { side } from './duel.js';
@@ -102,7 +103,21 @@ export class Hud {
       if (n.r) { const q = clamp(1 - n.since / 0.6), z = r * 0.62; if (q <= 0) continue; if (n.r === 'no') for (const [cl, lw] of [[INK, 11], ['#ff4a2c', 6]]) { c.globalAlpha = q * W.a; c.strokeStyle = cl; c.lineWidth = lw * k; c.beginPath(); c.moveTo(a - z, b - z); c.lineTo(a + z, b + z); c.moveTo(a + z, b - z); c.lineTo(a - z, b + z); c.stroke(); } else ring(BONE, r * 0.8, 3, 0.6 * q); continue; }
       const f = smooth(2.5, 2.1, n.left); dot(INK, r + 4 * k, f); if (n.k === 'tap') ring(col, r, 3.5, f); else { dot(col, r, f); if (n.left < 0.6) { const q = clamp(n.left / 0.6); ring(INK, r * (1 + 2.3 * q), 6.5, 1 - q); ring(q < 0.24 ? '#fff' : col, r * (1 + 2.3 * q), 3.4, 1 - q * 0.8); } } }
     c.restore(); c.globalAlpha = 1; }
-  duel(p, g, cam, cx, cy, k) { if (g.finale) return; const c = this.x; const L = p.lock_; if (L) { const R = 74 * k, a0 = Math.PI * 0.75, a1 = Math.PI * 2.25; for (const [col, lw, v] of [[INK, 15 * k, 1], [BLOOD, 8 * k, 1], [GOLD, 8 * k, L.k]]) { c.beginPath(); c.arc(cx, cy, R, a0, a0 + (a1 - a0) * v); c.strokeStyle = col; c.lineWidth = lw; c.lineCap = 'butt'; c.stroke(); } const s = 1 + 0.12 * Math.abs(Math.sin(g.app.now * 12)); this.txt(this.app.touch?.on ? 'STRIKE' : cue(g.input.keys.attack), cx, cy + R * 0.78, 24 * k * s, D, BONE, 'center', 1, 0.2); return; }
+  // the bind: your push round the outside, their weight at one of four sides, the drum closing in the middle
+  bind(L, g, cx, cy, k) { const c = this.x, R = 74 * k, a0 = Math.PI * 0.75, a1 = Math.PI * 2.25, tc = this.app.touch?.on;
+    const arc = (r, f, t, col, w) => { c.beginPath(); c.arc(cx, cy, Math.max(1, r), f, t); c.strokeStyle = col; c.lineWidth = w; c.lineCap = 'butt'; c.stroke(); };
+    for (const [col, w, v] of [[INK, 15 * k, 1], [BLOOD, 8 * k, 1], [GOLD, 8 * k, clamp(L.k)]]) arc(R, a0, a0 + (a1 - a0) * v, col, w);
+    // the drum: a ring that reaches the middle on the beat
+    arc(R * (0.2 + 0.5 * L.phase), 0, TAU, L.phase < 0.2 || L.phase > 0.85 ? BONE : '#8a7a66', (L.phase < 0.2 || L.phase > 0.85 ? 4 : 2) * k); arc(R * 0.2, 0, TAU, INK, 3 * k);
+    // their weight
+    for (let i = 0; i < 4; i++) { const [x, y] = LEAN[i], on = i === L.lean, s = (on ? 24 : 10) * k * (on ? 1 + 0.12 * Math.sin(g.app.now * 14) : 1), q = R * 1.38, X = cx + x * q, Y = cy - y * q; c.beginPath(); c.moveTo(X + x * s, Y - y * s); c.lineTo(X - y * s * 0.9, Y - x * s * 0.9); c.lineTo(X + y * s * 0.9, Y + x * s * 0.9); c.closePath(); c.fillStyle = on ? (L.match ? GOLD : '#ff5a3a') : 'rgba(240,230,210,0.25)'; c.strokeStyle = INK; c.lineWidth = 3 * k; c.stroke(); c.fill(); }
+    const s = L.sv; if (s) { const v = clamp(s.t / s.d), now = !s.feint && s.t >= s.d - TURN; arc(R * (2.3 - 1.75 * v), 0, TAU, now ? '#ffffff' : '#ff5a3a', (now ? 9 : 5) * k); this.txt('TURN IT', cx, cy - R * 1.85, 24 * k, D, now ? '#ffffff' : '#ff8a6a', 'center', 1, 0.2); }
+    if (L.open > 0) { arc(R * 1.15, 0, TAU, GOLD, 7 * k); this.txt('NOW', cx, cy - R * 1.85, 34 * k, D, '#ffc860', 'center', 1, 0.2); }
+    for (let i = 0; i < 3; i++) { c.beginPath(); c.arc(cx + (i - 1) * 13 * k, cy + R * 0.42, 4 * k, 0, TAU); c.fillStyle = i < L.reads ? GOLD : 'rgba(240,230,210,0.3)'; c.fill(); }
+    this.txt(tc ? 'STRIKE' : cue(g.input.keys.attack), cx, cy + R * 0.82, 22 * k, D, BONE, 'center', 1, 0.2);
+    this.txt('Lean with them. Strike on the drum. Guard the shove.', cx, cy + R * 1.95, 15 * k, D, BONE, 'center', 0.9, 0.2); }
+
+  duel(p, g, cam, cx, cy, k) { if (g.finale) return; const c = this.x; const L = p.lock_; if (L) { this.bind(L, g, cx, cy, k); return; }
     if (p.fi.held.length) { const n = p.fi.held.length; for (let i = 0; i < p.fi.cap; i++) { const x = cx + (i - (p.fi.cap - 1) / 2) * 13 * k, y = cy + 40 * k; c.beginPath(); c.arc(x, y, 4 * k, 0, TAU); c.lineWidth = 4 * k; c.strokeStyle = INK; c.stroke(); c.fillStyle = i < n ? EMBER : 'rgba(27,17,20,.5)'; c.fill(); } }
     if (!p.armed && p.fi.ch > 0.2) { c.beginPath(); c.arc(cx, cy, 24 * k, -Math.PI / 2, -Math.PI / 2 + TAU * (p.fi.chg || 0)); c.strokeStyle = INK; c.lineWidth = 7 * k; c.stroke(); c.strokeStyle = GOLD; c.lineWidth = 3 * k; c.stroke(); }
     let b = null, bd = 9; for (let A_ = g.fighters, I_ = 0; I_ < A_.length; I_++) { const f = A_[I_]; if (f.team === 1 && !f.dead && f.atk && (f.T.duel || f.isRival) && f.T.melee && f.atk.t / f.atk.dur < (f.atk.h || 0.7)) { const d = f.pos.distanceTo(p.pos); if (d < (f.T.duel ? bd : Math.min(bd, 6)) && _p.subVectors(f.pos, p.pos).normalize().dot(p.FF) > 0.2) { bd = d; b = f; } } } const s = side(b); if (!s || !p.armed) return; const a = Math.atan2(-s[1], s[0]), q = clamp(b.atk.t / (b.atk.dur * b.atk.w)), cp_ = this.proj(b.center(_q), g.gfx.cam); let ex = cx, ey = cy, R = lerp(64, 34, q) * k; if (cp_[2] && cp_[0] > 40 && cp_[0] < this.w - 40 && cp_[1] > 40 && cp_[1] < this.h - 40) { ex = cp_[0]; ey = cp_[1]; const u = clamp(this.h * 0.95 * (b.k || 1) / Math.max(1.5, g.gfx.cam.position.distanceTo(_q)), 46 * k, 190 * k); R = u * lerp(1.35, 0.8, q * q); } const red = b.atk.red || b.heavyA, W_ = Math.max(6 * k, R * 0.13); for (const [col, g_] of [[INK, 3 * k], [red ? '#ff3a24' : q > 0.72 ? '#fff3cf' : GOLD, 0]]) { c.beginPath(); c.arc(ex, ey, R + g_, a - 0.62 - g_ / R, a + 0.62 + g_ / R); c.arc(ex - Math.cos(a) * W_, ey - Math.sin(a) * W_, R - g_ * 0.6, a + 0.6, a - 0.6, true); c.closePath(); c.fillStyle = col; c.globalAlpha = smooth(0, 0.2, q); c.fill(); } c.globalAlpha = 1; c.lineCap = 'round'; if (p.guard && Math.hypot(p.gz.x, p.gz.y) > 0.3) { const e = Math.atan2(-p.gz.y, p.gz.x); c.beginPath(); c.arc(ex, ey, Math.max(26 * k, R * 0.72), e - 0.45, e + 0.45); c.strokeStyle = INK; c.lineWidth = 7 * k; c.stroke(); c.strokeStyle = BONE; c.lineWidth = 3 * k; c.stroke(); } }
