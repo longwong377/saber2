@@ -6,6 +6,7 @@ set -euo pipefail
 tree=$1; ver=$2; out=$3/wolfnote; b=$out/b/$ver
 mkdir -p "$b" "$out/assets/menu"
 cp -r "$tree/src" "$b/"
+[ -d "$tree/assets/voices" ] && mkdir -p "$out/assets/voices" && cp "$tree"/assets/voices/* "$out/assets/voices/"
 grep -rlE "\.\./(vendor|assets)/" "$b/src" | xargs -r sed -i -E "s#\.\./(vendor|assets)/#../../../\1/#g"
 if [ "${4:-}" = front ]; then
   cp -r "$tree/vendor" "$out/"; cp -r "$tree/assets/fonts" "$out/assets/"; cp "$tree"/assets/menu/wolfnote*.webp "$out/assets/menu/"

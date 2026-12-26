@@ -121,7 +121,7 @@ run with `node --import ./tools/lab-hook.mjs`. Never more than one two-player la
 - Destruction lives in `src/ruin.js`: every blow on anything big scars it, takes corners off, makes it lean, then fells it the way it was hit. It breaks into its own parts where it lands, hurts whoever is under, and leaves a stump and chunks to climb and cut. `w.hf` is the weight of the next blow. Both sides of a co-op game get it from the cut events, and `world()` in `net.js` puts right what was missed.
 - What a thing is made of lives in `src/matter.js`: one row per material (blows it takes, how it gives, chips, dust, slide, weight, sound, what a cut shows) and the list of which shape is made of what. A new shape in a land must be added to that list; `npm test` fails if it is not. `ROOMS` says which houses are hollow and what falls out of them. The cut faces themselves are drawn in `src/gfx.js` (`CUT`).
 - The wolf's body: `wolfkit.js`. Common enemies up close: `mutekit.js`. Beasts: `kinkit.js`. Rivals' masks: `rvkit.js`.
-- How each person talks: `speech.js`. `PEOPLE` holds the named voices; anybody else gets one from their name. `au.speech.say()` says a line, `mouth()` moves the lips to it.
+- How each person talks: `speech.js`. The lines are recordings (Kokoro, Apache-2.0) in `assets/voices`, listed in `src/voicelist.js`. `au.speech.say()` says a line, `mouth()` moves the lips to it. A line without a recording is only a hum, so after writing new lines run `node tools/voices/lines.mjs --missing` and then `tools/voices/render.py`, whose first lines say how.
 - Work put off so that it never lands in the middle of a fight: `late.js`. Solo players in the music: `soloists.js`.
 - Pad rumble is `feel(name)` in `input.js`. A broken load goes back to the menu through `broke()` in `main.js`.
 - Physics has one change of ours, written at the top of `vendor/rapier/rapier.es.js`.
@@ -163,7 +163,6 @@ run with `node --import ./tools/lab-hook.mjs`. Never more than one two-player la
 - `src/ties.js`: 19 pairs of verses that make a third thing when they stand side by side. `ends(song, i)`, `mates(id)`. Found ones are kept in `save.ties`.
 - `src/cadence.js`: each blade has its own beat (`p.flow`, 0 to 5). Full, the next heavy cut lets it go.
 - `src/landmem.js`: where you fell and where you have won, per land, in `save.lands`.
-- `src/speech.js`: a made voice that says the words, one per person.
 - `src/behind.js`: your outline when something stands before you.
 - `mighty.js` `spit`, `chain`: the small beats between a great one's big ones.
 - `camplife.js` `GROWS`: lanterns, shade, strings, the gate and the second tents now change a hunt. `run.camp` holds it. `isOpen(save, mode)`: the other modes open one hunt at a time.
