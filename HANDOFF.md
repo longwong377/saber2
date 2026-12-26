@@ -31,6 +31,8 @@ Last updated 26 December 2026 (UTC).
 - How a whole hunt plays since it became six fields and a boss per act, with verses a third louder.
 - Frame rate on a real graphics card. How it sounds: levels were measured, never heard.
 - Co-op over the internet. `src/relay.js` is empty, so some networks cannot connect.
+- A real iPhone or iPad: only their screen sizes and touches were tried, in Chromium, never in Safari. A touch screen starts on Medium,
+  the page can be put on the Home Screen for a full screen, and sound plays with the ringer off (`audioSession` in `audio.js`).
 - A real phone and a real gamepad. Fights with three or four players.
 
 ## Last judge round (16, strict, fresh judges, before the last changes)
