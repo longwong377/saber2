@@ -36,7 +36,7 @@ export function coup(f, o = {}) {
     palm() { P.act = null; P.fi?.start('palm'); const p = P.center(v3()).addScaledVector(F, 1); for (let n = 0; n < 4; n++) g.after(n * 0.05, () => g.fx.ring(p.clone().addScaledVector(F, n * S * 0.5), F, 0.5, 3 + n * 1.6, 1.3, 0.45, C.gold, 1)); g.au.play('boom', c, 1.2); hit(1); },
   };
   const clean = () => { if (over) return; over = 1; P.lock = false; if (P.camOverride === cam) P.camOverride = null; };
-  const fall = () => { if (dead) return; dead = 1; f.coup_ = 2; delete f.update; delete f.hurt; f.hp = 0; f.die(o); };
+  const fall = () => { if (dead) return; dead = 1; f.coup_ = 2; delete f.update; delete f.hurt; f.hp = 0; if (f.type === 'bore') f.h?.copy(F); /* the length of it falls away from the eye */ f.die(o); };
   const eye = v3(), look = v3(), held = P.pos.clone().addScaledVector(F, -5).setY(P.pos.y + 2), side = rnd(-1, 1) < 0 ? -1 : 1; let set = 0;
   const cam = (cm, dt) => { const end = smooth(last - 0.1, last + 0.35, t); /* close to you while you are in the air, then from the ground in front of you, with it behind your back */
     /* over your shoulder, so that you are always between it and the eye. It hangs back on the way through */

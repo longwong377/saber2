@@ -65,6 +65,12 @@ run with `node --import ./tools/lab-hook.mjs`. Never more than one two-player la
 
 ## Where the newer things live
 
+- `src/bighowl.js`: what a howl does to the light and to whoever is near. Light it changes is remembered and put back; anything set by
+  others meanwhile becomes the new "before". By bar: how far, how hurt an ordinary enemy must be to go down, how hard the end lands.
+- `src/coup.js`: the finisher on a giant (five giants, a way for each blade and for bare hands). Solo only, only when the last blow is
+  yours. Bosses that are people still plead or have their own scene. Test with `f.halfd = 9`, or the giant gets up again at half.
+- Drum-cannon: `DRUM` in `machines.js`, four shells, 3.4 s each to come back. Bare hands: table `M` in `fists.js`; the vow is x1.5.
+
 - The beat: `crowd.js` (when anybody may strike, and the warning before it). Every blow on its way is in `inc`.
 - The song: `deeds.js` (what a verse can do), `verses.js` (the verses), `song.js` (notes, bars, how loud, the howl),
   `songpage.js` (writing it), `songhud.js` (on the glass). The camp's book keeps every hunt's song.
