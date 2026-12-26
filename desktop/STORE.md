@@ -2,7 +2,7 @@
 
 **Short description** (Steam allows 300 letters)
 
-> Every blow you turn aside sings a note of a song you wrote. Ride out with your wolf across twelve painted lands, answer enemies who strike on the drum, bring down giants that walk, and play the last fight as a duet against the man who took the world's voice.
+> Every blow you turn aside sings a note of your song. Ride out with your wolf across twelve painted lands, cut your enemies apart, drop towers on their heads, topple walking giants, and win back the world's voice from the man who took it.
 
 **About the game**
 
@@ -42,7 +42,7 @@ The world has been made quiet. You are one of the last who can still sing, and y
 
 ## Deutsch
 
-> Jeder Hieb, den du abwehrst, singt eine Note aus einem Lied, das du geschrieben hast. Reite mit deinem Wolf durch zwölf gemalte Länder, antworte Feinden, die auf den Trommelschlag zuschlagen, bring gehende Riesen zu Fall und spiel den letzten Kampf als Duett.
+> Jeder abgewehrte Hieb singt eine Note deines Liedes. Reite mit deinem Wolf durch zwölf gemalte Länder, zerschneide deine Feinde, lass Türme auf sie stürzen, bring gehende Riesen zu Fall und hol die Stimme der Welt von dem zurück, der sie nahm.
 
 Die Welt ist still gemacht worden. Du bist einer der Letzten, die noch singen können, und du tust es mit dem Schwert.
 
@@ -57,7 +57,7 @@ Die Welt ist still gemacht worden. Du bist einer der Letzten, die noch singen k�
 
 ## Español
 
-> Cada golpe que desvías canta una nota de una canción que escribiste tú. Cabalga con tu lobo por doce tierras pintadas, responde a enemigos que golpean al compás del tambor, derriba gigantes que caminan y libra el último combate como un dúo.
+> Cada golpe que desvías canta una nota de tu canción. Cabalga con tu lobo por doce tierras pintadas, corta en pedazos a tus enemigos, échales torres encima, derriba gigantes andantes y recupera la voz del mundo de quien se la llevó.
 
 Han dejado el mundo en silencio. Eres de los últimos que aún saben cantar, y lo haces con la espada.
 
@@ -72,7 +72,7 @@ Han dejado el mundo en silencio. Eres de los últimos que aún saben cantar, y l
 
 ## Français
 
-> Chaque coup que tu pares chante une note d’une chanson que tu as écrite. Chevauche avec ton loup à travers douze terres peintes, réponds à des ennemis qui frappent au tambour, abats des géants qui marchent et joue le dernier combat en duo.
+> Chaque coup paré chante une note de ta chanson. Chevauche avec ton loup à travers douze terres peintes, tranche tes ennemis, fais tomber des tours sur eux, abats des géants qui marchent et reprends la voix du monde à celui qui l’a volée.
 
 On a fait taire le monde. Tu es l’un des derniers à savoir chanter, et tu le fais à l’épée.
 
@@ -87,7 +87,7 @@ On a fait taire le monde. Tu es l’un des derniers à savoir chanter, et tu le 
 
 ## Português (Brasil)
 
-> Cada golpe que você desvia canta uma nota de uma canção que você escreveu. Cavalgue com seu lobo por doze terras pintadas, responda a inimigos que atacam no toque do tambor, derrube gigantes que andam e trave a última luta como um dueto.
+> Cada golpe desviado canta uma nota da sua canção. Cavalgue com seu lobo por doze terras pintadas, corte os inimigos em pedaços, derrube torres em cima deles, tombe gigantes andantes e tome de volta a voz do mundo de quem a levou.
 
 O mundo foi calado. Você é um dos últimos que ainda sabem cantar, e faz isso com a espada.
 
