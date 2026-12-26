@@ -16,6 +16,7 @@ import { KINKIT } from './kinkit.js';
 import { GREATKIT } from './greatkit.js';
 import { RVKIT } from './rvkit.js';
 import { HEROKIT } from './herokit.js';
+import { FARKIT } from './farkit.js';
 import { sculpt } from './sdf.js';
 import { noise3, noise2, Rng, v3 } from './util.js';
 const crack = (s, f, w, seed, slot = 1) => s.fn((x, y, z) => Math.abs(noise3(x * f + seed, y * f, z * f, seed)) - w, 0, { op: 'paint', slot });
@@ -82,7 +83,7 @@ export const SPEC = {
   heroHead: [56, 20, -1], fang: [64, 24, -1], jaw: [100, 40, -1], maul: [84, 30, -1],
   rockA: [36, 13, 0], rockB: [40, 14, 0], rockC: [40, 14, 0], mesa: [58, 24, 0], pillar: [64, 22, 0], arch: [66, 28, 0], greatBell: [46, 22, 0], hand2: [62, 24, 0], face: [54, 22, 0], obelisk: [56, 20, 0], jar: [30, 11, 0], crate: [36, 12, 0], basalt: [50, 22, 0], pipe: [70, 30, 0], crystal: [66, 26, 0], trunk: [70, 40, 0], coral: [62, 24, 0], banner: [70, 26, 0], pod: [50, 26, 0], shard: [12, 6, 1], mtPlank: [22, 9, 0], mtBeam: [26, 10, 0], mtBrick: [12, 6, 0], mtPane: [16, 8, 0], mtTuft: [38, 17, 0], mtChair: [30, 14, 0], mtTable: [30, 14, 0], mtBarrel: [24, 11, 0], mtGear: [38, 18, 0],
 };
-for (const q of [KIT, FOEKIT, GUISE, CALLKIT, CRITKIT, GROUNDKIT, CAMPKIT, RELKIT, RIGKIT, WOLFKIT, MUTEKIT, BRUTEKIT, KINKIT, GREATKIT, RVKIT, HEROKIT]) for (const k in q) { S[k] = q[k][0]; SPEC[k] = q[k].slice(1); }
+for (const q of [KIT, FOEKIT, GUISE, CALLKIT, CRITKIT, GROUNDKIT, CAMPKIT, RELKIT, RIGKIT, WOLFKIT, MUTEKIT, BRUTEKIT, KINKIT, GREATKIT, RVKIT, HEROKIT, FARKIT]) for (const k in q) { S[k] = q[k][0]; SPEC[k] = q[k].slice(1); }
 // how loosely a shape may be meshed: the big things in the field are drawn far off
 export const fat = (n) => n in GROUNDKIT && n !== 'cFin' && n !== 'bMount' || n.startsWith('mt') ? 0.42 : 0;
-export const lazy = (n) => n in GROUNDKIT;
+export const lazy = (n) => n in GROUNDKIT || n in FARKIT;

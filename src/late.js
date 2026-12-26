@@ -13,5 +13,7 @@ export const LATE = {
   wheat: 'bBell bFrame lmMill wBarn wCart wCrow wFence wMill wSail wStack yBase yBolt yBow yBraz yPod yStone zHare mdWall',
   coast: 'bBell bFrame lmLight oAnchor oBuoy oGroyne oKeel oLight oNet oShell oStack oTally oWreck yBase yBolt yBow yBraz yPod yStone yVent zCrab mdWall',
 };
+// the Camp is not a land you are sent to, so whoever goes through the list does not find it
+Object.defineProperty(LATE, 'camp', { value: 'cPost ffBell ffFace ffMouth ffHand ffArch ffHorn' });
 // and what the front page shows the very first time, with nobody in the pack yet
 export const FRONT = 'banner bstd crFan crHorn crate fang folkEyes hand hatchet headFace headHelm headHound headWrap heroChest heroFArm heroFoot heroHead heroPelvis heroShin heroThigh heroUArm jar mshield needler paul pike rockA rockB rockC satchel trunk wolfChest wolfHead wolfHip wolfLegA wolfLegB wolfTail';

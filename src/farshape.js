@@ -1,5 +1,5 @@
 // The shape of the far country under the Camp: how high it is, where the water runs, where the roads go. Numbers only, nothing drawn (farland.js draws it).
-import { clamp, lerp, smooth, noise2, fbm2 } from './util.js';
+import { clamp, lerp, smooth, noise2, fbm2, angDiff } from './util.js';
 
 export const WL = -104, FAR = 3450; // the one level all the water lies at, and where the land ends
 // villages: x, z, how wide
@@ -11,6 +11,16 @@ const RIVERS = [[[-560, 1750, 8], [-330, 1480, 10], [-60, 1240, 11], [30, 980, 1
 const LAKES = [[-155, 402, 98, 0.3], [-640, -620, 165, 0.8], [420, -760, 200, 2.1], [-60, -1250, 190, 1.2], [1250, -350, 230, 2.6], [-330, 1480, 140, 0.9]];
 const ISLES = [[1420, 1010, 60], [1750, 1500, 95], [2150, 1180, 120], [1330, 830, 26], [-170, 420, 22]];
 const BUTTES = [[880, -470, 100, 78], [-980, -330, 130, 96], [830, 1010, 105, 88], [660, 1130, 70, 62], [-150, 1010, 58, 46], [960, -120, 110, 70]];
+// the great things: shape, x, z, how big, which way it faces, how far it is sunk, leaning back, leaning over (for the face: turned), room it needs, and for its shade how wide and how high
+export const GREAT = [['ffBell', -144, 394, 20, 0.95, 10, 0.05, -0.07, 74, 50, 104], ['ffFace', 282, 548, 27, -1.1, -7, -1.42, -0.4, 66, 44, 42], ['ffHand', 400, 208, 21, -2.05, 4, 0.06, 0.03, 26, 21, 116], ['ffArch', 91, 754, 34, 0.3, 9, 0, 0, 0, 24, 190], ['ffHorn', -492, 478, 15.5, 2.62, 10, 0.06, 0, 50, 36, 66], ['ffArch', -447, 174, 16, 1.2, 5, 0, 0, 0, 0, 0]];
+// a round hill of chalk with a wolf cut in it, and the place where the Quiet has not gone away
+export const DOWN = [-94, 836, 142, 60], HUSH = [118, -322, 92];
+// the wolf in the chalk: strokes from here to there, and how wide. Across, and up the hill as it looks from the Camp, which is not as far as it is
+const CHALK = [[-29, 29, -5, 27, 6.6], [-5, 27, 20, 31, 7.4], [20, 31, 36, 41, 5.4], [36, 41, 46, 42.5, 4.8], [46, 42.5, 58, 40, 2.4], [45, 38.5, 54, 33.5, 1.6], [36, 44, 32, 52, 1.9], [41, 45, 40, 53, 1.8], [23, 27, 40, 19, 3.8], [40, 19, 55, 22, 2.3], [16, 25, 27, 11, 3.5], [27, 11, 40, 7, 2.2], [-31, 26, -43, 17, 4.8], [-43, 17, -59, 14, 2.6], [-59, 14, -65, 7, 2], [-24, 24, -30, 11, 4.2], [-30, 11, -46, 4, 2.4], [-34, 31, -52, 39, 4.2], [-52, 39, -67, 37, 2.7]];
+const chalk = (x, z) => { const u = DOWN[0] - x - 6, v = (z - DOWN[1] + 100) / 1.7; if (u < -80 || u > 70 || v < -8 || v > 64) return 9; let b = 9; for (const [ax, ay, bx, by, w] of CHALK) { const ex = bx - ax, ey = by - ay, t = clamp(((u - ax) * ex + (v - ay) * ey) / (ex * ex + ey * ey)), d = Math.sqrt((u - ax - ex * t) ** 2 + (v - ay - ey * t) ** 2) - w; if (d < b) b = d; } return Math.max(b, 1.7 - Math.hypot(u - 43, v - 43.5)); };
+// what each way out from the Camp is like. [dry and golden, heather, cold, hushed]
+const lobe = (a, c, w) => smooth(w, w * 0.35, Math.abs(angDiff(a, c)));
+export const region = (x, z, o) => { const r = Math.hypot(x, z), a = Math.atan2(x, z) + 0.12 * noise2(x * 0.004, z * 0.004, 121); o[0] = lobe(a, 1.95, 0.8) * smooth(240, 480, r); o[1] = lobe(a, -1.45, 0.85) * smooth(420, 760, r); o[2] = lobe(a, Math.PI, 0.95) * smooth(330, 700, r); o[3] = smooth(HUSH[2] + 26, HUSH[2] - 18, Math.hypot(x - HUSH[0], z - HUSH[1]) + 16 * noise2(x * 0.03, z * 0.03, 122)); return o; };
 const SA = 0.95, SX = Math.sin(SA), SZ = Math.cos(SA);
 // how far it is to the sea. Less than nothing is in it
 export function sea(x, z) { const u = x * SX + z * SZ; if (u < 500) return 900; const v = Math.abs(x * SZ - z * SX); return Math.max(1130 - u, v - 380 - (u - 1130) * 0.55) * 0.85 + 95 * noise2(x * 0.0042, z * 0.0042, 71) + 34 * noise2(x * 0.015, z * 0.015, 72); }
@@ -28,6 +38,7 @@ export function lines() { if (L) return L; const n = LN, W = new Float32Array(n 
   { const [i0] = span(400, 400), [j0] = span(0, 0); for (let j = j0; j < n; j++) for (let k = i0; k < n; k++) { const x = at[k], z = at[j]; if (x * SX + z * SZ < 960) continue; const d = sea(x, z), o = k + j * n; if (d < W[o]) W[o] = d; } }
   for (const [cx, cz, r] of ISLES) { const q = r * 1.7 + 64, [i0, i1] = span(cx - q, cx + q), [j0, j1] = span(cz - q, cz + q); for (let j = j0; j <= j1; j++) for (let k = i0; k <= i1; k++) { const d = r * (1 + 0.5 * noise2(at[k] * 0.02, at[j] * 0.02, 33)) - Math.hypot(at[k] - cx, at[j] - cz), o = k + j * n; if (d > W[o]) W[o] = d; } }
   const px = new Uint8Array(n * n * 4); for (let o = 0; o < n * n; o++) { px[o * 4] = clamp(W[o] / 128 + 0.5) * 255; px[o * 4 + 1] = clamp(R[o] / 30) * 255; px[o * 4 + 3] = 255; }
+  { const [i0, i1] = span(DOWN[0] - 72, DOWN[0] + 82), [j0, j1] = span(DOWN[1] - 140, DOWN[1] + 14); for (let j = j0; j <= j1; j++) for (let k = i0; k <= i1; k++) px[(k + j * n) * 4 + 3] = clamp(chalk(at[k], at[j]) / 18 + 0.5) * 255; }
   for (const [cx, cz, r] of VIL) { const [i0, i1] = span(cx - r * 2, cx + r * 2), [j0, j1] = span(cz - r * 2, cz + r * 2); for (let j = j0; j <= j1; j++) for (let k = i0; k <= i1; k++) { const g = smooth(r * 1.7, r * 0.3, Math.hypot(at[k] - cx, at[j] - cz)) * 255, o = (k + j * n) * 4 + 2; if (g > px[o]) px[o] = g; } }
   return L = { W, R, px, rv, rd }; }
 const ask = (D, x, z) => { const u = clamp((fwd(x) * 0.5 + 0.5) * LN - 0.5, 0, LN - 1.001), v = clamp((fwd(z) * 0.5 + 0.5) * LN - 0.5, 0, LN - 1.001), i = u | 0, j = v | 0, a = u - i, b = v - j, o = i + j * LN; return (D[o] * (1 - a) + D[o + 1] * a) * (1 - b) + (D[o + LN] * (1 - a) + D[o + LN + 1] * a) * b; };
@@ -41,11 +52,25 @@ export const table = (x, z) => { const r = Math.hypot(x, z), a = Math.atan2(x, z
 const PEAKS = [[-430, 2380, 400, 470], [1010, 2650, 330, 300], [-1950, 1500, 380, 380], [-2300, -500, 420, 430], [300, -2500, 460, 460], [2350, -900, 380, 340]];
 export function farH(x, z) { const r = Math.hypot(x, z); let h = -91 + 26 * fbm2(x * 0.0031, z * 0.0031, 3, 11) + 3.2 * noise2(x * 0.021, z * 0.021, 12);
   if (r > 560) h += smooth(560, 1500, r) * 78 * crag(x * 0.0023, z * 0.0023, 3, 23);
+  { const d = Math.hypot(x - DOWN[0], z - DOWN[1]) / DOWN[2]; if (d < 1) h = lerp(h, -70, smooth(1, 0.5, d) * 0.7) + DOWN[3] * smooth(1, 0.02, d); }
+  if (r < 760) { { const d = Math.hypot(x - 282, z - 548); if (d < 96) h += 7 * smooth(96, 45, d); } { const d = Math.hypot(x - 400, z - 208); if (d < 62) h += 11 * smooth(62, 14, d); } }
   const e = table(x, z); if (e > -30) h += 66 * smooth(-4, 17, e) + 44 * smooth(92, 112, e) + 6 * smooth(0, 200, e);
   for (const [bx, bz, br, bh] of BUTTES) { const dx = x - bx, dz = z - bz, d = br * 1.6; if (Math.abs(dx) > d || Math.abs(dz) > d) continue; const q = br * (1 + 0.45 * noise2(x * 0.013, z * 0.013, 51)) - Math.hypot(dx, dz) + 7 * noise2(x * 0.06, z * 0.06, 52); h += bh * (0.72 * smooth(-3, 16, q) + 0.28 * smooth(18, 34, q) ) + 9 * smooth(-46, -3, q); }
   if (r > 1050) { const k = smooth(1080, 2350, r + 260 * noise2(x * 0.0011, z * 0.0011, 61)) * smooth(40, 620, r > 1000 ? sea(x, z) : 900) * (1 - 0.3 * smooth(2900, 3450, r)); if (k > 0.001) { const wx = x + 150 * noise2(x * 0.0021, z * 0.0021, 62), wz = z + 150 * noise2(x * 0.0021, z * 0.0021, 63), c = crag(wx * 0.00105, wz * 0.00105, 6, 64); let p = 0; for (const [px, pz, pr, ph] of PEAKS) { const d = Math.hypot(wx - px, wz - pz) / pr; if (d < 2.6) p += ph * Math.exp(-d * 1.25) * (0.55 + 0.75 * c); } h += k * (45 + 640 * Math.pow(c, 1.5) + p); } }
   const w = r < 4000 ? water(x, z) : 64; if (w < 63) { const c = WL + 0.7 + (w > 0 ? w * 0.09 + w * w * 0.012 : 0); if (w <= 0) h = Math.min(h, WL - 0.3 + Math.max(-60, w) * 0.2); else if (h > c) h = lerp(c + (h - c) * smooth(0, 90, w) * 0.4, h, smooth(24, 63, w)); }
   return w > 0 ? Math.max(h, WL + 0.5 + Math.min(w, 20) * 0.05) : clamp(h, WL - 14, WL - 0.3); }
 // how thick the wood stands, and how much of the land is worked. h: how high, n: how flat
-export const fields = (x, z, n) => { let f = 0; for (const [a, b, r] of VIL) { const d = Math.hypot(x - a, z - b); if (d < r + 270) f = Math.max(f, smooth(r + 250, r + 120, d + 60 * noise2(x * 0.012, z * 0.012, 81)) * smooth(r * 0.75, r * 1.05, d)); } return f * smooth(0.95, 0.985, n) * smooth(2, 12, water(x, z)); };
-export const wood = (x, z, h, n, f) => { const r = Math.hypot(x, z); let k = fbm2(x * 0.0049, z * 0.0049, 3, 91) + 0.1 * smooth(500, 1300, r) + 0.24 * smooth(150, 112, r); for (const [a, b, q] of VIL) { const d = Math.hypot(x - a, z - b); if (d < q + 60) k -= 0.8 * smooth(q + 60, q, d); } return smooth(-0.02, 0.09, k - f * 0.5) * smooth(0.70, 0.84, n) * smooth(95, 45, h + 30 * noise2(x * 0.01, z * 0.01, 92)) * smooth(5, 14, water(x, z)); };
+const bare = (x, z) => Math.hypot(x - DOWN[0], z - DOWN[1]) < DOWN[2] - 4 || Math.hypot(x - HUSH[0], z - HUSH[1]) < HUSH[2] + 8;
+export const fields = (x, z, n) => { let f = 0; if (bare(x, z)) return 0; for (const [a, b, r] of VIL) { const d = Math.hypot(x - a, z - b); if (d < r + 270) f = Math.max(f, smooth(r + 250, r + 120, d + 60 * noise2(x * 0.012, z * 0.012, 81)) * smooth(r * 0.75, r * 1.05, d)); } return f * smooth(0.95, 0.985, n) * smooth(2, 12, water(x, z)); };
+export const wood = (x, z, h, n, f) => { if (bare(x, z)) return 0; const r = Math.hypot(x, z); let k = fbm2(x * 0.0049, z * 0.0049, 3, 91) + 0.1 * smooth(500, 1300, r) + 0.24 * smooth(150, 112, r); for (const [a, b, q] of VIL) { const d = Math.hypot(x - a, z - b); if (d < q + 60) k -= 0.8 * smooth(q + 60, q, d); } return smooth(-0.02, 0.09, k - f * 0.5) * smooth(0.70, 0.84, n) * smooth(95, 45, h + 30 * noise2(x * 0.01, z * 0.01, 92)) * smooth(5, 14, water(x, z)); };
+
+// ---- the fields, one by one. The same sums stand in the shader (PLOT), so that a hedge grows where the edge is painted. Whole numbers only, or two cards would not agree
+export const hi = (x, y, k) => { let n = Math.imul(x + 20000, 374761393) + Math.imul(y + 20000, 668265263) + Math.imul(k, 1376312589) | 0; n = Math.imul(n ^ (n >>> 13), 1274126177); n ^= n >>> 16; return (n & 0xffffff) / 16777216; };
+export const PLOT = `float hi(vec2 p,uint k){ uvec2 q=uvec2(ivec2(p)+20000); uint n=q.x*374761393u+q.y*668265263u+k*1376312589u; n=(n^(n>>13))*1274126177u; n^=n>>16; return float(n&16777215u)/16777216.; }
+// strips of land, long and short, laid side by side: which one this is, how far across it, what else is odd about it; how far to its edge
+vec4 plot(vec2 q,out float ed){ q+=vec2(sin(q.y*.0083)+.5*sin(q.y*.019+1.),sin(q.x*.0071+2.)+.4*sin(q.x*.023))*15.; q=vec2(q.x*.88+q.y*.47,q.y*.88-q.x*.47); float b=floor(q.y/118.),fy=q.y-b*118.; float cut=118.*(.34+.32*hi(vec2(b,3.),0u)),up=step(cut,fy),r=b*2.+up,h=mix(cut,118.-cut,up),y=fy-cut*up,W=46.+64.*hi(vec2(r,7.),0u),x=q.x+hi(vec2(r,1.),0u)*300.,c=floor(x/W); x-=c*W; ed=min(min(x,W-x),min(y,h-y)); vec2 id=vec2(c,r); float t=step(.45,hi(id,2u)); return vec4(hi(id,0u),mix(x,y,t),hi(id,5u),mix(y,x,t)); }
+`;
+// from inside a field to where that is
+const spot = (X, Y) => { const k = 0.88 * 0.88 + 0.47 * 0.47, a = (X * 0.88 - Y * 0.47) / k, b = (Y * 0.88 + X * 0.47) / k; let x = a, z = b; for (let i = 0; i < 6; i++) { const nx = a - (Math.sin(z * 0.0083) + 0.5 * Math.sin(z * 0.019 + 1)) * 15, nz = b - (Math.sin(x * 0.0071 + 2) + 0.4 * Math.sin(x * 0.023)) * 15; x = nx; z = nz; } return [x, z]; };
+// every field nearer than R: { id, odd, W, H, turn, at(x, y) }
+export function plots(R) { const o = [], n = Math.ceil(R * 1.1 / 118); for (let b = -n; b <= n; b++) { const cut = 118 * (0.34 + 0.32 * hi(b, 3, 0)); for (const up of [0, 1]) { const r = b * 2 + up, H = up ? 118 - cut : cut, W = 46 + 64 * hi(r, 7, 0), off = hi(r, 1, 0) * 300, y0 = b * 118 + cut * up; for (let c = Math.floor((off - R * 1.1) / W); c <= Math.ceil((off + R * 1.1) / W); c++) { const at = (x, y) => spot(c * W + x - off, y0 + y), [mx, mz] = at(W / 2, H / 2); if (Math.hypot(mx, mz) < R) o.push({ c, r, id: hi(c, r, 0), odd: hi(c, r, 5), turn: hi(c, r, 2) >= 0.45, W, H, at, x: mx, z: mz }); } } } return o; }
