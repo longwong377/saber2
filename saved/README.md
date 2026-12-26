@@ -1,7 +1,18 @@
 # Picking this up again
 
-Saved 25 December 2026, about 00:55 Arizona time. This folder is only on the work
+Last updated 26 December 2026 (UTC). This folder is only on the work
 branch `claude/kind-clarke-3s3l3w`. The game itself is on the default branch.
+
+## Checkpoint 1
+
+The version the player called amazing: commit `080f6e5855ad4eb901486f9bdcbb142468b82ffc`
+on the default branch, tag `wolfnote-checkpoint-1`. To go back to it, put that commit's files
+back on the default branch as a new commit. Do not rewrite history.
+
+It has: three abilities (shout, mend, one chosen), six fields and the boss in each third of a hunt,
+verses a third louder, a red edge on enemies, dark capes on the pack, music that builds.
+Not known: how a whole hunt feels, how the music sounds, co-op between two real people.
+Round 16 of the judges (stricter, before the last changes) is at the end of `notes/ROUND2.md`.
 
 ## Live and tested
 
