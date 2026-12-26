@@ -1,0 +1,51 @@
+// The shape of the far country under the Camp: how high it is, where the water runs, where the roads go. Numbers only, nothing drawn (farland.js draws it).
+import { clamp, lerp, smooth, noise2, fbm2 } from './util.js';
+
+export const WL = -104, FAR = 3450; // the one level all the water lies at, and where the land ends
+// villages: x, z, how wide
+export const VIL = [[205, 172, 62], [-288, 236, 52], [745, 500, 80], [-335, 765, 62], [420, 705, 55], [-180, -560, 62], [560, -420, 55]];
+export const ROADS = [[[205, 172], [330, 245], [425, 365], [440, 500], [470, 600], [420, 705], [270, 880], [30, 905], [-190, 850], [-335, 765]], [[205, 172], [60, 196], [-90, 235], [-200, 262], [-288, 236], [-400, 268], [-545, 300], [-600, 470], [-520, 640], [-335, 765]], [[330, 245], [450, 300], [600, 400], [745, 500], [900, 370], [1190, 210], [1500, 160]], [[-288, 236], [-380, 60], [-440, -190], [-330, -420], [-180, -560], [170, -545], [560, -420], [660, -150], [570, 130], [450, 300]]];
+// x, z, half the width
+const RIVERS = [[[-560, 1750, 8], [-330, 1480, 10], [-60, 1240, 11], [30, 980, 12], [91, 754, 15], [150, 610, 15], [80, 480, 16], [-60, 410, 18]], [[-110, 350, 14], [-40, 285, 13], [60, 258, 13], [150, 285, 14], [225, 350, 15], [330, 425, 17], [470, 462, 19], [630, 575, 22], [830, 660, 30], [1090, 790, 60]], [[-655, 410, 8], [-520, 372, 9], [-400, 345, 10], [-270, 370, 12], [-190, 390, 14]], [[122, 52, 2.6], [185, 104, 3.4], [262, 150, 4.2], [276, 230, 5], [232, 330, 6]], [[-1300, -1500, 8], [-900, -1100, 11], [-620, -800, 12], [-640, -480, 13], [-820, -180, 14], [-900, 120, 14], [-800, 330, 11], [-655, 410, 9]]];
+// lakes: x, z, how far across, and which way they are drawn out
+const LAKES = [[-155, 402, 98, 0.3], [-640, -620, 165, 0.8], [420, -760, 200, 2.1], [-60, -1250, 190, 1.2], [1250, -350, 230, 2.6], [-330, 1480, 140, 0.9]];
+const ISLES = [[1420, 1010, 60], [1750, 1500, 95], [2150, 1180, 120], [1330, 830, 26], [-170, 420, 22]];
+const BUTTES = [[880, -470, 100, 78], [-980, -330, 130, 96], [830, 1010, 105, 88], [660, 1130, 70, 62], [-150, 1010, 58, 46], [960, -120, 110, 70]];
+const SA = 0.95, SX = Math.sin(SA), SZ = Math.cos(SA);
+// how far it is to the sea. Less than nothing is in it
+export function sea(x, z) { const u = x * SX + z * SZ; if (u < 500) return 900; const v = Math.abs(x * SZ - z * SX); return Math.max(1130 - u, v - 380 - (u - 1130) * 0.55) * 0.85 + 95 * noise2(x * 0.0042, z * 0.0042, 71) + 34 * noise2(x * 0.015, z * 0.015, 72); }
+
+// ---- water and roads are kept as distances on one sheet, finer in the middle than at its edges
+const K = 1500, SQ = 1 + K / FAR; export const LN = 1024;
+const fwd = (p) => { const a = Math.abs(p); return Math.sign(p) * a * SQ / (a + K); }, inv = (u) => { const a = Math.abs(u); return Math.sign(u) * a * K / (SQ - a); };
+let L = null;
+const curve = (P, wob, seed) => { const o = []; let s = 0; for (let i = 0; i < P.length - 1; i++) { const a = P[Math.max(0, i - 1)], b = P[i], c = P[i + 1], d = P[Math.min(P.length - 1, i + 2)], n = Math.max(2, Math.ceil(Math.hypot(c[0] - b[0], c[1] - b[1]) / 13)); const f = (k, t) => 0.5 * (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t * t + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * t * t * t); for (let j = 0; j < n; j++) { const t = j / n; const dx = c[0] - b[0], dz = c[1] - b[1], q = Math.hypot(dx, dz) || 1, e = smooth(0, 0.3, i + t) * smooth(P.length - 1, P.length - 1.3, i + t), w = wob * noise2(s * 0.011, seed, 5) * e; o.push([f(0, t) - dz / q * w, f(1, t) + dx / q * w, P[0].length > 2 ? lerp(b[2], c[2], t) : 0]); s += q / n; } } { const e = P[P.length - 1]; o.push([e[0], e[1], e[2] || 0]); } return o; };
+export function lines() { if (L) return L; const n = LN, W = new Float32Array(n * n).fill(64), R = new Float32Array(n * n).fill(30), at = new Float32Array(n); for (let i = 0; i < n; i++) at[i] = inv((i + 0.5) / n * 2 - 1);
+  const span = (a, b) => [Math.max(0, Math.floor((fwd(a) * 0.5 + 0.5) * n - 0.5)), Math.min(n - 1, Math.ceil((fwd(b) * 0.5 + 0.5) * n - 0.5))];
+  const run = (P, D, pad) => { for (let i = 0; i < P.length - 1; i++) { const [ax, az, aw] = P[i], [bx, bz, bw] = P[i + 1], q = pad + Math.max(aw, bw), [i0, i1] = span(Math.min(ax, bx) - q, Math.max(ax, bx) + q), [j0, j1] = span(Math.min(az, bz) - q, Math.max(az, bz) + q), ex = bx - ax, ez = bz - az, ll = ex * ex + ez * ez || 1; for (let j = j0; j <= j1; j++) for (let k = i0; k <= i1; k++) { const px = at[k] - ax, pz = at[j] - az, t = clamp((px * ex + pz * ez) / ll), d = Math.sqrt((px - ex * t) ** 2 + (pz - ez * t) ** 2) - aw - (bw - aw) * t, o = k + j * n; if (d < D[o]) D[o] = d; } } };
+  const rv = RIVERS.map((p, i) => curve(p, i === 3 ? 7 : 24, i * 9 + 2)), rd = ROADS.map((p, i) => curve(p, 10, i * 9 + 50)); for (const p of rv) run(p, W, 64); for (const p of rd) run(p, R, 26);
+  for (const [cx, cz, r, a] of LAKES) { const q = r * 1.5 + 64, [i0, i1] = span(cx - q, cx + q), [j0, j1] = span(cz - q, cz + q), C = Math.cos(a), S = Math.sin(a); for (let j = j0; j <= j1; j++) for (let k = i0; k <= i1; k++) { const x = at[k] - cx, z = at[j] - cz, d = Math.hypot((x * C + z * S) * 0.82, (z * C - x * S) * 1.22) - r * (1 + 0.42 * noise2(at[k] * 0.011, at[j] * 0.011, 31) + 0.12 * noise2(at[k] * 0.04, at[j] * 0.04, 32)), o = k + j * n; if (d < W[o]) W[o] = d; } }
+  { const [i0] = span(400, 400), [j0] = span(0, 0); for (let j = j0; j < n; j++) for (let k = i0; k < n; k++) { const x = at[k], z = at[j]; if (x * SX + z * SZ < 960) continue; const d = sea(x, z), o = k + j * n; if (d < W[o]) W[o] = d; } }
+  for (const [cx, cz, r] of ISLES) { const q = r * 1.7 + 64, [i0, i1] = span(cx - q, cx + q), [j0, j1] = span(cz - q, cz + q); for (let j = j0; j <= j1; j++) for (let k = i0; k <= i1; k++) { const d = r * (1 + 0.5 * noise2(at[k] * 0.02, at[j] * 0.02, 33)) - Math.hypot(at[k] - cx, at[j] - cz), o = k + j * n; if (d > W[o]) W[o] = d; } }
+  const px = new Uint8Array(n * n * 4); for (let o = 0; o < n * n; o++) { px[o * 4] = clamp(W[o] / 128 + 0.5) * 255; px[o * 4 + 1] = clamp(R[o] / 30) * 255; px[o * 4 + 3] = 255; }
+  for (const [cx, cz, r] of VIL) { const [i0, i1] = span(cx - r * 2, cx + r * 2), [j0, j1] = span(cz - r * 2, cz + r * 2); for (let j = j0; j <= j1; j++) for (let k = i0; k <= i1; k++) { const g = smooth(r * 1.7, r * 0.3, Math.hypot(at[k] - cx, at[j] - cz)) * 255, o = (k + j * n) * 4 + 2; if (g > px[o]) px[o] = g; } }
+  return L = { W, R, px, rv, rd }; }
+const ask = (D, x, z) => { const u = clamp((fwd(x) * 0.5 + 0.5) * LN - 0.5, 0, LN - 1.001), v = clamp((fwd(z) * 0.5 + 0.5) * LN - 0.5, 0, LN - 1.001), i = u | 0, j = v | 0, a = u - i, b = v - j, o = i + j * LN; return (D[o] * (1 - a) + D[o + 1] * a) * (1 - b) + (D[o + LN] * (1 - a) + D[o + LN + 1] * a) * b; };
+export const water = (x, z) => ask(lines().W, x, z), road = (x, z) => ask(lines().R, x, z);
+export const WARP = `vec2 lineUV(vec2 q){ vec2 a=abs(q); return sign(q)*a*${SQ.toFixed(6)}/(a+${K}.)*.5+.5; }`;
+
+// ---- how high
+const crag = (x, z, oct, s) => { let a = 1, w = 1, r = 0, k = 0; for (let i = 0; i < oct; i++) { let n = 1 - Math.abs(noise2(x, z, s + i * 13)); n *= n * w; r += n * a; k += a; w = clamp(n * 1.9); a *= 0.52; const t = x * 1.72 - z * 1.18 + 5.1; z = z * 1.72 + x * 1.18 - 3.3; x = t; } return r / k; };
+// the tableland to the right of the lip: how far in from its edge
+export const table = (x, z) => { const r = Math.hypot(x, z), a = Math.atan2(x, z); if (r < 640 || r > 1900 || a > -0.35 || a < -1.75) return -200; return Math.min(r - 830, 1750 - r, (0.46 - Math.abs(a + 1.04)) * 1050) + 105 * fbm2(x * 0.0062, z * 0.0062, 3, 41) + 16 * noise2(x * 0.045, z * 0.045, 42); };
+const PEAKS = [[-430, 2380, 400, 470], [1010, 2650, 330, 300], [-1950, 1500, 380, 380], [-2300, -500, 420, 430], [300, -2500, 460, 460], [2350, -900, 380, 340]];
+export function farH(x, z) { const r = Math.hypot(x, z); let h = -91 + 26 * fbm2(x * 0.0031, z * 0.0031, 3, 11) + 3.2 * noise2(x * 0.021, z * 0.021, 12);
+  if (r > 560) h += smooth(560, 1500, r) * 78 * crag(x * 0.0023, z * 0.0023, 3, 23);
+  const e = table(x, z); if (e > -30) h += 66 * smooth(-4, 17, e) + 44 * smooth(92, 112, e) + 6 * smooth(0, 200, e);
+  for (const [bx, bz, br, bh] of BUTTES) { const dx = x - bx, dz = z - bz, d = br * 1.6; if (Math.abs(dx) > d || Math.abs(dz) > d) continue; const q = br * (1 + 0.45 * noise2(x * 0.013, z * 0.013, 51)) - Math.hypot(dx, dz) + 7 * noise2(x * 0.06, z * 0.06, 52); h += bh * (0.72 * smooth(-3, 16, q) + 0.28 * smooth(18, 34, q) ) + 9 * smooth(-46, -3, q); }
+  if (r > 1050) { const k = smooth(1080, 2350, r + 260 * noise2(x * 0.0011, z * 0.0011, 61)) * smooth(40, 620, r > 1000 ? sea(x, z) : 900) * (1 - 0.3 * smooth(2900, 3450, r)); if (k > 0.001) { const wx = x + 150 * noise2(x * 0.0021, z * 0.0021, 62), wz = z + 150 * noise2(x * 0.0021, z * 0.0021, 63), c = crag(wx * 0.00105, wz * 0.00105, 6, 64); let p = 0; for (const [px, pz, pr, ph] of PEAKS) { const d = Math.hypot(wx - px, wz - pz) / pr; if (d < 2.6) p += ph * Math.exp(-d * 1.25) * (0.55 + 0.75 * c); } h += k * (45 + 640 * Math.pow(c, 1.5) + p); } }
+  const w = r < 4000 ? water(x, z) : 64; if (w < 63) { const c = WL + 0.7 + (w > 0 ? w * 0.09 + w * w * 0.012 : 0); if (w <= 0) h = Math.min(h, WL - 0.3 + Math.max(-60, w) * 0.2); else if (h > c) h = lerp(c + (h - c) * smooth(0, 90, w) * 0.4, h, smooth(24, 63, w)); }
+  return w > 0 ? Math.max(h, WL + 0.5 + Math.min(w, 20) * 0.05) : clamp(h, WL - 14, WL - 0.3); }
+// how thick the wood stands, and how much of the land is worked. h: how high, n: how flat
+export const fields = (x, z, n) => { let f = 0; for (const [a, b, r] of VIL) { const d = Math.hypot(x - a, z - b); if (d < r + 270) f = Math.max(f, smooth(r + 250, r + 120, d + 60 * noise2(x * 0.012, z * 0.012, 81)) * smooth(r * 0.75, r * 1.05, d)); } return f * smooth(0.95, 0.985, n) * smooth(2, 12, water(x, z)); };
+export const wood = (x, z, h, n, f) => { const r = Math.hypot(x, z); let k = fbm2(x * 0.0049, z * 0.0049, 3, 91) + 0.1 * smooth(500, 1300, r) + 0.24 * smooth(150, 112, r); for (const [a, b, q] of VIL) { const d = Math.hypot(x - a, z - b); if (d < q + 60) k -= 0.8 * smooth(q + 60, q, d); } return smooth(-0.02, 0.09, k - f * 0.5) * smooth(0.70, 0.84, n) * smooth(95, 45, h + 30 * noise2(x * 0.01, z * 0.01, 92)) * smooth(5, 14, water(x, z)); };

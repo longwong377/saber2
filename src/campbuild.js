@@ -4,6 +4,7 @@ import { M } from './models.js';
 import { pal, palette, LOD } from './gfx.js';
 import { Cloth } from './rig.js';
 import { SPOT, LAP, lip, bank1, bank2 } from './campland.js';
+import { Farland } from './farland.js';
 import { GreatWolf } from './greatwolf.js';
 import { R, CG } from './physics.js';
 import { has, campOf } from './camplife.js';
@@ -97,8 +98,9 @@ export class Place {
     { const at = (R0, a) => [Math.sin(a) * R0, 14 - Math.cos(a) * R0], gap = [[S.tent[0] * 0.72, S.tent[1] * 0.72], [S.stone[0], 0], [10.2, -10], [S.trader[0], 0], [S.smith[0], 0]]; for (const [f, w0, G] of [[bank1, 0.92, [-0.29, -0.02, 0.42]], [bank2, 0.52, [-0.2, 0.17]]]) { for (let a = -w0; a <= w0; a += 2.75 / f(0)) { const j = a + r.r(-0.02, 0.02); if (G.some(q => Math.abs(q - j) < 0.075)) continue; if (r.f() < 0.22) continue; const x0 = Math.sin(j) * f(0), [x, z] = at(f(x0) - 0.55, j); this.put('gwBank', x, z, { row: 'cStoneR', yaw: -j + r.r(-0.12, 0.12), s: r.r(0.72, 1.02), y: -0.28, fr: 0.01 }); if (r.f() < 0.7) this.on(r.f() < 0.5 ? 'gwFern' : 'cGarden', ...at(f(x0) + 0.5, j + r.r(-0.04, 0.04)), { row: r.f() < 0.5 ? 'cFlowF' : 'cFlowC', yaw: r.r(0, 6), s: r.r(0.5, 0.9), y: -0.05, far: 55 }); } for (const g_ of G) for (let i = 0; i < 6; i++) { const x0 = Math.sin(g_) * f(0), [x, z] = at(f(x0) - 1.05 + i * 0.42, g_); this.on('gwStep', x, z, { row: 'cStoneR', yaw: -g_ + r.r(-0.07, 0.07), s: [r.r(1, 1.15), 1, 1], y: 0.02, r: 1.2, far: 90 }); } } void gap; }
     // flowers, in drifts
     for (let i = 0, k = 0; i < 900 && k < 190; i++) { const a = r.r(-3.14, 3.14), d = r.r(5, 62), x = Math.sin(a) * d, z = Math.cos(a) * d; if (noise2(x * 0.09, z * 0.09, 21) < 0.16 || (Math.abs(a) < 1.7 && d > lip(a) - 2) || !clear(x, z, 3.4) || !off(x, z)) continue; k++; this.on('cGarden', x, z, { row: ['cFlow', 'cFlowB', 'cFlowC'][Math.floor((noise2(x * 0.03, z * 0.03, 4) + 1) * 1.49)], yaw: r.r(0, 6), s: r.r(0.8, 1.35), y: -0.04, far: 75, r: 0.9 }); }
+    new Farland(this.g); // the whole country under the shelf
     // far below and far away: old giants asleep in the lake country
-    for (const [nm, a, d, k, sink, yaw] of [['greatBell', -0.35, 420, 20, 0.5, 0.4], ['face', 0.5, 560, 26, 0.45, 3.3], ['arch', 0.12, 760, 34, 0.35, 0.3], ['hand2', 0.95, 520, 24, 0.4, 2.8], ['mesa', -0.8, 700, 16, 0.2, 1], ['arch', -1.2, 480, 16, 0.4, 1.2]]) { const x = Math.sin(a) * d, z = Math.cos(a) * d, y = Math.max(w.raw(x, z), w.t.water); _m.compose(_a.set(x, y - k * sink, z), _q.setFromAxisAngle(UP, yaw), _s.set(k, k, k)); w.vista.push({ n: nm, e: _m.elements.slice(), row: w.rowFor(nm) }); } w._drawVista();
+    for (const [nm, a, d, k, sink, yaw] of [['greatBell', -0.35, 420, 20, 0.5, 0.4], ['face', 0.5, 560, 26, 0.2, 0.2], ['arch', 0.12, 760, 34, 0.35, 0.3], ['hand2', 0.95, 520, 24, 0.4, 2.8], ['mesa', -0.8, 700, 16, 0.2, 1], ['arch', -1.2, 480, 16, 0.4, 1.2]]) { const x = Math.sin(a) * d, z = Math.cos(a) * d, y = Math.max(w.raw(x, z), w.t.water); _m.compose(_a.set(x, y - k * sink, z), _q.setFromAxisAngle(UP, yaw), _s.set(k, k, k)); w.vista.push({ n: nm, e: _m.elements.slice(), row: w.rowFor(nm) }); } w._drawVista();
     this.graves(); }
   // what gathers round people who stay: stacks, sacks, wash on a line, stones to step on, a few lights from the first night
   clutter(ok) { const S = SPOT, r = new Rng(5), by = (k, u, v) => { const [x, z, a] = S[k], F = [Math.sin(a), Math.cos(a)], R = [F[1], -F[0]]; return [x + R[0] * u + F[0] * v, z + R[1] * u + F[1] * v]; }, it = (n, k, u, v, o) => { const p = by(k, u, v); this.on(n, p[0], p[1], { yaw: r.r(0, 6), ...o }); };

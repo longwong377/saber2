@@ -158,6 +158,8 @@ run with `node --import ./tools/lab-hook.mjs`. Never more than one two-player la
 - Grass is `turf.js`: only the beds in sight are drawn.
 - `late.js` lists what each land is built from, so only that is cut before you enter.
 
+- The country under the Camp: `farshape.js` (heights, rivers, roads, villages, as numbers) and `farland.js` (drawn, made once and kept). It hides the old ground past the lip. Anything new down there must ask `water()` and `road()` first.
+
 ### Since a56ef9f
 
 - `src/ties.js`: 19 pairs of verses that make a third thing when they stand side by side. `ends(song, i)`, `mates(id)`. Found ones are kept in `save.ties`.
