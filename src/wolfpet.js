@@ -1,0 +1,16 @@
+// A hand on his neck. In the Camp you can call him over and stroke him: he comes, puts his head by you, leans in and shuts his eyes. Friends see it, and may stroke yours.
+import { v3, damp, dampA, clamp } from './util.js';
+import { startEmote } from './emotes.js';
+const _p = v3();
+// what the Camp asks when nothing else is near: is he close enough to be called
+export function strokeNear(c) { const P = c.P; let b = null, bd = 4.4; for (const w of c.g.wolves) { if (w.dead || w.hidden || w.held_ || w.petGo || !w.mt) continue; const d = w.pos.distanceTo(P.pos); if (d < bd && (d < 2.6 || w.owner === P)) { bd = d; b = w; } } if (!b || P.em || Math.hypot(P.vel.x, P.vel.z) > 3) return null; return { id: 'stroke', p: _p.copy(b.pos).setY(b.pos.y + 1.45 * b.k), word: 'Stroke him', use: () => stroke(c, b) }; }
+// his place: across in front of you, his head within reach. A friend's wolf stays where it is and you only put out your hand
+function stroke(c, w) { const P = c.P; if (P.armed) { P.armed = false; c.g.au.play('swap', P.pos, 0.5); } if (w.owner !== P) { P.yaw = Math.atan2(w.pos.x - P.pos.x, w.pos.z - P.pos.z); startEmote(P, 'pet', 1); return; } const k = w.k, F = v3(Math.sin(P.yaw), 0, Math.cos(P.yaw)), s = F.z * (w.pos.x - P.pos.x) - F.x * (w.pos.z - P.pos.z) > 0 ? -1 : 1, D = v3(F.z * s, 0, -F.x * s); w.lieT = undefined; w.petGo = { x: P.pos.x + F.x * (0.62 + 0.16 * k) - D.x * 0.74 * k, z: P.pos.z + F.z * (0.62 + 0.16 * k) - D.z * 0.74 * k, yaw: Math.atan2(D.x, D.z), t: 0, on: 0, px: P.pos.x, pz: P.pos.z }; }
+// he walks there by himself, and stays as long as the hand does
+export function strokeStep(c, w, dt) { const q = w.petGo; if (!q) return false; const P = c.P, dx = q.x - w.pos.x, dz = q.z - w.pos.z, d = Math.hypot(dx, dz) || 1e-6; q.t += dt; if (c.sat || c.stage || P.mount || Math.hypot(P.pos.x - q.px, P.pos.z - q.pz) > 1.1 || !q.on && q.t > 5 || q.on && (!P.em || P.em.k !== 'pet' || P.em.out)) { w.petGo = null; return false; }
+  const sp = d > 0.03 ? Math.min(5, d * 4) : 0; w.vel.set(dx / d * sp, 0, dz / d * sp); w.pos.addScaledVector(w.vel, dt); w.pos.y = c.g.w.H(w.pos.x, w.pos.z); w.grounded = true; w.lieK = damp(w.lieK || 0, 0, 6, dt); w.yaw = dampA(w.yaw, d > 0.9 ? Math.atan2(dx, dz) : q.yaw, 7, dt); if (!q.on && d < 0.25) { q.on = 1; if (!startEmote(P, 'pet', 1)) w.petGo = null; } w.pose(dt); return true; }
+// whose hand is on this one, and how much of it he feels, 0 to 1
+export function felt(w, dt) { let on = 0; for (const p of w.g.players || []) { const e = p.em; if (e?.k === 'pet' && !e.out && e.t > 0.35 && w.mt && nearest(w.g, p) === w) { on = 1; w.petS = Math.cos(w.yaw) * (p.pos.x - w.pos.x) - Math.sin(w.yaw) * (p.pos.z - w.pos.z) < 0 ? -1 : 1; } } return w.petK = clamp(damp(w.petK || 0, on, on ? 3 : 2, dt)); }
+export function nearest(g, p) { let b = null, bd = 7; for (const w of g.wolves || []) { if (w.dead || w.hidden || !w.mt) continue; const d = w.pos.distanceToSquared(p.pos); if (d < bd) { bd = d; b = w; } } return b; }
+// on which side of you his head is: the eye goes there, so that you see both faces
+export function headSide(p) { const w = nearest(p.g, p); return w && Math.sin(w.yaw) * p.F.z - Math.cos(w.yaw) * p.F.x < 0 ? -1 : 1; }
