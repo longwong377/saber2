@@ -152,6 +152,7 @@ const SFX = {
   shoot: { g: 0.75, d: 0.25, f: (a, o, t) => { a.osc(o, 'triangle', rnd(1500, 1900), 260, t, 0.001, 0.5, 0.11); a.noise(o, 'bandpass', 2900, 800, 2, t, 0.001, 0.5, 0.07); } },
   lance: { g: 0.7, d: 0.8, f: (a, o, t) => { a.osc(o, 'sawtooth', 2600, 80, t, 0.001, 0.4, 0.4); a.noise(o, 'lowpass', 6000, 200, 1, t, 0.001, 0.8, 0.4); } },
   hit: { g: 1.15, d: 0.3, f: (a, o, t) => { a.osc(o, 'sine', 190, 55, t, 0.001, 0.9, 0.17); a.noise(o, 'lowpass', 1600, 300, 1, t, 0.001, 0.5, 0.1); } },
+  jingle: { g: 0.16, d: 0.5, f: (a, o, t, k) => { for (let i = 0; i < 4; i++) { const f = 2600 * k * rnd(0.92, 1.3); a.osc(o, 'sine', f, f * 0.998, t + i * rnd(0.02, 0.05), 0.001, 0.2, rnd(0.12, 0.35)); } } }, // the bells on his collar
   step: { g: 0.48, d: 0.12, f: (a, o, t) => a.noise(o, 'lowpass', rnd(500, 900), 200, 0.8, t, 0.003, 0.7, 0.08) },
   shout: { g: 0.95, d: 1, f: (a, o, t) => { a.osc(o, 'sine', 150, 30, t, 0.004, 1, 0.65); a.noise(o, 'lowpass', 3200, 120, 1.2, t, 0.012, 0.9, 0.55); } },
   draw: { g: 0.7, d: 0.6, f: (a, o, t) => { a.noise(o, 'bandpass', 300, 2600, 1.5, t, 0.28, 0.7, 0.1); a.osc(o, 'sine', 60, 220, t, 0.25, 0.5, 0.1); } },

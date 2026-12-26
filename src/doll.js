@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { v3 } from './util.js';
 import { palette } from './gfx.js';
-import { M } from './models.js';
+import { M, TAP } from './models.js';
 import { Rig, Mantle, Stand } from './rig.js';
 import { Outfit, hiltName } from './fit.js';
 import { shape } from './shapes.js';
@@ -10,8 +10,10 @@ import { studio } from './studio.js';
 import { whole, col } from './look.js';
 import { stance, hands, legs } from './stance.js';
 import { FORMS } from './player.js';
-import { WOLVES, bust } from './beasts.js';
+import { Wolf } from './beasts.js';
 
+// from where a picture of the wolf is taken: [angle, how high, how far, and the place that is looked at]
+const VIEW = { whole: [0.95, 0.12, 6.6, 0, 0.82, 0.1], face: [0.75, 0.1, 2.5, 0.06, 1.5, 1.0], neck: [0.75, 0.1, 3.3, 0, 1.24, 0.78], side: [1.35, 0.16, 4.2, 0, 0.98, 0.12], mark: [1.35, 0.1, 2.5, 0, 1.12, 0.36], rear: [2.3, 0.16, 5.6, 0, 0.82, -0.4] };
 const DRY = { dry: 1 }, noScene = { scene: { add() {}, remove() {} }, shadowScene: { add() {}, remove() {} } }, FLAT = () => 0, ZERO = v3();
 // a round bar of light, for the wave
 let bar = null; const rod = () => bar || (bar = (() => { const g = new THREE.CylinderGeometry(1, 1, 1, 7, 1).rotateX(Math.PI / 2).translate(0, 0, 0.5), n = g.attributes.position.count, w = new Float32Array(n * 4), a = new Float32Array(n * 2); for (let i = 0; i < n; i++) { w[i * 4] = 1; a[i * 2] = 1; } g.setAttribute('slotW', new THREE.BufferAttribute(w, 4)); g.setAttribute('ao', new THREE.BufferAttribute(a, 2)); return g; })());
@@ -30,5 +32,6 @@ export class Doll {
   shot(items, { p = 1, o = [0, 0, 0], a = 0.5, up = 0.12, d = 1, fov = 24, size = 168 } = {}) { const at = v3(...o); if (p >= 0) at.applyMatrix4(this.rig.mats[p]); else at.multiplyScalar(this.rig.k); return this.st.shot(items, v3(at.x + Math.sin(a) * d, at.y + up * d, at.z + Math.cos(a) * d), at, { fov, size }); }
   lone(n, row, { a = 0.6, up = 0.2, pad = 2.55, size = 168, g = null, extra = [], fov = 24 } = {}) { g = g || shape(n, 2); const c = g.boundingBox.getCenter(v3()), r = g.boundingBox.getSize(v3()).length() / 2, D = r * pad * 1.0 / Math.tan(fov * 0.00873) / 2.3; return this.st.shot([{ g, row }, ...extra], v3(c.x + Math.sin(a) * D, c.y + D * up, c.z + Math.cos(a) * D), c, { size, fov }); }
   hilt(l, size) { if (this.dry) { this.dry.push([l, { only: () => false }]); throw DRY; } this.fit.set(l, { only: () => false }); const m = new THREE.Matrix4().makeRotationZ(-0.5).multiply(new THREE.Matrix4().makeRotationY(0.35)).multiply(new THREE.Matrix4().makeRotationX(-Math.PI / 2)), f = l.form, z = f === 'jaw' ? 0.42 : f === 'maul' ? 0.3 : 0.12, c = v3(0, 0, z).applyMatrix4(m), d = f === 'maul' ? 2.6 : f === 'jaw' ? 1.9 : 1.35; const it = this.blade(l, m, this.fit.rows.W); if (f === 'twins') it.push(...this.blade(l, new THREE.Matrix4().makeRotationZ(1.0).multiply(m), this.fit.rows.W)); return this.st.shot(it, v3(c.x, c.y, c.z + d), c, { size, fov: 24 }); }
-  wolf(k, size) { if (this.dry) throw DRY; const c = WOLVES[k].cols.map(h => parseInt(h.slice(1), 16)), row = palette('dollwolf', [c[0], c[1], c[2], [c[3], 0.95]]); const l = bust(row); return this.st.shot(l, v3(1.42, 0.2, 1.62), v3(0.01, -0.02, 0.02), { size, fov: 24 }); }
+  // your wolf, stood where the picture is taken. how: which part of him
+  wolf(l, how = 'whole') { if (this.dry) throw DRY; const o = { id: 'doll', look: l, pos: v3(6, 0, 9), yaw: 0, FF: v3(0, 0, 1), m: {} }, w = this.wo ||= new Wolf({ w: { H: FLAT } }, o); w.wear(l); w.owner = null; w.pos.set(0, 0, 0); w.yaw = 0; w.idle = 9; w.gaze = { center: (o) => o.set(4, 1.6, 7) }; for (const k of ['hy', 'hp_', 'ta1', 'tb1', 'ta2', 'tb2']) w[k] = undefined; for (let i = 0; i < 30; i++) { w.idle = 9; w.pose(1 / 30); } const items = [], S = { run: 0, pace: 0, up: 0, sh: 0, lean: 0, t: 1, ph: 0 }; TAP.on = (m, e, row) => { items.push({ g: m.geo, m: new THREE.Matrix4().fromArray(e), row }); }; try { w.me.draw(w.mt, S, 2, 0, 0); } finally { TAP.on = null; } const k = w.k / 1.42, [a, up, d, x, y, z] = VIEW[how]; return this.st.shot(items, v3(x * k + Math.sin(a) * d, y * k + up * d, z * k + Math.cos(a) * d), v3(x * k, y * k, z * k), { size: 168, fov: 24 }); }
 }

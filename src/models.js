@@ -11,6 +11,7 @@ import { bench, benchUp } from './bench.js';
 import { shapes as ready, one, web } from './readycut.js';
 import { TORN } from './stump.js';
 import { CLOTHS, fern, furTuft, cropRow, hedgeRow, wayFlag, stook } from './campcloth.js';
+import { SEWN } from './wolfwear.js';
 import { OF, ROOMS, matter } from './matter.js';
 export { SPEC };
 
@@ -57,7 +58,7 @@ export async function buildModels(gfx, progress = () => {}, first = () => '') {
   lf('crown', canopy(8, [[0, 11, 0, 2.6, 90], [1.7, 9.8, 0.8, 1.9, 60], [-1.8, 10, -0.7, 2, 60], [0.3, 10.2, -1.9, 1.7, 46], [-0.4, 9.7, 1.9, 1.7, 46]], 0.62));
   // the Camp's own: a pine in flat clouds, and the small coin leaves of a birch
   lf('gwPineL', canopy(21, [[2.3, 7.2, 0.4, 2.0, 62], [-1.5, 5.9, -0.4, 1.7, 48], [0.5, 8.3, -0.3, 1.9, 56], [2.6, 4.9, 0.9, 1.25, 30]], 0.46, 0.9, 0.36)); lf('gwBirchL', canopy(23, [[1.2, 6.0, 0.3, 1.15, 40], [1.0, 4.6, 0.4, 0.95, 26], [-1.2, 5.0, 0.6, 1.1, 36], [-0.8, 3.8, 0.4, 0.8, 20], [0.3, 6.8, -1.1, 1.2, 42], [0.2, 5.2, -1.2, 0.95, 26]], 0.3, 0.5, 1.15));
-  { const sew = (n, a, b) => { M[n] = new Model(gfx, n, a, b, mats[-1], 16); M[n].kiln = -1; BUILT.push(M[n]); }; for (const n in CLOTHS) sew(n, ...CLOTHS[n]()); sew('gwFern', fern(7, 6), fern(5, 3)); { const t = furTuft(2, 3); sew('wolfTuft', t, t); } sew('gwTuft', furTuft(3, 7), furTuft(2, 4)); sew('mdRow', cropRow(15), cropRow(7)); sew('mdHedge', hedgeRow(7, 11), hedgeRow(5, 7)); sew('mdFlag', wayFlag(1), wayFlag(0)); sew('mdStook', stook(9), stook(6)); for (const n in TORN) sew(n, TORN[n][0](1), TORN[n][0](0)); }
+  { const sew = (n, a, b) => { M[n] = new Model(gfx, n, a, b, mats[-1], 16); M[n].kiln = -1; BUILT.push(M[n]); }; for (const n in CLOTHS) sew(n, ...CLOTHS[n]()); sew('gwFern', fern(7, 6), fern(5, 3)); for (const n in SEWN) Object.defineProperty(M, n, { get: () => { delete M[n]; sew(n, ...SEWN[n]()); return M[n]; }, configurable: true }); sew('gwTuft', furTuft(3, 7), furTuft(2, 4)); sew('mdRow', cropRow(15), cropRow(7)); sew('mdHedge', hedgeRow(7, 11), hedgeRow(5, 7)); sew('mdFlag', wayFlag(1), wayFlag(0)); sew('mdStook', stook(9), stook(6)); for (const n in TORN) sew(n, TORN[n][0](1), TORN[n][0](0)); }
   lf('bush', canopy(6, [[0, 0.35, 0, 0.7, 40], [0.5, 0.25, 0.3, 0.45, 18]], 0.26)); progress(1); return M;
 }
 export function makePalettes() { FOE_PALS(palette); RIG_PALS(palette); CAMP_PALS(palette); REL_PALS(palette);
