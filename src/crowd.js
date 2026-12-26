@@ -45,7 +45,7 @@ export class Crowd {
   // is that drum still free on this one's account? Then it is taken
   book(p, wait) { const at = this.now + wait; if (Math.abs(at - (p.landAt ?? -9)) < 0.3 || this.v && this.v.p === p && Math.abs(at - this.v.land) < 0.42) return false; p.landAt = at; return true; }
   // seconds from one blow to the next, on the whole
-  every(s) { const g = this.g; return Math.max(0.55, (this.hunt ? Math.min([1.15, 0.75, 0.9, 0.88][s] ?? 0.82, 2.15 * Math.pow(0.885, s)) : 2.3 * Math.pow(0.895, s)) / Math.pow(g.mod.aggr ?? 1, 0.8) / (1 + 0.3 * (g.players.length - 1))); }
+  every(s) { const g = this.g; return Math.max(0.55, (this.hunt ? Math.min([1.15, 0.75, 0.9, 0.88][s] ?? 0.82, 2.15 * Math.pow(0.885, s)) * 0.82 : 2.3 * Math.pow(0.895, s) * 0.82) / Math.pow(g.mod.aggr ?? 1, 0.8) / (1 + 0.3 * (g.players.length - 1))); }
   // the fields where they are still being learned: one more of them at a time, slower to wind up, and not as hard
   get early() { const s = this.g.mode?.stage ?? 9; return this.hunt ? [4, 3, 2, 1, 0.8][s] || 0 : 0; }
   // an open field of the hunt: from the second one on there is always somebody about to ask
@@ -79,7 +79,7 @@ export class Crowd {
     const g = this.g; this.tick(dt); if (g.net?.client && this.v) { this.toll(this.v); if (g.time > this.v.at + 0.5) this.v = null; return; } if (g.war || g.big || g.net?.client) { this.v = null; return; } const v = this.v; if (v && !v.gone) v.at = g.time + Math.max(0, v.land - this.now);
     if (v) { v.l = v.l.filter(f => !f.dead && f.vol === v && !(f.stagT > 0) && !f.held); if (v.p.dead || v.p.away) { for (const f of v.l) this.free(f, 0.4); this.v = null; this.t = 2; return; }
       if (v.l.length || v.gone) this.toll(v);
-      if (!v.l.length && !v.gone || g.time > v.at + (v.gone ? 0.1 : 0.5)) { this.v = null; const alone = !g.fighters.some(f => f.team === 1 && !f.dead && !f.T.gun && f.T.reach && f.pos.distanceToSquared(v.p.pos) < 300); this.t = (alone ? rnd(2.2, 3) : rnd(3.6, 5)) / Math.max(0.6, g.mod.aggr ?? 1); } return; }
+      if (!v.l.length && !v.gone || g.time > v.at + (v.gone ? 0.1 : 0.5)) { this.v = null; const alone = !g.fighters.some(f => f.team === 1 && !f.dead && !f.T.gun && f.T.reach && f.pos.distanceToSquared(v.p.pos) < 300); this.t = (alone ? rnd(1.4, 2) : rnd(2, 3)) / Math.max(0.6, g.mod.aggr ?? 1); } return; }
     this.pair(dt); this.t -= dt; if (this.t > 0) return; if (this.duo) { this.t = 0.2; return; } this.t = 0.4; const by = new Map(); for (const f of g.fighters) { const p = f.tgt; if (f.dead || !p || p.dead || f.rel > 0 || f.noGun || f.stagT > 0 || f.held || f.rise > 0 || !(f.grounded || f.T.fly) || !this.leads(f)) continue; if (f.pos.distanceToSquared(p.pos) > (f.T.range + 3) ** 2) continue; let l = by.get(p); if (!l) by.set(p, l = []); l.push(f); }
     let p = null, best = 0; for (const [q, l] of by) { const k = l.length * (q.isPlayer ? 3 : 1) * rnd(0.6, 1); if (k > best) { best = k; p = q; } } if (!p) { this.w = 0; return; } if (by.get(p).length < 3 && (this.w = (this.w || 0) + 0.4) < 2.4) return; if (p.isPlayer && g.crossed(p)) { this.t = 0.12; return; } this.w = 0;
     // they fire from one side, whichever you are most likely to be looking at
