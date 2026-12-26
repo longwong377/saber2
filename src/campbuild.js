@@ -9,6 +9,7 @@ import { GreatWolf } from './greatwolf.js';
 import { R, CG } from './physics.js';
 import { has, campOf } from './camplife.js';
 import { raise, live } from './marks.js';
+import { keepPlace, oldWins } from './keepsakes.js';
 import { Standstill, Sails } from './standstill.js';
 import { FORMS } from './player.js';
 const _a = v3(), _b = v3(), _c = v3(), _m = new M4(), _q = new Q4(), _s = v3();
@@ -82,7 +83,7 @@ export class Place {
     if (ok('banners')) for (const [x, z, i, h] of [[-13.5, 9, 0, 5.4], [15.5, -9.5, 1, 5.8], [-5, -18, 2, 5.2], [21, 8, 3, 5]]) this.flag(x, z, h, 'ban' + i, 1.0, 2.8, 0.6); if (ok('lamps')) for (const [x, z, a] of [[-3.5, 8.4, 1], [11.6, 0.2, 2.2], [-11.4, 1.4, 0.4], [3.4, -13.6, 2.8], [18, 24, 1.2], [-17.6, 20, 0.2], [13, 40, 1.4], [7.4, 48, -0.6]]) this.post(x, z, a);
     if (ok('strings')) { const y = H(0, 0); const P = [[-6.6, 9.4], [6.4, -7.6], [15, 1.6], [2.8, 15.4]]; for (const [x, z] of P) this.on('cPole', x, z, { row: 'cGoods', s: [1, 0.96, 1], r: 5 }); const h = 4.6; this.strings(P[0][0], y + h, P[0][1], P[1][0], y + h, P[1][1], 6, 1.0); this.strings(P[1][0], y + h, P[1][1], P[2][0], y + h, P[2][1], 5, 0.8); this.strings(P[2][0], y + h, P[2][1], P[3][0], y + h, P[3][1], 6, 0.9); this.strings(P[3][0], y + h, P[3][1], P[0][0], y + h, P[0][1], 5, 0.8); }
     if (c.own.includes('harp')) { const [x, z] = [22, 58]; this.put('cHarp', x, z, { row: 'cTusk', yaw: 0.3, fr: 0.8, s: 1.25 }); this.harp = v3(x, H(x, z) + 2, z); } if (c.own.includes('statue')) this.put('cHeadS', -6.4, -21, { row: 'cStoneR', yaw: 0.25, fr: 0.9, s: 1.3 }); if (c.own.includes('kites')) this.kites = [[-2, 62, 0], [30, 48, 1], [-34, 26, 2]].map(([x, z, i]) => ({ x, z, i, y: H(x, z) }));
-    raise(this, s); this.clutter(ok);
+    oldWins(s); raise(this, s); keepPlace(this, s); this.clutter(ok);
     // ---- the wild edges: firs behind, stones where the grass runs out
     const r = new Rng(11), GW = this.wolf = new GreatWolf(this); void GW; const clear = (x, z, d) => Object.values(S).every(q => Math.hypot(q[0] - x, q[1] - z) > d) && LAP.every(q => Math.hypot(q[0] - x, q[1] - z) > 4.5) && TENTS.every(q => Math.hypot(q[0] - x, q[1] - z) > 4) && this.kept.every(q => Math.hypot(q.x - x, q.z - z) > q.r + 3) && Math.abs(z - 2) + (x > 40 ? 0 : 99) > 7;
     // nothing tall stands between the fire and its face, and nothing grows through its side
