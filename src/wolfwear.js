@@ -7,6 +7,7 @@ import { Loom } from './campcloth.js';
 import { skin, FORM } from './wolfkit.js';
 import { hair, coat, dye, fur, STROKES, ON } from './wolfcoat.js';
 import { wolfOf } from './wolflook.js';
+import { TOYS } from './wolftoy.js';
 const { sin, cos, min, max, hypot, abs, PI } = Math, TAU = PI * 2;
 // ---------------------------------------------------------------- weaving
 // a band all the way round a form. z(a): where it runs, a 0 on top and 3.14 at the throat. off(v, a): how far it stands off
@@ -53,7 +54,7 @@ const DO = {
 };
 const hoopLet = (m, c, g, a) => { const T = [cos(a), -sin(a), 0]; rod(m, Array.from({ length: 4 }, (_, i) => c.map((x, j) => x + T[j] * (i - 1.5) * 0.013)), 0.027, 0.027, 1, 7); };
 // everything that is woven and not carved, made the first time it is asked for: name -> [whole, plain]
-export const SEWN = { wolfTuft: () => [hair(1), hair(0)], ...Object.fromEntries(Object.entries(DO).map(([n, f]) => [n, () => [f(1).done(), f(0).done()]])), ...Object.fromEntries(Object.entries(STROKES).map(([n, f]) => [n, () => { const g = f(); return [g, g]; }])) };
+export const SEWN = { ...TOYS, wolfTuft: () => [hair(1), hair(0)], ...Object.fromEntries(Object.entries(DO).map(([n, f]) => [n, () => [f(1).done(), f(0).done()]])), ...Object.fromEntries(Object.entries(STROKES).map(([n, f]) => [n, () => { const g = f(); return [g, g]; }])) };
 // ---------------------------------------------------------------- the whole of him
 const EAR = { sworn: 'wolfEar', tall: 'wolfEarTall', round: 'wolfEarRound', torn: 'wolfEar', lop: 'wolfEarLop' };
 const _m = new M4(), _p = v3(), _d = v3(), _x = v3(), _y = v3(), _z = v3();

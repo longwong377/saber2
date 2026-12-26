@@ -1,4 +1,5 @@
 // The Borz. The blade is a sprung weight in your hand; everything else hangs off it.
+import { dive } from './wolfduo.js';
 import { aimHelp } from './ease.js';
 import * as THREE from 'three';
 import { v3, V3, Q4, M4, clamp, lerp, damp, dampA, angDiff, smooth, rnd, segSeg, segOut, segPoint, Spring3, hex, UP, TAU } from './util.js';
@@ -106,7 +107,7 @@ export class Player {
   // the view is knocked the way the blow goes. rad: how far, at most
   punch(d, rad) { const x = d.x * this.Rt.x + d.z * this.Rt.z, l = Math.hypot(x, d.y) || 1, v = rad * 33; this.kvy = (this.kvy || 0) - x / l * v; this.kvx = (this.kvx || 0) + d.y / l * v; }
   recoil(k) { this.hook('steel'); const b = this.bl[0]; b.dir.v.multiplyScalar(-0.35 * k); b.hand.v.addScaledVector(this.F, -3 * k); if (this.act?.k === 'slash') this.act.t = Math.max(this.act.t, this.act.dur * 0.72); }
-  startSlash(I) { const f = this.F0, g = this.g; const fl = Math.hypot(this.flick.x, this.flick.y); let ang; const cuts = CUTS[this.form] || CUTS.fang, c = this.combo % cuts.length; if (fl > 1.5) ang = Math.atan2(this.flick.y, this.flick.x); else ang = cuts[c]; // screen angle the blade travels along
+  startSlash(I) { if (dive(this)) return; const f = this.F0, g = this.g; const fl = Math.hypot(this.flick.x, this.flick.y); let ang; const cuts = CUTS[this.form] || CUTS.fang, c = this.combo % cuts.length; if (fl > 1.5) ang = Math.atan2(this.flick.y, this.flick.x); else ang = cuts[c]; // screen angle the blade travels along
     const third = c === cuts.length - 1, air = !this.grounded && !this.mount; const spd = (f.dur / this.m.speed) * (this.rage > 0 ? 0.85 : 1); const fast = this.t - (this.dodgeAt ?? -9) < 0.5; const run = this.sprint && !air;
     if (air && this.ap < -0.55 && this.pos.y - g.w.H(this.pos.x, this.pos.z) > 1.6) { this.act = { k: 'plunge', t: 0, dur: 3, id: this.nid++ }; this.vel.set(this.F.x * 8, -20, this.F.z * 8); g.au.voice('drill', this.pos); return; }
     const gap = this.t - (this.swE ?? -9), solo = gap > 0.32; /* a great weight, swung and swung with nothing answered, gets heavier */ if (f.heavy) { this.hvN = gap < 0.5 ? (this.hvN || 0) + 1 : Math.max(0, (this.hvN || 0) - gap * 2); if (this.t - (this.ansAt ?? -9) < 2) this.hvN = 0; } const tire = f.heavy ? 1 + Math.min(0.42, 0.1 * Math.max(0, this.hvN - 2)) : 1; if (tire > 1.25 && !this.tired) { this.tired = 1; g.hud?.note('HEAVY'); } else if (tire === 1) this.tired = 0; const a = this.act = { k: 'slash', solo, gap, t: 0, dur: spd * tire * (third ? 1.55 : 1) * (run ? 1.15 : 1), ang, heavy: third || f.heavy, third, id: this.nid++, air, amp: third && f.staff ? Math.PI * 2 + 1 : 1.85, crit: fast || this.critT > 0, charge: 0, hold: third, run, hand: f.dual ? (third ? 2 : this.combo % 2) : 0 }; this.hook('begin', a); this.swE = this.t + a.dur * 0.7; if (fast) this.dodgeAt = -9; this.combo++; this.comboT = 0.75; this.free = false;

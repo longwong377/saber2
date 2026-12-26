@@ -5,6 +5,7 @@ import { mark } from './glyphs.js';
 import { cue } from './input.js';
 import { PLACE, DEG, ENDS } from './song.js';
 import { ends } from './ties.js';
+import { duoHud } from './wolfduo.js';
 const INK = '#1b1114', BONE = '#f8efdd', GOLD = '#f0bd55', PALE = '#ffe9b0';
 // small on a phone, where the thumbs are; as wide as there is room for anywhere else
 const Z = (S, tc) => (tc ? 1 : Math.min(1.5, 1.62 - S.len * 0.02)) * (1 + 0.42 * (S.tz || 0)), unit = (H, S, k, tc) => Math.min((tc ? 27 : 43) * k, (tc ? 290 * k : 500 * k) / Math.max(1, PLACE[S.len - 1]), (H.w - 60 * k) / 18) * (1 + 0.5 * (S.tz || 0)), mid = (H, k, tc, S) => tc ? H.h - 34 * k : H.h - (PLACE[S.len - 1] * unit(H, S, k, tc) / 2 + 465 * k > H.w / 2 ? 128 : 58) * k, /* it lies over your life, out from under your feet. While you are being taught it, it is in the middle */ base = (H, k, tc, S) => { if (tc) return 172 * k; const z = S.tz || 0, m = mid(H, k, tc, S); return -34 * k * z + (tc ? m : H.h - 124 * k + (m - H.h + 124 * k) * z); };
@@ -30,5 +31,6 @@ export function songHud(H, p, g, k, tc) {
   c.globalAlpha = 1; c.restore(); const y = mid(H, k, tc, S) - 34 * k * (S.tz || 0);
   if (full && !tc) { const s = 1 + 0.07 * beat; H.txt(cue(g.input.keys?.howl || 'KeyG') + '  HOWL', H.w / 2, y - 54 * k, 31 * k * s, "'Reem Kufi',sans-serif", GOLD, 'center', 1, 0.2, 2 * k); }
   else if (can && !tc) H.txt(cue(g.input.keys?.howl || 'KeyG') + '  Howl, or sing on', ...(S.tz > 0.5 ? [H.w / 2, y - 50 * k] : [44 * k, base(H, k, tc, S) - 42 * k]), 19 * k, "'Alegreya Sans',sans-serif", '#fff0c8', S.tz > 0.5 ? 'center' : 'left', 0.95, 0.2, 1.4 * k);
+  duoHud(H, p, g, k, tc, y);
   if (H.songT > 0) { H.songT -= Math.min(0.1, Math.max(0, g.time - (S.hT ?? g.time))); S.hT = g.time; if ((H.songT * 12 | 0) % 2) H.txt('Finish the bar first', H.w / 2, y - 54 * k, 21 * k, "'Alegreya Sans',sans-serif", '#ff8a6a', 'center', smooth(0, 0.3, H.songT), 0.2, 1); }
 }
