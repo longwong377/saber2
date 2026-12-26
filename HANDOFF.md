@@ -1,41 +1,61 @@
 # Handoff
 
 Read `CLAUDE.md` first: it says how to talk to the player and how to ship.
+Last updated 26 December 2026 (UTC).
 
 ## Where it stands
 
-- Wolfnote is live. `GAMEPLAN.md` says what the game is about. Start there.
-- The old game is not a model for this one: not for its looks, and not as a list of
-  features to match. An earlier session worked that way, and it was a mistake.
-- **No person has played it.** Scripts have. Treat all feel, sound, difficulty
-  and price numbers as first guesses, and believe the player over the code.
+- Wolfnote is live. The player calls it amazing. Nothing is half done.
+- **Checkpoint 1** is commit `080f6e5855ad4eb901486f9bdcbb142468b82ffc`. "Go back to Checkpoint 1" means:
+  put that commit's files back on the live branch as a new commit. No history rewrite. There is no tag.
+- Since then only text has changed: the Steam tagline (`desktop/STORE.md`) and this file.
+- The last talk was questions about how the game works, not new work. Do not start work unasked.
+
+## Asked and not answered
+
+- A dodge sings a note only if the blow still reaches you after you dash. In a two-player lab with one
+  enemy, dashing toward it mostly sang, sideways never, away only sometimes. We proposed that any
+  well-timed dash counts, whatever the direction.
+
+## Ideas offered, not wanted or not taken
+
+- Falling towers and severing blows singing notes. The player wanted only the tagline to say so.
+- The wolf's bite opening an enemy, so the wolf feeds the song.
 
 ## Not proven
 
-- frame rate on a real graphics card
-- how it sounds. Levels were measured, never heard
-- co-op over the internet. Only tried with windows on one machine
-- a real phone, and a real gamepad
-- fights with three or four players
+- How a whole hunt plays since it became six fields and a boss per act, with verses a third louder.
+- Frame rate on a real graphics card. How it sounds: levels were measured, never heard.
+- Co-op over the internet. `src/relay.js` is empty, so some networks cannot connect.
+- A real phone and a real gamepad. Fights with three or four players.
+
+## Last judge round (16, strict, fresh judges, before the last changes)
+
+Mostly 5 to 8 out of 10. Lowest: Steam readiness 4, readability in a fight 4 (partly fixed since),
+performance, animation, pacing, first hour and playstyle variety 5. Details are in `saved/notes/ROUND2.md`
+on the work branch `claude/kind-clarke-3s3l3w`. The player once asked for 9 across the board; ask before
+taking that up again.
+
+Left for a person before Steam: app number, signing, tests on real machines, a relay, co-op on two accounts.
 
 ## What the player wants
 
-There used to be a list of likes and hates here. It came from old critiques of
-older builds, and the player says it no longer applies. Do not bring it back or
-argue from it. Go by what they say about the game as it is now. If a choice
-depends on their taste and they have not said, ask.
+Go by what they say about the game as it is now, not by old lists of likes and hates. If a choice depends
+on their taste and they have not said, ask. All words and music are original.
 
 ## How to ship
 
-1. Work on a branch, `npm test`, commit, push.
-2. Merge into `claude/lightsaber-combat-game-lxw391`. That is the live branch,
-   and only it deploys. It takes about a minute.
-3. Open the live link and look. Then `node tools/pack.mjs /tmp/wolfnote.html`
+1. Work on your branch, `npm test`, commit, push.
+2. Merge into `claude/lightsaber-combat-game-lxw391`. That is the live branch, and only it deploys.
+   Keep the `saved/` folder off it.
+3. A deploy takes about 5 minutes. Open the live link and look. Then `node tools/pack.mjs /tmp/wolfnote.html`
    and send the file.
 
-Each build is served from its own folder, `/wolfnote/b/<commit>/`, so a player
-never gets half of one build and half of another. Friends on different builds
-are told to refresh.
+Each build is served from its own folder, `/wolfnote/b/<commit>/`, so a player never gets half of one
+build and half of another. Friends on different builds are told to refresh.
+
+`bash tools/smoke.sh 3` runs every kind of field. `tools/smoke-{bell,fight,camp,steam,share,net}.mjs`
+run with `node --import ./tools/lab-hook.mjs`. Never more than one two-player lab at a time.
 
 ## Where the newer things live
 
@@ -75,7 +95,8 @@ are told to refresh.
 - Raising a thing: `campraise.js`. The Camp is built again after every choice; what was not there before is laid flat and hauled up. A new raisable thing needs a line in `LOOK` there.
 - Haro at the fire and on the lookout: `campstory.js`. It moves the story on for somebody who never wins (`tale.fire`). What people hold while they say a line is `HOLD` in the same file.
 - Anything staged at the Camp sets `camp.busyScene` with `lock`, `skip` and `update`. Keep its clock in `update`, never in the camera.
-- The shape of a hunt: a giant at field 4 to 6, something large at field 8 (`peak()`), a short quiet field 9 (`low`), then the last fight.
+- The shape of a hunt: three acts of six fields and a boss. Fields are still numbered in tens (9 is the boss);
+  `CUT` in `shape.js` lists the three skipped slots. Use `nextField`, `fieldNo`, `nth`, never `stage + 1`.
 - The desktop build for Steam: `desktop/`. Its README says how to run and pack it.
 - Steam itself: `desktop/steam.cjs` (the app number goes in `desktop/steam.json`), `src/steampipe.js` for co-op, `src/honours.js` for the achievements and what friends see. All of it is absent in a browser.
 - An achievement is one line in `HONOURS`. After changing the list run `npm run honours` in `desktop/`. Its name in capitals may never change after release.
@@ -84,7 +105,7 @@ are told to refresh.
 - Frame rate is kept by `_pace()` in `gfx.js`. A broken frame is caught by `safe()` in `main.js`.
 - Saves: the last good one is kept beside the live one (`save.js`).
 - Close-up when somebody talks: `closeUp()` in `camp.js`.
-- The run: `LEGS` in `modes.js` (warm, then broken, then cold land), the ten-step strip in `ui.js`.
+- The run: `LEGS` in `modes.js` (warm, then broken, then cold land), the road strip in `ui.js`.
 - What the Camp says after a win or a death: `talk.js`, with winter visitors (`comes`) in the same file.
 - Clothes on the pack and the keepers: `wear.js`. Your own voices: `voicepage.js`. Beasts: `kinpage.js`.
 - Relic, foe and weapon pictures: `portrait.js`, drawn from the real models.
