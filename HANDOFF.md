@@ -15,6 +15,13 @@ Last updated 26 December 2026 (UTC).
 - Since then only text has changed: the Steam tagline (`desktop/STORE.md`) and this file.
 - The last talk was questions about how the game works, not new work. Do not start work unasked.
 
+## Paused, half built
+
+The player said "do it all" to a list, then "pause". Do not resume until told. Three parts sit unfinished and untested on their own
+branches, cut from `56f4424`: `claude/wip-visit-the-land` (walk the country below the Camp), `claude/wip-wolf-tricks` (fetch, tricks,
+the wolf in your song), `claude/wip-secrets-at-home` (moths, answering bells, Haro's arm stories, photos and trophies).
+Not started: instruments by the fire, fishing off the edge, climbing and sliding down the great wolf, its nose three nights running.
+
 ## Ideas offered, not wanted or not taken
 
 - Falling towers and severing blows singing notes. The player wanted only the tagline to say so.
